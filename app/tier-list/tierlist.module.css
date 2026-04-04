@@ -1,0 +1,137 @@
+.page { min-height: 100vh; }
+
+.header {
+  padding: var(--space-16) 0 var(--space-12);
+  border-bottom: 1px solid var(--color-border);
+  background: linear-gradient(180deg, rgba(94,196,154,0.04) 0%, transparent 100%);
+}
+
+.eyebrow {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--el-anemo);
+  margin-bottom: var(--space-3);
+}
+
+.title { font-size: clamp(1.75rem, 5vw, 3rem); margin-bottom: var(--space-4); }
+.subtitle { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.7; margin-bottom: var(--space-3); }
+.note { font-size: 0.8rem; color: var(--text-muted); }
+
+/* Tier table */
+.tierTable {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+
+.tierRow {
+  display: flex;
+  min-height: 90px;
+  background: var(--tier-bg, rgba(200,170,90,0.06));
+}
+
+.tierLabel {
+  width: 70px;
+  flex-shrink: 0;
+  background: var(--tier-color, var(--color-gold));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tierLetter {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+}
+
+.tierChars {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.empty { color: var(--text-muted); font-size: 0.875rem; padding-left: var(--space-2); }
+
+/* Character chip */
+.charChip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 70px;
+  transition: transform var(--transition-base);
+  position: relative;
+  text-decoration: none;
+}
+
+.charChip:hover { transform: scale(1.08); }
+
+.chipImg {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-border);
+}
+
+.chipPlaceholder {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.04);
+}
+
+.chipName {
+  font-size: 0.65rem;
+  text-align: center;
+  color: var(--text-secondary);
+  line-height: 1.2;
+  font-weight: 600;
+  max-width: 70px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chipRarity {
+  position: absolute;
+  top: -4px;
+  right: -2px;
+  font-size: 0.55rem;
+  padding: 1px 4px;
+  border-radius: 4px;
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Unranked */
+.unranked { margin-top: var(--space-12); }
+.unrankedTitle { font-size: 1.1rem; color: var(--text-muted); margin-bottom: var(--space-4); }
+.unrankedGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .tierLabel { width: 50px; }
+  .tierLetter { font-size: 1.1rem; }
+  .charChip { width: 56px; }
+  .chipImg, .chipPlaceholder { width: 48px; height: 48px; }
+}

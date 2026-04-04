@@ -1,0 +1,89 @@
+.page { min-height: 100vh; }
+
+.header {
+  padding: var(--space-16) 0 var(--space-12);
+  border-bottom: 1px solid var(--color-border);
+  background: linear-gradient(180deg, rgba(49,162,244,0.04) 0%, transparent 100%);
+}
+
+.eyebrow {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--el-hydro);
+  margin-bottom: var(--space-3);
+}
+
+.title { font-size: clamp(1.75rem, 5vw, 3rem); margin-bottom: var(--space-4); }
+.subtitle { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.7; }
+
+/* Type section */
+.typeSection { margin-bottom: var(--space-16); }
+.typeTitle { font-size: clamp(1.25rem, 3vw, 1.75rem); }
+
+/* Weapon grid */
+.weaponGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+
+.weaponCard {
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  position: relative;
+  overflow: hidden;
+}
+
+.weaponRarityBar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--rarity-color, var(--color-gold));
+}
+
+.weaponTop {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  margin-bottom: var(--space-4);
+}
+
+.weaponImg {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.04);
+  padding: 4px;
+  flex-shrink: 0;
+}
+
+.weaponImgPlaceholder {
+  width: 64px;
+  height: 64px;
+  background: rgba(255,255,255,0.04);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.weaponInfo { flex: 1; min-width: 0; }
+.weaponName { font-family: var(--font-display); font-size: 0.9rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.weaponNameEn { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+.weaponStars { margin-top: 4px; }
+
+.weaponStats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: rgba(255,255,255,0.03);
+  border-radius: var(--radius-sm);
+}
+
+.weaponStat { font-size: 0.8rem; color: var(--text-secondary); display: flex; gap: var(--space-2); align-items: center; }
+.statKey { color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; font-family: var(--font-display); letter-spacing: 0.05em; }
+.weaponPassive { font-size: 0.78rem; color: var(--text-muted); line-height: 1.6; font-style: italic; }
