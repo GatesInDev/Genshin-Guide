@@ -23,10 +23,12 @@ export async function POST(request: NextRequest) {
   try {
     await connectDB()
     const body = await request.json()
+    if (!body.slug) body.slug = body.name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
     const artifact = await Artifact.create(body)
     return Response.json({ artifact }, { status: 201 })
-  } catch (error) {
+  } catch (error: any) {
     console.error('[API] POST /api/artifacts:', error)
+    if (error.code === 11000) return Response.json({ error: 'Artefato com este slug já existe' }, { status: 409 })
     return Response.json({ error: 'Erro ao criar artefato' }, { status: 500 })
   }
 }

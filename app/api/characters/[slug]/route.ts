@@ -29,7 +29,12 @@ export async function PUT(request: NextRequest, ctx: RouteContext<'/api/characte
   try {
     await connectDB()
     const body = await request.json()
-    const character = await Character.findOneAndUpdate({ slug }, body, { new: true }).lean()
+    // Use $set for safe partial update — preserves fields not included in body
+    const character = await Character.findOneAndUpdate(
+      { slug },
+      { $set: body },
+      { new: true, runValidators: true }
+    ).lean()
     if (!character) {
       return Response.json({ error: 'Personagem não encontrado / Character not found' }, { status: 404 })
     }
@@ -39,6 +44,7 @@ export async function PUT(request: NextRequest, ctx: RouteContext<'/api/characte
     return Response.json({ error: 'Erro interno / Internal error' }, { status: 500 })
   }
 }
+
 
 export async function DELETE(request: NextRequest, ctx: RouteContext<'/api/characters/[slug]'>) {
   const secret = request.headers.get('x-admin-secret')

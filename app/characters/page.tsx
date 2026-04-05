@@ -14,8 +14,8 @@ async function getAllCharacters() {
   try {
     await connectDB()
     const characters = await Character.find({})
-      .sort({ name: 1 })
-      .select('slug name namePt element weaponType rarity thumbnail region')
+      .sort({ rarity: -1, name: 1 })
+      .select('slug name namePt element weaponType rarity thumbnail region regionPt')
       .lean()
     return characters
   } catch {
@@ -24,7 +24,9 @@ async function getAllCharacters() {
 }
 
 export default async function CharactersPage() {
-  const characters = await getAllCharacters()
+  const rawCharacters = await getAllCharacters()
+  // Serialize to plain objects — Mongoose ObjectIds have toJSON() which Next.js can't pass to Client Components
+  const characters = JSON.parse(JSON.stringify(rawCharacters))
 
   return (
     <div className={styles.page}>
@@ -44,12 +46,9 @@ export default async function CharactersPage() {
       </div>
 
       <div className="container section">
-        <CharactersClient
-          /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-          characters={characters as any}
-          lang="pt"
-        />
+        <CharactersClient characters={characters as any} />
       </div>
+
     </div>
   )
 }

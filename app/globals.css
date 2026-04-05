@@ -1,93 +1,95 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Lato:wght@300;400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 /* ========================
-   DESIGN TOKENS
+   DESIGN TOKENS — Clean Modern
 ======================== */
 :root {
-  /* Color Palette — Genshin/dark fantasy */
-  --color-bg: #0a0c14;
-  --color-surface: #111827;
-  --color-surface-2: #1a2235;
-  --color-surface-3: #1e2d45;
-  --color-border: rgba(200, 170, 90, 0.2);
-  --color-border-hover: rgba(200, 170, 90, 0.5);
+  /* Neutral dark palette */
+  --color-bg:        #0d0f18;
+  --color-surface:   #13161f;
+  --color-surface-2: #1a1e2e;
+  --color-surface-3: #1f2437;
 
-  /* Gold accent */
-  --color-gold: #c8aa5a;
-  --color-gold-light: #e8cb80;
-  --color-gold-dim: rgba(200, 170, 90, 0.15);
+  /* Borders */
+  --color-border:       rgba(255, 255, 255, 0.07);
+  --color-border-hover: rgba(255, 255, 255, 0.18);
+
+  /* Single accent — soft blue (Genshin's UI blue) */
+  --color-accent:       #5b8dee;
+  --color-accent-dim:   rgba(91, 141, 238, 0.12);
+  --color-accent-hover: rgba(91, 141, 238, 0.25);
+
+  /* Gold — much more subtle, only for rarity/special use */
+  --color-gold:       #c8a85a;
+  --color-gold-dim:   rgba(200, 168, 90, 0.12);
 
   /* Element colors */
-  --el-pyro: #ef7a40;
-  --el-hydro: #31a2f4;
-  --el-anemo: #5ec49a;
-  --el-geo: #c8a835;
+  --el-pyro:    #ef7a40;
+  --el-hydro:   #31a2f4;
+  --el-anemo:   #4ec99a;
+  --el-geo:     #c8a835;
   --el-electro: #a176d1;
-  --el-cryo: #7cc9e5;
-  --el-dendro: #7abf2e;
+  --el-cryo:    #7cc9e5;
+  --el-dendro:  #79c41e;
 
   /* Text */
-  --text-primary: #f0e9d6;
-  --text-secondary: #a8b4c8;
-  --text-muted: #5a6a82;
+  --text-primary:   #eef0f6;
+  --text-secondary: #8892a8;
+  --text-muted:     #4a5470;
 
   /* Typography */
-  --font-display: 'Cinzel', serif;
-  --font-body: 'Lato', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
 
   /* Spacing */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --space-10: 2.5rem;
   --space-12: 3rem;
   --space-16: 4rem;
   --space-20: 5rem;
-  --space-24: 6rem;
 
   /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   16px;
   --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-gold: 0 0 20px rgba(200, 170, 90, 0.15);
-  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
-  --shadow-elevated: 0 8px 40px rgba(0, 0, 0, 0.6);
+  --shadow-sm:  0 1px 4px rgba(0, 0, 0, 0.3);
+  --shadow-md:  0 4px 20px rgba(0, 0, 0, 0.4);
+  --shadow-lg:  0 8px 40px rgba(0, 0, 0, 0.5);
 
   /* Transitions */
-  --transition-fast: 150ms ease;
-  --transition-base: 250ms ease;
-  --transition-slow: 400ms ease;
+  --transition-fast: 120ms ease;
+  --transition-base: 200ms ease;
+  --transition-slow: 350ms ease;
 
   /* Layout */
-  --max-width: 1280px;
-  --navbar-height: 70px;
+  --max-width:     1280px;
+  --navbar-height: 64px;
 }
 
 /* ========================
-   RESET & BASE
+   RESET
 ======================== */
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html {
   scroll-behavior: smooth;
-  font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background-color: var(--color-bg);
+  background: var(--color-bg);
   color: var(--text-primary);
   font-family: var(--font-body);
+  font-size: 15px;
   line-height: 1.6;
   min-height: 100vh;
   overflow-x: hidden;
@@ -99,15 +101,12 @@ button { cursor: pointer; font-family: inherit; border: none; background: none; 
 ul, ol { list-style: none; }
 input, textarea, select { font-family: inherit; }
 
-/* ========================
-   TYPOGRAPHY UTILITIES
-======================== */
-.font-display { font-family: var(--font-display); }
-
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-display);
-  line-height: 1.2;
+  font-family: var(--font-body);
+  font-weight: 700;
+  line-height: 1.25;
   color: var(--text-primary);
+  letter-spacing: -0.02em;
 }
 
 /* ========================
@@ -116,13 +115,13 @@ h1, h2, h3, h4, h5, h6 {
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--color-bg); }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-gold-dim);
-  border-radius: var(--radius-full);
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
 }
-::-webkit-scrollbar-thumb:hover { background: var(--color-gold); }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
 
 /* ========================
-   LAYOUT UTILITIES
+   LAYOUT
 ======================== */
 .container {
   width: 100%;
@@ -131,10 +130,15 @@ h1, h2, h3, h4, h5, h6 {
   padding: 0 var(--space-6);
 }
 
-.section { padding: var(--space-20) 0; }
+.section { padding: var(--space-16) 0; }
+
+.page-content {
+  padding-top: var(--navbar-height);
+  min-height: 100vh;
+}
 
 /* ========================
-   ELEMENT BADGE COLORS
+   ELEMENT COLORS
 ======================== */
 .el-pyro    { color: var(--el-pyro); }
 .el-hydro   { color: var(--el-hydro); }
@@ -144,79 +148,44 @@ h1, h2, h3, h4, h5, h6 {
 .el-cryo    { color: var(--el-cryo); }
 .el-dendro  { color: var(--el-dendro); }
 
-.bg-el-pyro    { background-color: var(--el-pyro); }
-.bg-el-hydro   { background-color: var(--el-hydro); }
-.bg-el-anemo   { background-color: var(--el-anemo); }
-.bg-el-geo     { background-color: var(--el-geo); }
-.bg-el-electro { background-color: var(--el-electro); }
-.bg-el-cryo    { background-color: var(--el-cryo); }
-.bg-el-dendro  { background-color: var(--el-dendro); }
-
 /* ========================
-   GOLD DIVIDER
+   CARD
 ======================== */
-.divider-gold {
-  width: 60px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
-  margin: var(--space-4) auto;
-}
-
-/* ========================
-   SHIMMERING GOLD TEXT
-======================== */
-.text-gold {
-  color: var(--color-gold);
-}
-.text-gold-gradient {
-  background: linear-gradient(135deg, var(--color-gold-light), var(--color-gold), #8a6a20);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* ========================
-   GLASS CARD
-======================== */
-.glass-card {
-  background: rgba(26, 34, 53, 0.7);
-  backdrop-filter: blur(12px);
+.card {
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
-  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+  transition: border-color var(--transition-base);
 }
-.glass-card:hover {
+
+.card:hover {
   border-color: var(--color-border-hover);
-  box-shadow: var(--shadow-gold), var(--shadow-card);
 }
 
 /* ========================
-   BUTTON STYLES
+   BUTTONS
 ======================== */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-6);
+  padding: 0.5rem 1.125rem;
   border-radius: var(--radius-sm);
-  font-family: var(--font-display);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.01em;
   transition: all var(--transition-base);
-  text-transform: uppercase;
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #c8aa5a, #a87c20);
-  color: #0a0c14;
-  box-shadow: 0 2px 12px rgba(200, 170, 90, 0.3);
+  background: var(--color-accent);
+  color: #fff;
 }
 .btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 24px rgba(200, 170, 90, 0.45);
+  background: #4a7de0;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(91,141,238,0.4);
 }
 
 .btn-ghost {
@@ -224,174 +193,115 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-secondary);
 }
 .btn-ghost:hover {
-  border-color: var(--color-gold);
-  color: var(--color-gold);
-  background: var(--color-gold-dim);
+  border-color: var(--color-border-hover);
+  color: var(--text-primary);
+  background: var(--color-surface-2);
 }
 
 /* ========================
-   STAR RARITY
+   BADGE — element pill
 ======================== */
-.stars {
-  display: flex;
-  gap: 2px;
-}
-.star {
-  width: 14px;
-  height: 14px;
-  color: var(--color-gold);
-  font-size: 14px;
-  line-height: 1;
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 /* ========================
-   PAGE CONTENT OFFSET (below navbar)
-======================== */
-.page-content {
-  padding-top: var(--navbar-height);
-  min-height: 100vh;
-}
-
-/* ========================
-   ANIMATED BACKGROUND PARTICLES
-======================== */
-.bg-particles {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-.bg-particles::before,
-.bg-particles::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.06;
-  animation: drift 20s ease-in-out infinite alternate;
-}
-.bg-particles::before {
-  width: 600px;
-  height: 600px;
-  background: var(--el-pyro);
-  top: -10%;
-  right: -10%;
-}
-.bg-particles::after {
-  width: 500px;
-  height: 500px;
-  background: var(--el-electro);
-  bottom: -10%;
-  left: -10%;
-  animation-delay: -10s;
-}
-
-@keyframes drift {
-  0%   { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(30px, 20px) scale(1.05); }
-}
-
-/* ========================
-   LOADING SKELETON
-======================== */
-.skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--color-surface) 25%,
-    var(--color-surface-2) 50%,
-    var(--color-surface) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: var(--radius-sm);
-}
-@keyframes shimmer {
-  0%   { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-/* ========================
-   RESPONSIVE GRID
-======================== */
-.grid-auto {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: var(--space-6);
-}
-
-/* ========================
-   FILTER BAR
+   FILTER PILLS
 ======================== */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  align-items: center;
+  gap: 6px;
 }
+
 .filter-btn {
-  padding: var(--space-2) var(--space-4);
+  padding: 5px 14px;
   border-radius: var(--radius-full);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: 0.78rem;
+  font-weight: 500;
   border: 1px solid var(--color-border);
   color: var(--text-secondary);
   background: var(--color-surface);
-  transition: all var(--transition-base);
+  transition: all var(--transition-fast);
+  letter-spacing: 0;
 }
+
 .filter-btn:hover {
-  border-color: var(--color-gold);
-  color: var(--color-gold);
+  border-color: var(--color-border-hover);
+  color: var(--text-primary);
 }
+
 .filter-btn.active {
-  background: var(--color-gold-dim);
-  border-color: var(--color-gold);
-  color: var(--color-gold);
+  background: var(--color-accent-dim);
+  border-color: rgba(91,141,238,0.4);
+  color: var(--color-accent);
 }
 
 /* ========================
-   SECTION TITLE
+   DIVIDER
 ======================== */
-.section-title {
-  text-align: center;
-  margin-bottom: var(--space-12);
-}
-.section-title h2 {
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-  margin-bottom: var(--space-3);
-}
-.section-title p {
-  color: var(--text-secondary);
-  font-size: 1rem;
+.divider {
+  height: 1px;
+  background: var(--color-border);
+  border: none;
 }
 
 /* ========================
-   TABS
+   ACCENT TEXT
+======================== */
+.text-accent { color: var(--color-accent); }
+.text-gold   { color: var(--color-gold); }
+.text-muted  { color: var(--text-muted); }
+.text-secondary { color: var(--text-secondary); }
+
+/* ========================
+   SECTION LABEL (small caps)
+======================== */
+.label-sm {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ========================
+   TAB BAR
 ======================== */
 .tabs {
   display: flex;
   border-bottom: 1px solid var(--color-border);
-  gap: 0;
   overflow-x: auto;
+  gap: 0;
 }
+
 .tab {
-  padding: var(--space-3) var(--space-6);
-  font-family: var(--font-display);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  padding: var(--space-3) var(--space-5);
+  font-size: 0.825rem;
+  font-weight: 500;
   color: var(--text-secondary);
   border-bottom: 2px solid transparent;
-  transition: all var(--transition-base);
+  transition: all var(--transition-fast);
   white-space: nowrap;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  cursor: pointer;
 }
-.tab:hover {
-  color: var(--color-gold);
-}
+
+.tab:hover { color: var(--text-primary); }
+
 .tab.active {
-  color: var(--color-gold);
-  border-bottom-color: var(--color-gold);
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+  font-weight: 600;
 }
 
 /* ========================
@@ -399,6 +309,5 @@ h1, h2, h3, h4, h5, h6 {
 ======================== */
 @media (max-width: 768px) {
   .container { padding: 0 var(--space-4); }
-  .section { padding: var(--space-12) 0; }
-  .grid-auto { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-4); }
+  .section    { padding: var(--space-12) 0; }
 }

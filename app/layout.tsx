@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import './globals.css'
 import Navbar from '@/components/Navbar/Navbar'
 import Footer from '@/components/Footer/Footer'
+import { LanguageProvider } from '@/lib/LanguageContext'
 
 export const metadata: Metadata = {
   title: {
@@ -23,10 +24,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR">
       <body>
-        <div className="bg-particles" aria-hidden="true" />
-        <Navbar />
-        <main className="page-content">{children}</main>
-        <Footer />
+        <LanguageProvider>
+          <Navbar />
+          <main style={{ paddingTop: 'var(--navbar-height)' }}>{children}</main>
+          <Footer />
+        </LanguageProvider>
       </body>
     </html>
   )

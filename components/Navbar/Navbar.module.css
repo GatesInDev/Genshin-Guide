@@ -1,12 +1,10 @@
 .navbar {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 0; left: 0; right: 0;
   z-index: 100;
   height: var(--navbar-height);
-  background: rgba(10, 12, 20, 0.85);
-  backdrop-filter: blur(16px);
+  background: rgba(13, 15, 24, 0.92);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
@@ -27,52 +25,32 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  text-decoration: none;
-}
-
-.logoIcon {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid var(--color-border);
-  object-fit: cover;
-}
-
-.logoText {
-  font-family: var(--font-display);
-  font-size: 1.125rem;
+  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  background: linear-gradient(135deg, var(--color-gold-light), var(--color-gold));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
 }
 
-/* Desktop nav links */
+.logoAccent { color: var(--color-accent); }
+
+/* Desktop nav */
 .links {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 2px;
 }
 
 .link {
-  padding: var(--space-2) var(--space-4);
-  font-family: var(--font-display);
+  padding: 6px 12px;
   font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-weight: 500;
   color: var(--text-secondary);
   border-radius: var(--radius-sm);
-  transition: color var(--transition-base), background var(--transition-base);
-  text-transform: uppercase;
+  transition: color var(--transition-fast), background var(--transition-fast);
 }
 
-.link:hover,
-.link.active {
-  color: var(--color-gold);
-  background: var(--color-gold-dim);
-}
+.link:hover { color: var(--text-primary); background: var(--color-surface-2); }
+.link.active { color: var(--text-primary); background: var(--color-surface-2); }
 
 /* Language toggle */
 .langToggle {
@@ -81,10 +59,9 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   overflow: hidden;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .langBtn {
@@ -94,19 +71,21 @@
   background: transparent;
   border: none;
   cursor: pointer;
+  font-size: 0.7rem;
+  font-weight: 600;
 }
 
-.langBtn:hover { color: var(--color-gold); }
+.langBtn:hover { color: var(--text-primary); }
 .langBtn.activeLang {
-  background: var(--color-gold-dim);
-  color: var(--color-gold);
+  background: var(--color-surface-2);
+  color: var(--text-primary);
 }
 
-/* Hamburger (mobile) */
+/* Hamburger */
 .hamburger {
   display: none;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   padding: var(--space-2);
   cursor: pointer;
   background: none;
@@ -115,50 +94,56 @@
 
 .hamburger span {
   display: block;
-  width: 22px;
+  width: 20px;
   height: 2px;
-  background: var(--color-gold);
+  background: var(--text-secondary);
   border-radius: 2px;
-  transition: all var(--transition-base);
+  transition: background var(--transition-fast);
 }
 
-/* Mobile menu overlay */
+.hamburger:hover span { background: var(--text-primary); }
+
+/* Mobile menu */
 .mobileMenu {
   display: none;
   position: fixed;
   top: var(--navbar-height);
-  left: 0;
-  right: 0;
-  background: rgba(10, 12, 20, 0.97);
-  backdrop-filter: blur(20px);
+  left: 0; right: 0;
+  background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   flex-direction: column;
-  padding: var(--space-4);
-  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  gap: 2px;
   z-index: 99;
 }
 
 .mobileMenu.open { display: flex; }
 
 .mobileLink {
-  padding: var(--space-3) var(--space-4);
-  font-family: var(--font-display);
+  padding: 10px 12px;
   font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-weight: 500;
   color: var(--text-secondary);
-  text-transform: uppercase;
   border-radius: var(--radius-sm);
-  transition: all var(--transition-base);
+  transition: all var(--transition-fast);
 }
 
 .mobileLink:hover,
 .mobileLink.active {
-  color: var(--color-gold);
-  background: var(--color-gold-dim);
+  background: var(--color-surface-2);
+  color: var(--text-primary);
 }
 
 @media (max-width: 768px) {
-  .links, .langToggle { display: none; }
+  .links { display: none; }
+  .langToggle { display: none; }
   .hamburger { display: flex; }
+}
+
+.mobileLangRow {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--color-border);
+  margin-top: var(--space-2);
 }

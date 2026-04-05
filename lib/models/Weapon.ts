@@ -8,6 +8,7 @@ export interface IWeapon extends Document {
   type: WeaponType
   rarity: 1 | 2 | 3 | 4 | 5
   baseAtk: number
+  maxAtk?: number
   subStat: string
   subStatValue: string
   passive: string
@@ -15,6 +16,7 @@ export interface IWeapon extends Document {
   thumbnail: string
   description: string
   descriptionPt: string
+  ascensionMaterials?: { itemSlug: string; amount?: number }[]
 }
 
 const WeaponSchema = new Schema<IWeapon>(
@@ -25,6 +27,7 @@ const WeaponSchema = new Schema<IWeapon>(
     type: { type: String, required: true, enum: ['Sword', 'Claymore', 'Polearm', 'Bow', 'Catalyst'] },
     rarity: { type: Number, required: true, enum: [1, 2, 3, 4, 5] },
     baseAtk: Number,
+    maxAtk: Number,
     subStat: String,
     subStatValue: String,
     passive: String,
@@ -32,6 +35,7 @@ const WeaponSchema = new Schema<IWeapon>(
     thumbnail: String,
     description: String,
     descriptionPt: String,
+    ascensionMaterials: [{ itemSlug: String, amount: Number }],
   },
   { timestamps: true }
 )

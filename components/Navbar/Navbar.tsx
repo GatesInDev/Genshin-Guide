@@ -3,20 +3,22 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
+import { GlobeIcon } from '@/components/Icons/Icons'
+import { useLanguage } from '@/lib/LanguageContext'
 import styles from './Navbar.module.css'
 
 const NAV_LINKS = [
-  { href: '/', labelEn: 'Home', labelPt: 'Início' },
+  { href: '/',          labelEn: 'Home',       labelPt: 'Início' },
   { href: '/characters', labelEn: 'Characters', labelPt: 'Personagens' },
-  { href: '/weapons', labelEn: 'Weapons', labelPt: 'Armas' },
-  { href: '/artifacts', labelEn: 'Artifacts', labelPt: 'Artefatos' },
-  { href: '/tier-list', labelEn: 'Tier List', labelPt: 'Tier List' },
-  { href: '/about', labelEn: 'About', labelPt: 'Sobre' },
+  { href: '/weapons',   labelEn: 'Weapons',    labelPt: 'Armas' },
+  { href: '/artifacts', labelEn: 'Artifacts',  labelPt: 'Artefatos' },
+  { href: '/tier-list', labelEn: 'Tier List',  labelPt: 'Tier List' },
+  { href: '/about',     labelEn: 'About',      labelPt: 'Sobre' },
 ]
 
 export default function Navbar() {
   const pathname = usePathname()
-  const [lang, setLang] = useState<'en' | 'pt'>('pt')
+  const { lang, setLang } = useLanguage()
   const [menuOpen, setMenuOpen] = useState(false)
 
   const label = (en: string, pt: string) => (lang === 'pt' ? pt : en)
@@ -27,7 +29,8 @@ export default function Navbar() {
         <div className={styles.inner}>
           {/* Logo */}
           <Link href="/" className={styles.logo} aria-label="Genshin Guide – Início">
-            <span className={styles.logoText}>Genshin Guide</span>
+            <GlobeIcon size={18} style={{ color: 'var(--color-accent)' }} />
+            <span>Genshin <span className={styles.logoAccent}>Guide</span></span>
           </Link>
 
           {/* Desktop Links */}
@@ -98,6 +101,15 @@ export default function Navbar() {
             {label(l.labelEn, l.labelPt)}
           </Link>
         ))}
+        {/* Mobile lang toggle */}
+        <div className={styles.mobileLangRow}>
+          {(['pt', 'en'] as const).map(l => (
+            <button key={l} className={`${styles.langBtn} ${lang === l ? styles.activeLang : ''}`}
+              onClick={() => setLang(l)}>
+              {l.toUpperCase()}
+            </button>
+          ))}
+        </div>
       </div>
     </>
   )
