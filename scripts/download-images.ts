@@ -14,6 +14,7 @@ dotenv.config({ path: '.env.local' })
 import * as fs   from 'node:fs'
 import * as path from 'node:path'
 import mongoose  from 'mongoose'
+import sharp     from 'sharp'
 
 import Character from '../lib/models/Character'
 import Weapon    from '../lib/models/Weapon'
@@ -79,7 +80,9 @@ async function fetchOnce(url: string, dest: string): Promise<boolean> {
       console.warn(`    WARN ${res.status} ${url}`)
       return false
     }
-    fs.writeFileSync(dest, Buffer.from(await res.arrayBuffer()))
+    const buf = Buffer.from(await res.arrayBuffer())
+    // Convert to WebP on the fly
+    await sharp(buf).webp({ quality: 90 }).toFile(dest)
     return true
   } catch (err: any) {
     console.warn(`    ERR  ${url}: ${err.message}`)
@@ -129,8 +132,7 @@ async function processCollection(
       const url = doc[field]
       if (!isExternal(url)) { alreadyLocal++; continue }
 
-      const ext      = extFromUrl(url)
-      const filename = `${doc.slug}${suffix}${ext}`
+      const filename = `${doc.slug}${suffix}.webp`
       const dest     = path.join(dir, filename)
       const localUrl = `/images/${subdir}/${filename}`
 

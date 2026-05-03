@@ -102,7 +102,7 @@ export default function CharactersClient({ characters }: Props) {
                 } : {}}
               >
                 {el === 'all' ? t(UI.filter_all) : (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                  <span className={styles.chipIconWrap}>
                     <ElementIcon element={el} size={14} />
                     {el}
                   </span>

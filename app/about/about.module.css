@@ -194,3 +194,11 @@
   color: var(--text-muted);
   line-height: 1.75;
 }
+
+@media (max-width: 640px) {
+  .header { padding: var(--space-8) 0 var(--space-6); }
+  .content { gap: var(--space-5); }
+  .card { padding: var(--space-5); }
+  .disclaimer { padding: var(--space-4) var(--space-5); }
+  .techGrid { grid-template-columns: 1fr 1fr; }
+}

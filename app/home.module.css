@@ -95,8 +95,13 @@
   .grid { grid-template-columns: repeat(2, 1fr); }
 }
 
+@media (max-width: 640px) {
+  .hero { padding: var(--space-10) 0 var(--space-6); }
+  .grid { grid-template-columns: repeat(2, 1fr); padding-bottom: var(--space-10); }
+}
+
 @media (max-width: 480px) {
-  .hero { padding: var(--space-10) 0 var(--space-8); }
-  .grid { gap: var(--space-2); }
-  .card { padding: var(--space-4); }
+  .hero { padding: var(--space-8) 0 var(--space-5); }
+  .grid { gap: var(--space-2); padding-bottom: var(--space-8); }
+  .card { padding: var(--space-4); gap: var(--space-3); }
 }

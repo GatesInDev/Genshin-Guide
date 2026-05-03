@@ -2,6 +2,10 @@
 
 .typeSection { margin-bottom: var(--space-16); }
 
+@media (max-width: 640px) {
+  .typeSection { margin-bottom: var(--space-8); }
+}
+
 /* ── Card ── */
 .itemCard {
   position: relative;

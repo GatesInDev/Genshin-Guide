@@ -44,3 +44,7 @@
   line-height: 1.7;
   max-width: 600px;
 }
+
+@media (max-width: 640px) {
+  .header { padding: var(--space-8) 0 var(--space-6); }
+}

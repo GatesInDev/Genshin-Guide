@@ -534,22 +534,26 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
 
       {/* ══════════ TAB BAR ══════════ */}
       <div
-        className={styles.tabBar}
+        className={styles.tabBarWrap}
         style={{ '--el': elColor } as React.CSSProperties}
-        role="tablist"
-        aria-label={t(UI.char_sections)}
       >
-        {tabs.map(({ key, label }) => (
-          <button
-            key={key}
-            role="tab"
-            aria-selected={tab === key}
-            className={`${styles.tab} ${tab === key ? styles.tabActive : ''}`}
-            onClick={() => switchTab(key)}
-          >
-            {t(label)}
-          </button>
-        ))}
+        <div
+          className={styles.tabBar}
+          role="tablist"
+          aria-label={t(UI.char_sections)}
+        >
+          {tabs.map(({ key, label }) => (
+            <button
+              key={key}
+              role="tab"
+              aria-selected={tab === key}
+              className={`${styles.tab} ${tab === key ? styles.tabActive : ''}`}
+              onClick={() => switchTab(key)}
+            >
+              {t(label)}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* ══════════ TAB PANELS ══════════ */}

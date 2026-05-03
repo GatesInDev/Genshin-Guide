@@ -380,3 +380,10 @@
   padding-top: var(--space-3);
   margin: 0;
 }
+
+@media (max-width: 640px) {
+  .header { padding: var(--space-8) 0 var(--space-5); margin-bottom: var(--space-8); }
+  .hero { flex-direction: column; align-items: flex-start; }
+  .recipeGrid { grid-template-columns: 1fr; }
+  .section { margin-bottom: var(--space-8); }
+}

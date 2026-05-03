@@ -130,6 +130,7 @@
 }
 
 @media (max-width: 640px) {
+  .header { padding: var(--space-8) 0 var(--space-6); }
   .tierLabel { width: 50px; }
   .tierLetter { font-size: 1.1rem; }
   .charChip { width: 56px; }
