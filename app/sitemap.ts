@@ -8,7 +8,7 @@ import {
   getCachedDomainSlugs,
 } from '@/lib/cachedQueries'
 
-const BASE = process.env.NEXTAUTH_URL ?? 'https://teyvat-archive.vercel.app'
+const BASE = process.env.NEXTAUTH_URL ?? 'https://teyvat.vitoraltmann.dev'
 
 const STATIC: MetadataRoute.Sitemap = [
   { url: BASE,                priority: 1.0,  changeFrequency: 'weekly' },

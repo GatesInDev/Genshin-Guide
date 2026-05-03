@@ -15,7 +15,7 @@ const inter = Inter({
   display: 'swap',
 })
 
-const SITE_URL = process.env.NEXTAUTH_URL ?? 'https://teyvat-archive.vercel.app'
+const SITE_URL = process.env.NEXTAUTH_URL ?? 'https://teyvat.vitoraltmann.dev'
 
 const SITE_DESC =
   'Complete fan guide for Genshin Impact: characters, builds, weapons, artifacts, tier list and more. Multilingual — EN, PT, JA, ZH.'

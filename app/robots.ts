@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 
-const BASE = process.env.NEXTAUTH_URL ?? 'https://teyvat-archive.vercel.app'
+const BASE = process.env.NEXTAUTH_URL ?? 'https://teyvat.vitoraltmann.dev'
 
 export default function robots(): MetadataRoute.Robots {
   return {
