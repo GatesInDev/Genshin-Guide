@@ -1,0 +1,272 @@
+.page { min-height: 100vh; animation: fadeIn 0.3s ease; }
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  padding: var(--space-12) 0 var(--space-10);
+  border-bottom: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.heroBg {
+  position: absolute; inset: 0;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent, #c8a85a) 12%, var(--color-surface)) 0%,
+    var(--color-surface) 55%,
+    var(--color-bg) 100%
+  );
+  pointer-events: none;
+}
+
+.heroInner { position: relative; z-index: 1; }
+
+.back {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  font-size: 0.8rem; color: var(--text-muted); font-weight: 500;
+  transition: color var(--transition-fast);
+  margin-bottom: var(--space-8); width: fit-content;
+}
+.back:hover { color: var(--color-accent); }
+
+.heroContent {
+  display: flex; align-items: flex-start; gap: var(--space-8);
+  animation: slideUp 0.35s ease both;
+}
+
+.iconWrap {
+  position: relative;
+  width: 100px; height: 100px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.icon { object-fit: contain; }
+
+.accentBar {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 3px; background: var(--accent, var(--color-gold));
+}
+
+.heroInfo {
+  flex: 1; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0;
+}
+
+.topRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+.regionBadge {
+  font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--color-accent); background: var(--color-accent-dim);
+  padding: 3px 10px; border-radius: var(--radius-full);
+}
+
+.typeBadge {
+  font-size: 0.65rem; font-weight: 600; letter-spacing: 0.04em;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid;
+  padding: 3px 10px; border-radius: var(--radius-full);
+}
+
+.name {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
+}
+
+.description {
+  font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7;
+  max-width: 560px;
+  text-align: justify; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word;
+}
+
+/* ── SECTION ── */
+.sectionTitle { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; }
+.sectionSub   { font-size: 0.8rem; color: var(--text-muted); margin-bottom: var(--space-6); }
+
+/* ── PHASES ── */
+.phaseList {
+  display: flex; flex-direction: column; gap: var(--space-3);
+  animation: slideUp 0.4s ease 0.05s both;
+}
+
+.phaseCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  display: flex; flex-direction: column; gap: var(--space-4);
+}
+
+.phaseHeader {
+  display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;
+}
+
+.phaseLabel {
+  display: inline-block;
+  font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em;
+  padding: 4px 12px; border-radius: var(--radius-full);
+  border: 1px solid;
+}
+
+.phaseMeta { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.metaChip {
+  font-size: 0.72rem; font-weight: 600; color: var(--text-muted);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  padding: 3px 10px; border-radius: var(--radius-full);
+}
+
+.dropsLabel {
+  font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text-muted); font-weight: 600; margin-bottom: var(--space-2);
+}
+
+.dropGrid {
+  display: flex; flex-wrap: wrap; gap: var(--space-2);
+}
+
+.dropChip {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: 6px 12px 6px 8px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: inherit; text-decoration: none;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+.dropChip:hover {
+  border-color: var(--color-border-hover);
+  background: var(--color-surface-3);
+}
+
+.dropImg { border-radius: 3px; object-fit: contain; flex-shrink: 0; }
+
+.dropImgPlaceholder {
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-surface-3);
+  border-radius: 3px;
+  font-size: 0.85rem; flex-shrink: 0;
+}
+
+.dropName { font-size: 0.78rem; font-weight: 500; color: var(--text-secondary); }
+
+/* ── TODAY'S DROPS ── */
+.todayCard {
+  position: relative;
+  padding: var(--space-5) var(--space-6);
+  background: color-mix(in srgb, var(--color-gold) 8%, var(--color-surface));
+  border: 1px solid color-mix(in srgb, var(--color-gold) 40%, transparent);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  animation: slideUp 0.35s ease both;
+}
+
+.todayHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.todayPulse {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-gold) 60%, transparent);
+  animation: pulse 2s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-gold) 60%, transparent); }
+  70%  { box-shadow: 0 0 0 6px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+.todayTitle {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-gold);
+  margin: 0;
+}
+
+.todayDay {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  padding: 2px 8px;
+  background: var(--color-surface-2);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+}
+
+/* ── WEEKLY ROTATION ── */
+.weeklyGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+}
+
+.weeklyCard {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  transition: border-color var(--transition-fast);
+}
+
+.weeklyCardActive {
+  border-color: color-mix(in srgb, var(--color-gold) 50%, transparent);
+  background: color-mix(in srgb, var(--color-gold) 5%, var(--color-surface));
+}
+
+.weeklyDayLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.weeklyCardActive .weeklyDayLabel {
+  color: var(--color-gold);
+}
+
+.todayBadge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  background: var(--color-gold);
+  color: #000;
+  border-radius: var(--radius-full);
+}
+
+.groupLabel {
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 640px) {
+  .heroContent { flex-direction: column; }
+  .iconWrap    { width: 80px; height: 80px; }
+  .weeklyGrid  { grid-template-columns: 1fr; }
+}

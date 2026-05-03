@@ -4,13 +4,15 @@ import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useLanguage } from '@/lib/LanguageContext'
-import { StarIcon } from '@/components/Icons/Icons'
+import { UI } from '@/lib/uiStrings'
+import type { LangMap } from '@/lib/uiStrings'
+import { StarIcon, ElementIcon } from '@/components/Icons/Icons'
 import styles from './characters.module.css'
 
 type Character = {
-  slug: string; name: string; namePt?: string
+  slug: string; name: string; namePt?: string; nameJa?: string; nameZh?: string
   element: string; weaponType: string; rarity: 4 | 5
-  thumbnail?: string; region?: string; regionPt?: string
+  thumbnail?: string; region?: string; regionPt?: string; regionJa?: string; regionZh?: string
 }
 
 const ELEMENTS    = ['all', 'Pyro', 'Hydro', 'Anemo', 'Geo', 'Electro', 'Cryo', 'Dendro'] as const
@@ -22,14 +24,12 @@ const ELEMENT_COLORS: Record<string, string> = {
   Geo: '#c8a835', Electro: '#a176d1', Cryo: '#7cc9e5', Dendro: '#79c41e',
 }
 
-const WEAPON_PT: Record<string, string> = {
-  Sword: 'Espada', Claymore: 'Claymore', Polearm: 'Lança',
-  Bow: 'Arco', Catalyst: 'Catalisador',
-}
-
-const WEAPON_EN: Record<string, string> = {
-  all: 'All', Sword: 'Sword', Claymore: 'Claymore', Polearm: 'Polearm',
-  Bow: 'Bow', Catalyst: 'Catalyst',
+const WEAPON_LABELS: Record<string, LangMap> = {
+  Sword:    UI.weapon_sword,
+  Claymore: UI.weapon_claymore,
+  Polearm:  UI.weapon_polearm,
+  Bow:      UI.weapon_bow,
+  Catalyst: UI.weapon_catalyst,
 }
 
 interface Props { characters: Character[] }
@@ -47,14 +47,27 @@ export default function CharactersClient({ characters }: Props) {
     if (rarity !== 'all' && c.rarity !== parseInt(rarity)) return false
     if (search) {
       const q = search.toLowerCase()
-      const nameMatch = c.name.toLowerCase().includes(q) || c.namePt?.toLowerCase().includes(q)
-      const regionMatch = c.region?.toLowerCase().includes(q) || c.regionPt?.toLowerCase().includes(q)
+      const nameMatch = c.name.toLowerCase().includes(q)
+        || c.namePt?.toLowerCase().includes(q)
+        || c.nameJa?.toLowerCase().includes(q)
+        || c.nameZh?.toLowerCase().includes(q)
+      const regionMatch = c.region?.toLowerCase().includes(q)
+        || c.regionPt?.toLowerCase().includes(q)
+        || c.regionJa?.toLowerCase().includes(q)
+        || c.regionZh?.toLowerCase().includes(q)
       if (!nameMatch && !regionMatch) return false
     }
     return true
   }), [characters, element, weaponType, rarity, search])
 
   const hasActiveFilter = element !== 'all' || weaponType !== 'all' || rarity !== 'all' || search
+
+  function displayName(c: Character): string {
+    if (lang === 'pt') return c.namePt ?? c.name
+    if (lang === 'ja') return c.nameJa ?? c.name
+    if (lang === 'zh') return c.nameZh ?? c.name
+    return c.name
+  }
 
   return (
     <div className={styles.page}>
@@ -66,14 +79,14 @@ export default function CharactersClient({ characters }: Props) {
           type="search"
           value={search}
           onChange={e => setSearch(e.target.value)}
-          placeholder={t('Buscar personagens…', 'Search characters…')}
+          placeholder={t(UI.chars_search)}
           className={styles.search}
-          aria-label={t('Buscar personagens', 'Search characters')}
+          aria-label={t(UI.chars_search)}
         />
 
         {/* Element chips */}
         <div className={styles.filterGroup}>
-          <span className={styles.filterLabel}>{t('Elemento', 'Element')}</span>
+          <span className={styles.filterLabel}>{t(UI.filter_element)}</span>
           <div className={styles.chips}>
             {ELEMENTS.map(el => (
               <button
@@ -88,7 +101,12 @@ export default function CharactersClient({ characters }: Props) {
                   color: ELEMENT_COLORS[el],
                 } : {}}
               >
-                {el === 'all' ? t('Todos', 'All') : el}
+                {el === 'all' ? t(UI.filter_all) : (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                    <ElementIcon element={el} size={14} />
+                    {el}
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -96,7 +114,7 @@ export default function CharactersClient({ characters }: Props) {
 
         {/* Weapon chips */}
         <div className={styles.filterGroup}>
-          <span className={styles.filterLabel}>{t('Arma', 'Weapon')}</span>
+          <span className={styles.filterLabel}>{t(UI.filter_weapon)}</span>
           <div className={styles.chips}>
             {WEAPON_TYPES.map(wt => (
               <button
@@ -106,9 +124,7 @@ export default function CharactersClient({ characters }: Props) {
                 aria-pressed={weaponType === wt}
                 className={`${styles.chip} ${weaponType === wt ? styles.chipActive : ''}`}
               >
-                {wt === 'all'
-                  ? t('Todas', 'All')
-                  : lang === 'pt' ? (WEAPON_PT[wt] ?? wt) : (WEAPON_EN[wt] ?? wt)}
+                {wt === 'all' ? t(UI.filter_all_f) : t(WEAPON_LABELS[wt] ?? UI.filter_all)}
               </button>
             ))}
           </div>
@@ -116,7 +132,7 @@ export default function CharactersClient({ characters }: Props) {
 
         {/* Rarity chips */}
         <div className={styles.filterGroup}>
-          <span className={styles.filterLabel}>{t('Raridade', 'Rarity')}</span>
+          <span className={styles.filterLabel}>{t(UI.filter_rarity)}</span>
           <div className={styles.chips}>
             {RARITIES.map(r => (
               <button
@@ -127,7 +143,7 @@ export default function CharactersClient({ characters }: Props) {
                 className={`${styles.chip} ${rarity === r ? styles.chipActive : ''}`}
                 style={r !== 'all' && rarity === r ? { borderColor: r === '5' ? 'var(--color-gold)' : '#8b7bc8', color: r === '5' ? 'var(--color-gold)' : '#8b7bc8', background: r === '5' ? 'rgba(200,168,90,0.1)' : 'rgba(139,123,200,0.1)' } : {}}
               >
-                {r === 'all' ? t('Todos', 'All') : `${r}★`}
+                {r === 'all' ? t(UI.filter_all) : `${r}★`}
               </button>
             ))}
           </div>
@@ -135,14 +151,14 @@ export default function CharactersClient({ characters }: Props) {
 
         {/* Count + reset */}
         <div className={styles.countRow}>
-          <span className={styles.count}>{filtered.length} {t('personagens', 'characters')}</span>
+          <span className={styles.count}>{filtered.length} {t(UI.chars_count)}</span>
           {hasActiveFilter && (
             <button
               id="filter-reset"
               className={styles.resetBtn}
               onClick={() => { setElement('all'); setWeapon('all'); setRarity('all'); setSearch('') }}
             >
-              {t('Limpar', 'Reset')}
+              {t(UI.filter_reset)}
             </button>
           )}
         </div>
@@ -151,16 +167,16 @@ export default function CharactersClient({ characters }: Props) {
       {/* ── Grid ── */}
       {filtered.length === 0 ? (
         <div className={styles.empty}>
-          <p>{t('Nenhum personagem encontrado.', 'No characters found.')}</p>
-          <p>{t('Tente ajustar os filtros.', 'Try adjusting your filters.')}</p>
+          <p>{t(UI.chars_none)}</p>
+          <p>{t(UI.filter_try_adjust)}</p>
         </div>
       ) : (
         <div className={styles.grid}>
           {filtered.map(c => {
-            const displayName = lang === 'pt' && c.namePt ? c.namePt : c.name
+            const name = displayName(c)
             const elColor = ELEMENT_COLORS[c.element] ?? '#888'
             const is5Star = c.rarity === 5
-            const weaponLabel = lang === 'pt' ? (WEAPON_PT[c.weaponType] ?? c.weaponType) : c.weaponType
+            const weaponLabel = t(WEAPON_LABELS[c.weaponType] ?? UI.filter_all)
 
             return (
               <Link
@@ -169,7 +185,7 @@ export default function CharactersClient({ characters }: Props) {
                 id={`character-card-${c.slug}`}
                 className={styles.card}
                 style={{ '--el': elColor } as React.CSSProperties}
-                aria-label={`${displayName} — ${c.element} ${c.weaponType}`}
+                aria-label={`${name} — ${c.element} ${c.weaponType}`}
               >
                 {/* Rarity bar */}
                 <div className={styles.rarityBar} style={{ background: is5Star ? 'var(--color-gold)' : '#8b7bc8' }} />
@@ -179,14 +195,14 @@ export default function CharactersClient({ characters }: Props) {
                   {c.thumbnail ? (
                     <Image
                       src={c.thumbnail}
-                      alt={displayName}
+                      alt={name}
                       fill
                       sizes="160px"
                       className={styles.portraitImg}
                     />
                   ) : (
                     <div className={styles.portraitPlaceholder} style={{ background: `${elColor}20` }}>
-                      <span style={{ fontSize: '1.5rem' }}>{displayName.charAt(0)}</span>
+                      <span style={{ fontSize: '1.5rem' }}>{name.charAt(0)}</span>
                     </div>
                   )}
 
@@ -195,15 +211,13 @@ export default function CharactersClient({ characters }: Props) {
                     style={{ background: `${elColor}22`, border: `1.5px solid ${elColor}60` }}
                     title={c.element}
                   >
-                    <span style={{ color: elColor, fontSize: '0.5rem', fontWeight: 800, letterSpacing: '0.04em' }}>
-                      {c.element.slice(0, 3).toUpperCase()}
-                    </span>
+                    <ElementIcon element={c.element} size={14} />
                   </div>
                 </div>
 
                 {/* Info */}
                 <div className={styles.info}>
-                  <p className={styles.name}>{displayName}</p>
+                  <p className={styles.name}>{name}</p>
                   <div className={styles.meta}>
                     <span className={styles.weapon}>{weaponLabel}</span>
                     <span className={styles.stars} style={{ color: is5Star ? 'var(--color-gold)' : '#8b7bc8' }}>

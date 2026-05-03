@@ -2,8 +2,11 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useRef, useState, useEffect, useCallback } from 'react'
+import { useRef, useState, useCallback } from 'react'
 import { useLanguage } from '@/lib/LanguageContext'
+import { UI } from '@/lib/uiStrings'
+import { GemIcon, SwordIcon, ArtifactIcon } from '@/components/Icons/Icons'
+import { RichText } from '@/lib/richText'
 import styles from './ItemChip.module.css'
 
 export interface ItemData {
@@ -11,6 +14,8 @@ export interface ItemData {
   slug: string
   name: string
   namePt?: string
+  nameJa?: string
+  nameZh?: string
   rarity?: number
   thumbnail?: string
   // Weapon-specific
@@ -30,8 +35,10 @@ export interface ItemData {
   // Item-specific
   description?: string
   descriptionPt?: string
+  descriptionJa?: string
+  descriptionZh?: string
   droppedBy?: {
-    mob: { name: string; namePt?: string; thumbnail?: string }
+    mob: { name: string; namePt?: string; nameJa?: string; nameZh?: string; thumbnail?: string }
     dropRate: string
   }[]
 }
@@ -56,12 +63,12 @@ export default function ItemChip({ name, index, item, inlineMode, qty }: Props) 
   const computeTooltip = useCallback(() => {
     if (!chipRef.current) return
     const rect = chipRef.current.getBoundingClientRect()
-    const spaceAbove = rect.top
-    const spaceRight = window.innerWidth - rect.right
     const style: React.CSSProperties = {}
 
-    // Vertical: prefer above, fall back to below
-    if (spaceAbove > 240) {
+    // Match tooltip width to the chip, with a minimum so small chips don't produce tiny tooltips
+    style.width = Math.max(rect.width, 350)
+
+    if (rect.top > 240) {
       style.bottom = window.innerHeight - rect.top + 8
       style.top = 'auto'
     } else {
@@ -69,8 +76,9 @@ export default function ItemChip({ name, index, item, inlineMode, qty }: Props) 
       style.bottom = 'auto'
     }
 
-    // Horizontal: prefer left-aligned to chip, flip right if near edge
-    if (spaceRight < 320) {
+    // Align left edge with chip; shift left if it would overflow viewport
+    const tooltipRight = rect.left + rect.width
+    if (tooltipRight > window.innerWidth - 8) {
       style.right = window.innerWidth - rect.right
       style.left = 'auto'
     } else {
@@ -82,7 +90,15 @@ export default function ItemChip({ name, index, item, inlineMode, qty }: Props) 
   }, [])
 
   const rarityColor = item ? (RARITY_COLOR[item.rarity ?? 3] ?? '#888') : undefined
-  const displayName = item ? (lang === 'pt' && item.namePt ? item.namePt : item.name) : name
+
+  function getDisplayName(): string {
+    if (!item) return name
+    if (lang === 'pt') return item.namePt ?? item.name
+    if (lang === 'ja') return item.nameJa ?? item.name
+    if (lang === 'zh') return item.nameZh ?? item.name
+    return item.name
+  }
+  const displayName = getDisplayName()
 
   if (!item) {
     return (
@@ -93,13 +109,13 @@ export default function ItemChip({ name, index, item, inlineMode, qty }: Props) 
     )
   }
 
-  const href = item.kind === 'weapon' ? `/weapons#weapon-${item.slug}` 
-             : item.kind === 'artifact' ? `/artifacts#artifact-${item.slug}`
-             : `/items#item-${item.slug}`
-             
-  const linkLabel = item.kind === 'weapon' ? t('Ver na aba de Armas →', 'View in Weapons tab →')
-                  : item.kind === 'artifact' ? t('Ver na aba de Artefatos →', 'View in Artifacts tab →')
-                  : ''
+  const href = item.kind === 'weapon'   ? `/weapons/${item.slug}`
+             : item.kind === 'artifact' ? `/artifacts/${item.slug}`
+             : `/items/${item.slug}`
+
+  const linkLabel = item.kind === 'weapon'   ? t(UI.chip_view_weapon)
+                  : item.kind === 'artifact' ? t(UI.chip_view_set)
+                  : t(UI.chip_view_item)
 
   return (
     <div
@@ -131,10 +147,11 @@ export default function ItemChip({ name, index, item, inlineMode, qty }: Props) 
                 <Image src={item.thumbnail} alt={displayName} fill sizes="48px" className={styles.thumb} />
               ) : (
                 <div className={styles.thumbPlaceholder}>
-                  <span>{item.kind === 'artifact' ? '◈' : item.kind === 'item' ? '💎' : '⚔'}</span>
+                  {item.kind === 'artifact' ? <ArtifactIcon size={20} /> : item.kind === 'item' ? <GemIcon size={20} /> : <SwordIcon size={20} />}
                 </div>
               )}
               <span className={styles.rarityBar} style={{ background: rarityColor }} />
+              {qty && <span className={styles.qtyBadge}>×{qty}</span>}
             </div>
 
             {/* Name + meta */}
@@ -153,96 +170,104 @@ export default function ItemChip({ name, index, item, inlineMode, qty }: Props) 
             </div>
           </>
         )}
+      </Link>
 
-        {/* TOOLTIP */}
-        <div
-          className={styles.tooltip}
-          role="tooltip"
-          style={tooltipStyle}
-        >
-          {item.thumbnail && (
-            <div className={styles.tooltipThumb}>
-              <Image src={item.thumbnail} alt={displayName} fill sizes="80px" className={styles.thumb} />
-              <span className={styles.tooltipRarityBar} style={{ background: rarityColor }} />
+      {/* TOOLTIP — outside <Link> to escape isolation:isolate stacking context */}
+      <div
+        className={styles.tooltip}
+        role="tooltip"
+        style={tooltipStyle}
+      >
+        {item.thumbnail && (
+          <div className={styles.tooltipThumb}>
+            <Image src={item.thumbnail} alt={displayName} fill sizes="80px" className={styles.thumb} />
+            <span className={styles.tooltipRarityBar} style={{ background: rarityColor }} />
+          </div>
+        )}
+        <div className={styles.tooltipContent}>
+          <div className={styles.tooltipName}>{displayName}</div>
+          {displayName !== item.name && (
+            <div className={styles.tooltipAltName}>{item.name}</div>
+          )}
+          <div className={styles.tooltipMeta}>
+            {item.rarity}★{item.kind === 'weapon' && item.weaponType && ` · ${item.weaponType}`}
+          </div>
+
+          {/* Weapon stats */}
+          {item.kind === 'weapon' && (
+            <div className={styles.tooltipStats}>
+              {item.maxAtk && (
+                <div className={styles.tooltipStat}>
+                  <span>{t(UI.chip_atk_max)}</span><span>{item.maxAtk}</span>
+                </div>
+              )}
+              {item.subStat && (
+                <div className={styles.tooltipStat}>
+                  <span>{item.subStat}</span><span>{item.subStatValue}</span>
+                </div>
+              )}
             </div>
           )}
-          <div className={styles.tooltipContent}>
-            <div className={styles.tooltipName}>{displayName}</div>
-            {item.namePt && lang === 'en' && item.namePt !== item.name && (
-              <div className={styles.tooltipAltName}>{item.namePt}</div>
-            )}
-            <div className={styles.tooltipMeta}>
-              {item.rarity}★{item.kind === 'weapon' && item.weaponType && ` · ${item.weaponType}`}
+
+          {/* Artifact bonuses */}
+          {item.kind === 'artifact' && (
+            <div className={styles.tooltipBonuses}>
+              {(item.set2BonusPt ?? item.set2Bonus) && (
+                <div className={styles.tooltipBonus}>
+                  <span className={styles.tooltipBonusLabel}>2pc</span>
+                  <span><RichText text={t(item.set2BonusPt, item.set2Bonus)} /></span>
+                </div>
+              )}
+              {(item.set4BonusPt ?? item.set4Bonus) && (
+                <div className={styles.tooltipBonus}>
+                  <span className={styles.tooltipBonusLabel}>4pc</span>
+                  <span><RichText text={t(item.set4BonusPt, item.set4Bonus)} /></span>
+                </div>
+              )}
             </div>
+          )}
 
-            {/* Weapon stats */}
-            {item.kind === 'weapon' && (
-              <div className={styles.tooltipStats}>
-                {item.baseAtk && (
-                  <div className={styles.tooltipStat}>
-                    <span>{t('ATK Base', 'ATK Base')}</span><span>{item.baseAtk}</span>
-                  </div>
-                )}
-                {item.maxAtk && (
-                  <div className={styles.tooltipStat}>
-                    <span>{t('ATK Máx (Lv.90)', 'ATK Max (Lv.90)')}</span><span>{item.maxAtk}</span>
-                  </div>
-                )}
-                {item.subStat && (
-                  <div className={styles.tooltipStat}>
-                    <span>{item.subStat}</span><span>{item.subStatValue}</span>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Artifact bonuses */}
-            {item.kind === 'artifact' && (
-              <div className={styles.tooltipBonuses}>
-                {(item.set2BonusPt ?? item.set2Bonus) && (
-                  <div className={styles.tooltipBonus}>
-                    <span className={styles.tooltipBonusLabel}>2pc</span>
-                    <span>{t(item.set2BonusPt, item.set2Bonus)}</span>
-                  </div>
-                )}
-                {(item.set4BonusPt ?? item.set4Bonus) && (
-                  <div className={styles.tooltipBonus}>
-                    <span className={styles.tooltipBonusLabel}>4pc</span>
-                    <span>{t(item.set4BonusPt, item.set4Bonus)}</span>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Item description/lore & Drops */}
-            {item.kind === 'item' && (
-              <>
-                {(item.descriptionPt || item.description) && (
-                  <p className={styles.tooltipPassive} style={{ marginTop: 'var(--space-2)' }}>
-                    {t(item.descriptionPt, item.description)}
-                  </p>
-                )}
-                {item.droppedBy && item.droppedBy.length > 0 && (
-                  <div className={styles.tooltipDrops}>
-                    <div className={styles.tooltipDropsTitle}>{t('Obtido de', 'Dropped by')}</div>
-                    {item.droppedBy.map((drop, i) => (
-                      <div key={i} className={styles.tooltipDropRow}>
-                        <div className={styles.dropMob}>
-                          {drop.mob.thumbnail && <Image src={drop.mob.thumbnail} alt={drop.mob.name} width={24} height={24} className={styles.dropMobImage} />}
-                          <span className={styles.dropMobName}>{t(drop.mob.namePt, drop.mob.name)}</span>
-                        </div>
-                        <span className={styles.dropRate}>{drop.dropRate}</span>
+          {/* Item description/lore & Drops */}
+          {item.kind === 'item' && (
+            <>
+              {(item.description || item.descriptionPt || item.descriptionJa || item.descriptionZh) && (
+                <p className={styles.tooltipPassive} style={{ marginTop: 'var(--space-2)' }}>
+                  <RichText text={lang === 'pt' ? (item.descriptionPt ?? item.description)
+                    : lang === 'ja' ? (item.descriptionJa ?? item.description)
+                    : lang === 'zh' ? (item.descriptionZh ?? item.description)
+                    : item.description} />
+                </p>
+              )}
+              {item.droppedBy && item.droppedBy.length > 0 && (
+                <div className={styles.tooltipDrops}>
+                  <div className={styles.tooltipDropsTitle}>{t(UI.chip_dropped_by)}</div>
+                  {item.droppedBy.slice(0, 4).map((drop, i) => (
+                    <div key={i} className={styles.tooltipDropRow}>
+                      <div className={styles.dropMob}>
+                        {drop.mob.thumbnail && <Image src={drop.mob.thumbnail} alt={drop.mob.name} width={24} height={24} className={styles.dropMobImage} />}
+                        <span className={styles.dropMobName}>
+                          {lang === 'pt' ? (drop.mob.namePt ?? drop.mob.name)
+                            : lang === 'ja' ? (drop.mob.nameJa ?? drop.mob.name)
+                            : lang === 'zh' ? (drop.mob.nameZh ?? drop.mob.name)
+                            : drop.mob.name}
+                        </span>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </>
-            )}
+                      <span className={styles.dropRate}>{drop.dropRate}</span>
+                    </div>
+                  ))}
+                  {item.droppedBy.length > 4 && (
+                    <div className={styles.dropMoreBadge}>
+                      +{item.droppedBy.length - 4} {t(UI.chip_more)}
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
+          )}
 
-            {linkLabel && <span className={styles.tooltipLink}>{linkLabel}</span>}
-          </div>
+          {linkLabel && <span className={styles.tooltipLink}>{linkLabel}</span>}
         </div>
-      </Link>
+      </div>
     </div>
   )
 }

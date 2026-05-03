@@ -1,0 +1,377 @@
+.page { min-height: 100vh; }
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+.backLink:hover { color: var(--text-primary); }
+
+/* ── Hero ── */
+.hero {
+  padding: var(--space-5) 0 var(--space-10);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.heroBoss {
+  background: linear-gradient(160deg, rgba(239,122,64,0.07) 0%, transparent 60%);
+}
+
+.heroInner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  margin-top: var(--space-5);
+}
+
+.heroImg {
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.img { object-fit: contain; }
+
+.imgPlaceholder {
+  width: 88px; height: 88px;
+  font-size: 2.5rem;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.heroInfo { flex: 1; min-width: 0; }
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: var(--space-3);
+}
+
+.typeBadge {
+  font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.07em; padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  border: 1px solid var(--color-border);
+  color: var(--text-muted);
+}
+.type_boss   { color: #ef7a40; background: rgba(239,122,64,0.12); border-color: rgba(239,122,64,0.3); }
+.type_weekly { color: #a176d1; background: rgba(161,118,209,0.12); border-color: rgba(161,118,209,0.3); }
+.type_elite  { color: var(--color-accent); background: var(--color-accent-dim); border-color: rgba(200,168,90,0.28); }
+
+.regionBadge {
+  font-size: 0.65rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--text-muted);
+  padding: 3px 10px; border-radius: var(--radius-full);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+}
+
+.name {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  line-height: 1.15;
+  margin-bottom: var(--space-3);
+}
+
+.description {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  max-width: 640px;
+  text-align: justify; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word;
+}
+
+/* ─────────────────────────────────────────────────
+   Boss material note (weekly bosses)
+───────────────────────────────────────────────── */
+
+.bossMatsNote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid rgba(161,118,209,0.25);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-6);
+}
+
+.bossMatsNoteLabel {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #a176d1;
+}
+
+.bossMatsNoteSub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: -var(--space-1);
+}
+
+.bossMatsChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.bossMatChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-2);
+  border: 1px solid var(--rc, var(--color-border));
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+.bossMatChip:hover { background: var(--color-surface-3); }
+
+.bossMatChipImg { object-fit: contain; border-radius: var(--radius-sm); flex-shrink: 0; }
+
+.bossMatChipFallback { font-size: 1rem; flex-shrink: 0; }
+
+.bossMatChipName {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* ─────────────────────────────────────────────────
+   Weekly phase grid
+───────────────────────────────────────────────── */
+
+.phaseGrid {
+  display: grid;
+  grid-template-columns: repeat(var(--phase-cols, 4), 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.phaseCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.phaseColHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--space-3) var(--space-4);
+  background: rgba(161,118,209,0.08);
+  border-bottom: 1px solid rgba(161,118,209,0.2);
+}
+
+.phaseLabel {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #a176d1;
+  letter-spacing: -0.01em;
+}
+
+.phaseAR {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.phaseMats {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .phaseGrid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .phaseGrid { grid-template-columns: 1fr; }
+}
+
+/* ─────────────────────────────────────────────────
+   Tiered drop grid
+───────────────────────────────────────────────── */
+
+/* N equal-width columns from CSS variable, max 4 */
+.tierGrid {
+  display: grid;
+  grid-template-columns: repeat(var(--tier-cols, 3), 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .tierGrid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.tierCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.tierColHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tierLabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.tierRange {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.tierItems {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: var(--space-2);
+}
+
+/* ─────────────────────────────────────────────────
+   Individual drop item (used in tiers + legacy)
+───────────────────────────────────────────────── */
+
+.dropItem {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  overflow: hidden;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.dropItem:hover {
+  border-color: var(--rc, var(--color-border-hover));
+  background: var(--color-surface-3);
+}
+
+.dropItemRarityBar {
+  width: 3px;
+  flex-shrink: 0;
+  background: var(--rc, var(--color-gold));
+}
+
+.dropItemInner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  flex: 1;
+  min-width: 0;
+}
+
+.dropItemImg {
+  border-radius: var(--radius-sm);
+  background: rgba(0,0,0,0.25);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.dropItemImgPlaceholder {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.2);
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.dropItemInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.dropItemName {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropItemRate {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* ─────────────────────────────────────────────────
+   Legacy flat grid (no tiers)
+───────────────────────────────────────────────── */
+
+.legacyGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-3);
+}
+
+.singleTierLabel {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: var(--space-4);
+}
+
+.empty {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  padding: var(--space-8) 0;
+}
+
+@media (max-width: 768px) {
+  .tierGrid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .heroInner { flex-direction: column; gap: var(--space-5); }
+  .name { font-size: 1.5rem; }
+}

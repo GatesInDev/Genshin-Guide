@@ -1,0 +1,12 @@
+.bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: var(--color-accent);
+  z-index: 99999;
+  pointer-events: none;
+  transition: width 0.28s ease, opacity 0.32s ease;
+  box-shadow: 0 0 8px rgba(200, 168, 90, 0.55), 0 0 2px rgba(200, 168, 90, 0.9);
+  border-radius: 0 1px 1px 0;
+}

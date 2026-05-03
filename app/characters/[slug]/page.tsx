@@ -6,6 +6,7 @@ import Weapon from '@/lib/models/Weapon'
 import Artifact from '@/lib/models/Artifact'
 import Item from '@/lib/models/Item'
 import Mob from '@/lib/models/Mob'
+import { withAllTranslations, withAllTranslationsBatch } from '@/lib/i18n'
 import CharacterPageClient from './CharacterPageClient'
 
 interface Props { params: Promise<{ slug: string }> }
@@ -45,29 +46,46 @@ async function getAllMobs() {
   } catch { return [] }
 }
 
+async function getAllCharactersMini() {
+  try {
+    await connectDB()
+    return await Character.find({}, 'slug name namePt nameJa nameZh element thumbnail rarity').lean()
+  } catch { return [] }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const ch = await getCharacter(slug)
   if (!ch) return { title: 'Personagem não encontrado' }
   return {
-    title: `${ch.name} — Genshin Guide`,
-    description: ch.descriptionPt ?? ch.description,
+    title: `${ch.name} — Teyvat Archive`,
+    description: ch.description,
   }
 }
 
 export default async function CharacterDetailPage({ params }: Props) {
   const { slug } = await params
-  const [raw, rawWeapons, rawArtifacts, rawItems, rawMobs] = await Promise.all([
-    getCharacter(slug), getAllWeapons(), getAllArtifacts(), getAllItems(), getAllMobs()
+  const [rawCh, rawWeapons, rawArtifacts, rawItems, rawMobs, rawAllChars] = await Promise.all([
+    getCharacter(slug), getAllWeapons(), getAllArtifacts(), getAllItems(), getAllMobs(), getAllCharactersMini()
   ])
-  if (!raw) notFound()
+  if (!rawCh) notFound()
 
-  // Serialize Mongoose docs → plain JSON before passing to Client Component
-  const ch = JSON.parse(JSON.stringify(raw))
-  const weapons = JSON.parse(JSON.stringify(rawWeapons))
-  const artifacts = JSON.parse(JSON.stringify(rawArtifacts))
-  const materials = JSON.parse(JSON.stringify(rawItems))
-  const mobs = JSON.parse(JSON.stringify(rawMobs))
+  const [translatedCh, translatedWeapons, translatedArtifacts, translatedItems, translatedMobs, translatedAllChars] =
+    await Promise.all([
+      withAllTranslations(rawCh as any, 'character'),
+      withAllTranslationsBatch(rawWeapons as any[], 'weapon'),
+      withAllTranslationsBatch(rawArtifacts as any[], 'artifact'),
+      withAllTranslationsBatch(rawItems as any[], 'item'),
+      withAllTranslationsBatch(rawMobs as any[], 'mob'),
+      withAllTranslationsBatch(rawAllChars as any[], 'character'),
+    ])
 
-  return <CharacterPageClient ch={ch} weapons={weapons} artifacts={artifacts} materials={materials} mobs={mobs} />
+  const ch        = JSON.parse(JSON.stringify(translatedCh))
+  const weapons   = JSON.parse(JSON.stringify(translatedWeapons))
+  const artifacts = JSON.parse(JSON.stringify(translatedArtifacts))
+  const materials = JSON.parse(JSON.stringify(translatedItems))
+  const mobs      = JSON.parse(JSON.stringify(translatedMobs))
+  const allChars  = JSON.parse(JSON.stringify(translatedAllChars))
+
+  return <CharacterPageClient ch={ch} weapons={weapons} artifacts={artifacts} materials={materials} mobs={mobs} allChars={allChars} />
 }

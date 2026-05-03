@@ -7,22 +7,26 @@ export { ASCENSION_STATS }
 
 export interface ITalent {
   name: string
-  namePt?: string
   type: 'Normal' | 'Skill' | 'Burst' | 'Passive'
   description?: string
-  descriptionPt?: string
+  icon?: string
   table?: { label: string; values: string[] }[]
+}
+
+export interface IConstellation {
+  name: string
+  description?: string
+  icon?: string
 }
 
 export interface ITeamMember {
   role: string        // e.g. "Main DPS", "Sub DPS", "Buffer", "Healer"
-  options: string[]   // character name suggestions for that role
+  options: string[]   // character slug suggestions for that role
   notes?: string
 }
 
 export interface IBuild {
   name: string
-  namePt?: string
   priority: number
   artifacts: string[]
   weapons: string[]
@@ -30,35 +34,36 @@ export interface IBuild {
   substats: string[]
   teamComp: ITeamMember[]
   notes?: string
-  notesPt?: string
   // Talent upgrade priority and target levels
   talentPriority?: string[]   // e.g. ["Normal", "Skill", "Burst"]
   talentLevels?: { normal?: number; skill?: number; burst?: number }
 }
 
 export interface IMaterial {
-  itemSlug?: string  // reference to Item.slug (if item exists in DB)
+  itemSlug?: string  // reference to Item.slug
   name: string
-  namePt?: string
   thumbnail?: string
   quantity: number
+}
+
+export interface IPhaseGroup {
+  phase: number   // 1–6 for ascension; use 'level' field for talents
+  level?: number  // 2–10 for talent levels
+  mora: number
+  materials: { itemSlug?: string; name: string; quantity: number }[]
 }
 
 export interface ICharacter extends Document {
   slug: string
   name: string
-  namePt?: string
   element: Element
   weaponType: WeaponType
   rarity: Rarity
   region?: string
-  regionPt?: string
   thumbnail?: string
   splashArt?: string
   description?: string
-  descriptionPt?: string
   constellation?: string
-  constellationPt?: string
   statTable?: { label: string; values: string[] }[]
   baseHp?: number
   baseAtk?: number
@@ -76,10 +81,15 @@ export interface ICharacter extends Document {
   maxEm?: number
   ascensionStat?: AscensionStat
   talents?: ITalent[]
+  constellations?: IConstellation[]
+  constellationBg?: string
   builds?: IBuild[]
   ascensionMaterials?: IMaterial[]
   talentMaterials?: IMaterial[]
+  ascensionPhases?: IPhaseGroup[]
+  talentLevelCosts?: IPhaseGroup[]
   tier?: string
+  birthday?: string   // "M/D" format e.g. "7/15"
   createdAt: Date
   updatedAt: Date
 }
@@ -91,11 +101,16 @@ const TalentTableRowSchema = new Schema({
 
 const TalentSchema = new Schema<ITalent>({
   name: String,
-  namePt: String,
   type: { type: String, enum: ['Normal', 'Skill', 'Burst', 'Passive'] },
   description: String,
-  descriptionPt: String,
+  icon: String,
   table: [TalentTableRowSchema],
+}, { _id: false })
+
+const ConstellationSchema = new Schema<IConstellation>({
+  name: String,
+  description: String,
+  icon: String,
 }, { _id: false })
 
 const TeamMemberSchema = new Schema<ITeamMember>({
@@ -106,7 +121,6 @@ const TeamMemberSchema = new Schema<ITeamMember>({
 
 const BuildSchema = new Schema<IBuild>({
   name: String,
-  namePt: String,
   priority: { type: Number, default: 1 },
   artifacts: [String],
   weapons: [String],
@@ -114,7 +128,6 @@ const BuildSchema = new Schema<IBuild>({
   substats: [String],
   teamComp: [TeamMemberSchema],
   notes: String,
-  notesPt: String,
   talentPriority: [String],
   talentLevels: {
     normal: { type: Number, min: 1, max: 10 },
@@ -126,27 +139,32 @@ const BuildSchema = new Schema<IBuild>({
 const MaterialSchema = new Schema<IMaterial>({
   itemSlug:  String,
   name:      String,
-  namePt:    String,
   thumbnail: String,
   quantity:  Number,
 }, { _id: false })
+
+const PhaseGroupSchema = new Schema<IPhaseGroup>(
+  {
+    phase:     Number,
+    level:     Number,
+    mora:      Number,
+    materials: [{ itemSlug: String, name: String, quantity: Number, _id: false }],
+  },
+  { _id: false }
+)
 
 const CharacterSchema = new Schema<ICharacter>(
   {
     slug: { type: String, required: true, unique: true },
     name: { type: String, required: true },
-    namePt: String,
     element: { type: String, required: true, enum: ['Pyro', 'Hydro', 'Anemo', 'Geo', 'Electro', 'Cryo', 'Dendro'] },
     weaponType: { type: String, required: true, enum: ['Sword', 'Claymore', 'Polearm', 'Bow', 'Catalyst'] },
     rarity: { type: Number, required: true, enum: [4, 5] },
     region: String,
-    regionPt: String,
     thumbnail: String,
     splashArt: String,
     description: String,
-    descriptionPt: String,
     constellation: String,
-    constellationPt: String,
     baseHp: Number,
     baseAtk: Number,
     baseDef: Number,
@@ -164,10 +182,15 @@ const CharacterSchema = new Schema<ICharacter>(
     statTable: [TalentTableRowSchema],
     ascensionStat: { type: String, enum: ASCENSION_STATS },
     talents: [TalentSchema],
+    constellations: [ConstellationSchema],
+    constellationBg: String,
     builds: [BuildSchema],
     ascensionMaterials: [MaterialSchema],
     talentMaterials: [MaterialSchema],
+    ascensionPhases:  [PhaseGroupSchema],
+    talentLevelCosts: [PhaseGroupSchema],
     tier: String,
+    birthday: String,
   },
   { timestamps: true }
 )

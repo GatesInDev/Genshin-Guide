@@ -6,117 +6,151 @@ import {
   CharacterIcon, WeaponIcon, ArtifactIcon,
   ExternalLinkIcon, EditIcon,
 } from '@/components/Icons/Icons'
-import { ASCENSION_STATS, WEAPON_TYPES, ELEMENTS } from '@/lib/constants'
+import { ASCENSION_STATS, WEAPON_TYPES, ELEMENTS, CRAFT_STATIONS, CRAFT_STATION_LABELS } from '@/lib/constants'
 import styles from './admin.module.css'
 
-type Tab = 'characters' | 'weapons' | 'artifacts' | 'items' | 'mobs' | 'domains'
+type Tab = 'characters' | 'weapons' | 'artifacts' | 'items' | 'mobs' | 'domains' | 'translations'
 
 interface CharacterRow {
-  _id: string; slug: string; name: string; namePt: string
+  _id: string; slug: string; name: string
   element: string; weaponType: string; rarity: number
-  thumbnail: string; tier?: string
+  thumbnail?: string; tier?: string
 }
-interface WeaponRow { _id: string; slug: string; name: string; namePt?: string; type: string; rarity: number; thumbnail?: string; baseAtk?: number; maxAtk?: number; subStat?: string; subStatValue?: string; passive?: string; passivePt?: string; description?: string; descriptionPt?: string; ascensionMaterials?: {itemSlug: string; amount?: number}[] }
-interface ArtifactRow { _id: string; slug: string; name: string; namePt?: string; thumbnail?: string; domain?: string; set2Bonus?: string; set2BonusPt?: string; set4Bonus?: string; set4BonusPt?: string; }
-interface ItemRow { _id: string; slug: string; name: string; namePt?: string; type: string; rarity?: number; thumbnail?: string; description?: string; descriptionPt?: string; source?: string; sourcePt?: string; droppedBy?: { mobSlug: string; dropRate: string }[]; }
-interface MobRow { _id: string; slug: string; name: string; namePt?: string; type: string; thumbnail?: string; region?: string; regionPt?: string; description?: string; descriptionPt?: string; }
-interface DomainRow { _id: string; slug: string; name: string; namePt?: string; thumbnail?: string; region?: string; regionPt?: string; description?: string; descriptionPt?: string; types?: string[]; drops?: { itemSlug: string, dropRate: string }[]; unlockLevels?: any[]; }
+interface WeaponRow { _id: string; slug: string; name: string; type: string; rarity: number; thumbnail?: string; baseAtk?: number; maxAtk?: number; subStat?: string; subStatValue?: string; passive?: string; description?: string; ascensionMaterials?: {itemSlug: string; amount?: number}[] }
+interface ArtifactRow { _id: string; slug: string; name: string; thumbnail?: string; domain?: string; set2Bonus?: string; set4Bonus?: string; }
+interface CraftRecipeRow { station: string; inputs: { itemSlug: string; quantity: number }[]; moraCost?: number; craftingTime?: number; outputQuantity?: number; notes?: string }
+interface ItemRow { _id: string; slug: string; name: string; type: string; rarity?: number; thumbnail?: string; description?: string; source?: string; droppedBy?: { mobSlug: string; dropRate: string }[]; domainSlugs?: string[]; craftRecipes?: CraftRecipeRow[] }
+interface MobDropItem { itemSlug: string; dropRate: string }
+interface MobDropTier { tier: string; minLevel: string; maxLevel: string; items: MobDropItem[] }
+interface MobRow { _id: string; slug: string; name: string; type: string; thumbnail?: string; region?: string; description?: string; drops?: MobDropTier[] }
+interface DomainPhaseRow { levelName: string; requiredAR: number; recommendLevel: number; drops?: { itemSlug: string }[] }
+interface DomainWeeklyGroup { group: number; label: string; drops: { itemSlug: string }[] }
+interface DomainRow { _id: string; slug: string; name: string; thumbnail?: string; region?: string; description?: string; types?: string[]; unlockLevels?: DomainPhaseRow[]; weeklyGroups?: DomainWeeklyGroup[] }
 
 const TIERS = ['', 'SS', 'S', 'A', 'B', 'C']
 const RARITIES_W = ['5', '4', '3', '2', '1']
 
 // ─── Empty form builders ────────────────────────────────────────
 const emptyBuild = () => ({
-  name: '', namePt: '', priority: '1',
+  name: '', priority: '1',
   artifacts: [''], weapons: [''],
   mainStats: { sands: '', goblet: '', circlet: '' },
   substats: [''],
   teamComp: [{ role: '', options: '', notes: '' }],
-  notes: '', notesPt: '',
+  notes: '',
   talentPriority: ['Normal', 'Skill', 'Burst'],
   talentLevels: { normal: '9', skill: '9', burst: '9' },
 })
 
 const emptyChar = () => ({
-  slug: '', name: '', namePt: '',
+  slug: '', name: '',
   element: 'Pyro', weaponType: 'Sword', rarity: '5',
-  region: '', regionPt: '', thumbnail: '', splashArt: '',
-  description: '', descriptionPt: '',
-  constellation: '', constellationPt: '', ascensionStat: '',
+  region: '', thumbnail: '', splashArt: '',
+  description: '', constellation: '', ascensionStat: '',
   statTableRaw: '',
+  statTableMode: 'tsv' as 'tsv' | 'manual',
+  statTableManual: [] as { label: string; values: string[] }[],
   tier: '',
-  talents: [] as { type: string; name: string; namePt?: string; description?: string; descriptionPt?: string; tableRaw?: string }[],
-  ascensionMaterials: [] as { name: string; quantity: number | string }[],
-  talentMaterials: [] as { name: string; quantity: number | string }[],
+  talents: [] as { type: string; name: string; description?: string; tableRaw?: string; tableMode?: 'tsv' | 'manual'; tableManual?: { label: string; values: string[] }[] }[],
+  ascensionMaterials: [] as { itemSlug: string; quantity: number | string }[],
+  talentMaterials: [] as { itemSlug: string; quantity: number | string }[],
   builds: [emptyBuild()],
 })
 
 
 const emptyWeapon = () => ({
-  slug: '', name: '', namePt: '',
+  slug: '', name: '',
   type: 'Sword', rarity: '5',
   thumbnail: '',
   baseAtk: '', maxAtk: '',
   subStat: '', subStatValue: '',
-  passive: '', passivePt: '',
-  description: '', descriptionPt: '',
+  passive: '', description: '',
   ascensionMaterials: [] as { itemSlug: string; amount: string | number }[],
 })
 
 const emptyArtifact = () => ({
-  slug: '', name: '', namePt: '',
+  slug: '', name: '',
   thumbnail: '', domain: '',
-  set2Bonus: '', set2BonusPt: '',
-  set4Bonus: '', set4BonusPt: '',
+  set2Bonus: '', set4Bonus: '',
 })
+
+const emptyRecipe = () => ({
+  station: 'crafting_bench',
+  inputs: [] as { itemSlug: string; quantity: string }[],
+  moraCost: '',
+  craftingTime: '',
+  outputQuantity: '',
+  notes: '',
+})
+
+const emptyItem = () => ({
+  slug: '', name: '', type: 'common', rarity: '3',
+  thumbnail: '', description: '', source: '',
+  droppedBy: [] as { mobSlug: string; dropRate: string }[],
+  domainSlugs: [] as string[],
+  craftRecipes: [] as ReturnType<typeof emptyRecipe>[],
+})
+
+const emptyMobDropItem = (): MobDropItem => ({ itemSlug: '', dropRate: '' })
+const emptyMobDropTier = (): MobDropTier => ({ tier: '', minLevel: '', maxLevel: '', items: [emptyMobDropItem()] })
 
 const emptyMob = () => ({
-  slug: '', name: '', namePt: '',
-  type: 'common', region: '', regionPt: '',
-  thumbnail: '', description: '', descriptionPt: '',
+  slug: '', name: '',
+  type: 'common', region: '',
+  thumbnail: '', description: '',
+  drops: [] as MobDropTier[],
 })
 
+const emptyPhase = () => ({
+  levelName: '', requiredAR: '', recommendLevel: '',
+  drops: [] as { itemSlug: string }[],
+})
+
+const emptyWeeklyGroup = (group: number): DomainWeeklyGroup => ({ group, label: '', drops: [] })
+
 const emptyDomain = () => ({
-  slug: '', name: '', namePt: '',
-  thumbnail: '', region: '', regionPt: '',
-  description: '', descriptionPt: '',
+  slug: '', name: '',
+  thumbnail: '', region: '',
+  description: '',
   types: [] as string[],
-  drops: [] as { itemSlug: string; dropRate: string }[],
-  unlockLevels: [] as { levelName: string; requiredAR: number | string; recommendLevel: number | string }[]
+  unlockLevels: [] as ReturnType<typeof emptyPhase>[],
+  weeklyGroups: [emptyWeeklyGroup(0), emptyWeeklyGroup(1), emptyWeeklyGroup(2)],
 })
 
 // Restore character from DB into form shape
 function charToForm(ch: any) {
   return {
-    slug: ch.slug ?? '', name: ch.name ?? '', namePt: ch.namePt ?? '',
+    slug: ch.slug ?? '', name: ch.name ?? '',
     element: ch.element ?? 'Pyro', weaponType: ch.weaponType ?? 'Sword',
     rarity: String(ch.rarity ?? 5),
-    region: ch.region ?? '', regionPt: ch.regionPt ?? '',
+    region: ch.region ?? '',
     thumbnail: ch.thumbnail ?? '', splashArt: ch.splashArt ?? '',
-    description: ch.description ?? '', descriptionPt: ch.descriptionPt ?? '',
-    constellation: ch.constellation ?? '', constellationPt: ch.constellationPt ?? '',
+    description: ch.description ?? '',
+    constellation: ch.constellation ?? '',
     ascensionStat: ch.ascensionStat ?? '',
     statTableRaw: ch.statTable?.length ? ch.statTable.map((row: any) => `${row.label}\t${row.values.join('\t')}`).join('\n') : '',
+    statTableMode: 'tsv' as const,
+    statTableManual: [] as { label: string; values: string[] }[],
     tier: ch.tier ?? '',
     talents: ch.talents?.length
       ? ch.talents.map((t: any) => ({
           type: t.type ?? 'Normal',
           name: t.name ?? '',
-          namePt: t.namePt ?? '',
           description: t.description ?? '',
-          descriptionPt: t.descriptionPt ?? '',
-          tableRaw: t.table?.length ? t.table.map((row: any) => `${row.label}\t${row.values.join('\t')}`).join('\n') : ''
+          tableRaw: t.table?.length ? t.table.map((row: any) => `${row.label}\t${row.values.join('\t')}`).join('\n') : '',
+          tableMode: 'tsv' as const,
+          tableManual: [] as { label: string; values: string[] }[],
         }))
       : [],
     ascensionMaterials: ch.ascensionMaterials?.length
-      ? ch.ascensionMaterials.map((m: any) => ({ name: m.name ?? '', quantity: m.quantity ?? 1 }))
+      ? ch.ascensionMaterials.map((m: any) => ({ itemSlug: m.itemSlug ?? '', quantity: m.quantity ?? 1 }))
       : [],
     talentMaterials: ch.talentMaterials?.length
-      ? ch.talentMaterials.map((m: any) => ({ name: m.name ?? '', quantity: m.quantity ?? 1 }))
+      ? ch.talentMaterials.map((m: any) => ({ itemSlug: m.itemSlug ?? '', quantity: m.quantity ?? 1 }))
       : [],
     builds: ch.builds?.length
       ? ch.builds.map((b: any) => ({
-          name: b.name ?? '', namePt: b.namePt ?? '', priority: String(b.priority ?? 1),
+          name: b.name ?? '', priority: String(b.priority ?? 1),
           artifacts: b.artifacts?.length ? b.artifacts : [''],
           weapons: b.weapons?.length ? b.weapons : [''],
           mainStats: { sands: b.mainStats?.sands ?? '', goblet: b.mainStats?.goblet ?? '', circlet: b.mainStats?.circlet ?? '' },
@@ -128,7 +162,7 @@ function charToForm(ch: any) {
                 notes: tc.notes ?? '',
               }))
             : [{ role: '', options: '', notes: '' }],
-          notes: b.notes ?? '', notesPt: b.notesPt ?? '',
+          notes: b.notes ?? '',
           talentPriority: b.talentPriority?.length ? b.talentPriority : ['Normal', 'Skill', 'Burst'],
           talentLevels: { normal: String(b.talentLevels?.normal ?? 9), skill: String(b.talentLevels?.skill ?? 9), burst: String(b.talentLevels?.burst ?? 9) },
         }))
@@ -169,11 +203,7 @@ export default function AdminPanel() {
 
   // Item form state
   const [showItemForm, setShowItemForm] = useState(false)
-  const [itemForm, setItemForm] = useState({
-    slug: '', name: '', namePt: '', type: 'common', rarity: '3',
-    thumbnail: '', description: '', descriptionPt: '', source: '', sourcePt: '',
-    droppedBy: [] as { mobSlug: string; dropRate: string }[],
-  })
+  const [itemForm, setItemForm] = useState(emptyItem())
 
   // Mob form state
   const [showMobForm, setShowMobForm] = useState(false)
@@ -287,52 +317,50 @@ export default function AdminPanel() {
   // ── Character submit ────────────────────────────────────────────
   const submitChar = async (e: FormEvent) => {
     e.preventDefault(); notify('Salvando…')
+
+    // Helper: parse TSV stat table (existing logic)
+    const parseTSV = (raw: string): { label: string; values: string[] }[] => {
+      if (!raw?.trim()) return []
+      const lines = raw.trim().split('\n')
+      const result: { label: string; values: string[] }[] = []
+      let numCols = 0
+      for (const line of lines) {
+        const parts = line.split('\t').map(s => s.trim())
+        if (result.length === 0) { numCols = parts.length; result.push({ label: parts[0] || '', values: parts.slice(1) }); continue }
+        if (parts.length === 1 && parts[0] !== '') {
+          const lastRow = result[result.length - 1]; if (lastRow) lastRow.values[lastRow.values.length - 1] += '\n' + parts[0]
+        } else if (parts.length < numCols && parts.length > 1) {
+          const values = new Array(numCols - 1).fill(''); for (let i = 0; i < parts.length; i++) values[i] = parts[i]; result.push({ label: '', values })
+        } else { result.push({ label: parts[0] || '', values: parts.slice(1) }) }
+      }
+      return result
+    }
+
+    // Resolver itemSlug → dados completos do item
+    const resolveItem = (itemSlug: string) => {
+      const found = items.find(i => i.slug === itemSlug)
+      return { itemSlug, name: found?.name || itemSlug, thumbnail: found?.thumbnail }
+    }
+
     const payload = {
       ...charForm,
-      rarity:      parseInt(charForm.rarity),
-      statTable: (() => {
-        if (!charForm.statTableRaw?.trim()) return [];
-        const lines = charForm.statTableRaw.trim().split('\n');
-        const result: { label: string; values: string[] }[] = [];
-        let numCols = 0;
-        
-        for (const line of lines) {
-          const parts = line.split('\t').map(s => s.trim());
-          
-          if (result.length === 0) {
-            numCols = parts.length;
-            result.push({ label: parts[0] || '', values: parts.slice(1) });
-            continue;
-          }
-
-          if (parts.length === 1 && parts[0] !== '') {
-            const lastRow = result[result.length - 1];
-            if (lastRow) {
-               lastRow.values[lastRow.values.length - 1] += '\n' + parts[0];
-            }
-          } else if (parts.length < numCols && parts.length > 1) {
-             const values = new Array(numCols - 1).fill('');
-             for (let i = 0; i < parts.length; i++) {
-                values[i] = parts[i];
-             }
-             result.push({ label: '', values });
-          } else {
-             result.push({ label: parts[0] || '', values: parts.slice(1) });
-          }
-        }
-        return result;
-      })(),
+      rarity: parseInt(charForm.rarity),
+      statTable: charForm.statTableMode === 'manual'
+        ? charForm.statTableManual
+        : parseTSV(charForm.statTableRaw),
       talents: charForm.talents.map(t => {
-        let table;
-        if (t.tableRaw?.trim()) {
-          table = t.tableRaw.trim().split('\n').map(line => {
-            const parts = line.split('\t').map(s => s.trim());
-            return { label: parts[0] || '', values: parts.slice(1) };
-          });
-        }
-        const { tableRaw, ...rest } = t;
-        return { ...rest, table };
+        let table: { label: string; values: string[] }[] | undefined
+        if ((t as any).tableMode === 'manual') { table = (t as any).tableManual ?? [] }
+        else if (t.tableRaw?.trim()) { table = parseTSV(t.tableRaw) }
+        const { tableRaw, tableMode, tableManual, ...rest } = t as any
+        return { ...rest, table }
       }),
+      ascensionMaterials: charForm.ascensionMaterials
+        .filter(m => m.itemSlug)
+        .map(m => ({ ...resolveItem(m.itemSlug), quantity: Number(m.quantity) || 1 })),
+      talentMaterials: charForm.talentMaterials
+        .filter(m => m.itemSlug)
+        .map(m => ({ ...resolveItem(m.itemSlug), quantity: Number(m.quantity) || 1 })),
       builds: charForm.builds.map(b => ({
         ...b, priority: parseInt(b.priority),
         artifacts: b.artifacts.filter(Boolean), weapons: b.weapons.filter(Boolean), substats: b.substats.filter(Boolean),
@@ -356,6 +384,7 @@ export default function AdminPanel() {
       }
     } catch { notify('Erro de rede.', 'error') }
   }
+
 
   const deleteChar = async (slug: string, name: string) => {
     if (!confirm(`Deletar "${name}"?`)) return
@@ -402,12 +431,11 @@ export default function AdminPanel() {
     const w = weapons.find(x => x.slug === slug)
     if (!w) return
     setWeaponForm({
-      slug: w.slug, name: w.name, namePt: w.namePt || '',
+      slug: w.slug, name: w.name,
       type: w.type, rarity: String(w.rarity), thumbnail: w.thumbnail || '',
       baseAtk: w.baseAtk ? String(w.baseAtk) : '', maxAtk: w.maxAtk ? String(w.maxAtk) : '',
       subStat: w.subStat || '', subStatValue: w.subStatValue || '',
-      passive: w.passive || '', passivePt: w.passivePt || '',
-      description: w.description || '', descriptionPt: w.descriptionPt || '',
+      passive: w.passive || '', description: w.description || '',
       ascensionMaterials: w.ascensionMaterials ? w.ascensionMaterials.map(m => ({ itemSlug: m.itemSlug, amount: m.amount || '' })) : []
     })
     setEditingWeaponSlug(w.slug)
@@ -443,10 +471,9 @@ export default function AdminPanel() {
     const a = artifacts.find(x => x.slug === slug)
     if (!a) return
     setArtifactForm({
-      slug: a.slug, name: a.name, namePt: a.namePt || '',
+      slug: a.slug, name: a.name,
       thumbnail: a.thumbnail || '', domain: a.domain || '',
-      set2Bonus: a.set2Bonus || '', set2BonusPt: a.set2BonusPt || '',
-      set4Bonus: a.set4Bonus || '', set4BonusPt: a.set4BonusPt || ''
+      set2Bonus: a.set2Bonus || '', set4Bonus: a.set4Bonus || ''
     })
     setEditingArtifactSlug(a.slug)
     setShowArtifactForm(true)
@@ -468,7 +495,18 @@ export default function AdminPanel() {
 
   const submitItem = async (e: FormEvent) => {
     e.preventDefault(); notify('Salvando item…')
-    const payload = { ...itemForm, rarity: parseInt(itemForm.rarity) }
+    const payload = {
+      ...itemForm,
+      rarity: parseInt(itemForm.rarity),
+      craftRecipes: itemForm.craftRecipes.map(r => ({
+        station: r.station,
+        inputs: r.inputs.map(inp => ({ itemSlug: inp.itemSlug, quantity: parseInt(inp.quantity as string) || 1 })),
+        moraCost:       r.moraCost       ? parseInt(r.moraCost as string)       : undefined,
+        craftingTime:   r.craftingTime   ? parseInt(r.craftingTime as string)   : undefined,
+        outputQuantity: r.outputQuantity ? parseInt(r.outputQuantity as string) : undefined,
+        notes: r.notes || undefined,
+      })),
+    }
     try {
       const method = editingItemSlug ? 'PUT' : 'POST'
       const url = editingItemSlug ? `/api/items/${editingItemSlug}` : '/api/items'
@@ -477,7 +515,7 @@ export default function AdminPanel() {
         notify(`Item ${editingItemSlug ? 'atualizado' : 'criado'}!`)
         setShowItemForm(false)
         setEditingItemSlug(null)
-        setItemForm({ slug: '', name: '', namePt: '', type: 'common', rarity: '3', thumbnail: '', description: '', descriptionPt: '', source: '', sourcePt: '', droppedBy: [] })
+        setItemForm(emptyItem())
         fetchData()
       } else { const d = await res.json(); notify(`Erro: ${d.error}`, 'error') }
     } catch { notify('Erro de rede.', 'error') }
@@ -487,9 +525,18 @@ export default function AdminPanel() {
     const i = items.find(x => x.slug === slug)
     if (!i) return
     setItemForm({
-      slug: i.slug, name: i.name, namePt: i.namePt || '', type: i.type || 'common', rarity: String(i.rarity ?? 3),
-      thumbnail: i.thumbnail || '', description: i.description || '', descriptionPt: i.descriptionPt || '',
-      source: i.source || '', sourcePt: i.sourcePt || '', droppedBy: i.droppedBy || []
+      slug: i.slug, name: i.name, type: i.type || 'common', rarity: String(i.rarity ?? 3),
+      thumbnail: i.thumbnail || '', description: i.description || '',
+      source: i.source || '', droppedBy: i.droppedBy || [],
+      domainSlugs: i.domainSlugs || [],
+      craftRecipes: (i.craftRecipes ?? []).map(r => ({
+        station:        r.station,
+        inputs:         r.inputs.map(inp => ({ itemSlug: inp.itemSlug, quantity: String(inp.quantity) })),
+        moraCost:       r.moraCost       != null ? String(r.moraCost)       : '',
+        craftingTime:   r.craftingTime   != null ? String(r.craftingTime)   : '',
+        outputQuantity: r.outputQuantity != null ? String(r.outputQuantity) : '',
+        notes:          r.notes ?? '',
+      })),
     })
     setEditingItemSlug(i.slug)
     setShowItemForm(true)
@@ -514,7 +561,21 @@ export default function AdminPanel() {
     try {
       const method = editingMobSlug ? 'PUT' : 'POST'
       const url = editingMobSlug ? `/api/mobs/${editingMobSlug}` : '/api/mobs'
-      const res = await fetch(url, { method, headers: hdrs, body: JSON.stringify(mobForm) })
+      const payload = {
+        ...mobForm,
+        drops: mobForm.drops
+          .filter(t => t.tier.trim())
+          .map(t => ({
+            tier: t.tier,
+            ...(t.minLevel !== '' && { minLevel: Number(t.minLevel) }),
+            ...(t.maxLevel !== '' && { maxLevel: Number(t.maxLevel) }),
+            items: t.items.filter(i => i.itemSlug).map(i => ({
+              itemSlug: i.itemSlug,
+              ...(i.dropRate && { dropRate: i.dropRate }),
+            })),
+          })),
+      }
+      const res = await fetch(url, { method, headers: hdrs, body: JSON.stringify(payload) })
       if (res.ok) {
         notify(`Monstro ${editingMobSlug ? 'atualizado' : 'criado'}!`)
         setShowMobForm(false)
@@ -529,9 +590,15 @@ export default function AdminPanel() {
     const m = mobs.find(x => x.slug === slug)
     if (!m) return
     setMobForm({
-      slug: m.slug, name: m.name, namePt: m.namePt || '', type: m.type || 'common',
-      region: m.region || '', regionPt: m.regionPt || '', thumbnail: m.thumbnail || '',
-      description: m.description || '', descriptionPt: m.descriptionPt || ''
+      slug: m.slug, name: m.name, type: m.type || 'common',
+      region: m.region || '', thumbnail: m.thumbnail || '',
+      description: m.description || '',
+      drops: (m.drops ?? []).map(t => ({
+        tier: t.tier, minLevel: String(t.minLevel ?? ''), maxLevel: String(t.maxLevel ?? ''),
+        items: t.items.length > 0
+          ? t.items.map(i => ({ itemSlug: i.itemSlug, dropRate: i.dropRate ?? '' }))
+          : [emptyMobDropItem()],
+      })),
     })
     setEditingMobSlug(m.slug)
     setShowMobForm(true)
@@ -550,17 +617,42 @@ export default function AdminPanel() {
 
   // ── Domain submit ──────────────────────────────────────────────
   const setDF = (k: string, v: any) => setDomainForm(f => ({ ...f, [k]: v }))
-  const handleDomainDropChange = (i: number, k: string, v: string) => setDomainForm(f => ({
-    ...f, drops: f.drops.map((d, idx) => idx === i ? { ...d, [k]: v } : d)
-  }))
-  const handleAddDomainDrop = () => setDomainForm(f => ({ ...f, drops: [...f.drops, { itemSlug: '', dropRate: '' }] }))
-  const handleRemoveDomainDrop = (i: number) => setDomainForm(f => ({ ...f, drops: f.drops.filter((_, idx) => idx !== i) }))
 
   const handleDomainLvlChange = (i: number, k: string, v: string) => setDomainForm(f => ({
     ...f, unlockLevels: f.unlockLevels.map((l, idx) => idx === i ? { ...l, [k]: v } : l)
   }))
-  const handleAddDomainLvl = () => setDomainForm(f => ({ ...f, unlockLevels: [...f.unlockLevels, { levelName: '', requiredAR: '', recommendLevel: '' }] }))
+  const handleAddDomainLvl = () => setDomainForm(f => ({ ...f, unlockLevels: [...f.unlockLevels, emptyPhase()] }))
   const handleRemoveDomainLvl = (i: number) => setDomainForm(f => ({ ...f, unlockLevels: f.unlockLevels.filter((_, idx) => idx !== i) }))
+
+  const handlePhaseDrop = (li: number, di: number, v: string) => setDomainForm(f => {
+    const lvls = [...f.unlockLevels]
+    const drops = [...(lvls[li].drops ?? [])]
+    drops[di] = { itemSlug: v }
+    lvls[li] = { ...lvls[li], drops }
+    return { ...f, unlockLevels: lvls }
+  })
+  const handleAddPhaseDrop = (li: number) => setDomainForm(f => {
+    const lvls = [...f.unlockLevels]
+    lvls[li] = { ...lvls[li], drops: [...(lvls[li].drops ?? []), { itemSlug: '' }] }
+    return { ...f, unlockLevels: lvls }
+  })
+  const handleRemovePhaseDrop = (li: number, di: number) => setDomainForm(f => {
+    const lvls = [...f.unlockLevels]
+    lvls[li] = { ...lvls[li], drops: (lvls[li].drops ?? []).filter((_, i) => i !== di) }
+    return { ...f, unlockLevels: lvls }
+  })
+
+  const handleWeeklyGroupLabel = (groupIdx: number, val: string) =>
+    setDomainForm(f => ({ ...f, weeklyGroups: f.weeklyGroups.map(g => g.group === groupIdx ? { ...g, label: val } : g) }))
+
+  const handleWeeklyGroupDrop = (groupIdx: number, dropIdx: number, val: string) =>
+    setDomainForm(f => ({ ...f, weeklyGroups: f.weeklyGroups.map(g => g.group === groupIdx ? { ...g, drops: g.drops.map((d, i) => i === dropIdx ? { itemSlug: val } : d) } : g) }))
+
+  const handleAddWeeklyDrop = (groupIdx: number) =>
+    setDomainForm(f => ({ ...f, weeklyGroups: f.weeklyGroups.map(g => g.group === groupIdx ? { ...g, drops: [...g.drops, { itemSlug: '' }] } : g) }))
+
+  const handleRemoveWeeklyDrop = (groupIdx: number, dropIdx: number) =>
+    setDomainForm(f => ({ ...f, weeklyGroups: f.weeklyGroups.map(g => g.group === groupIdx ? { ...g, drops: g.drops.filter((_, i) => i !== dropIdx) } : g) }))
 
   const handleDomainTypesChange = (type: string) => {
     setDomainForm(f => {
@@ -573,7 +665,15 @@ export default function AdminPanel() {
     e.preventDefault(); notify('Salvando domínio…')
     const payload = {
       ...domainForm,
-      unlockLevels: domainForm.unlockLevels.map(l => ({ ...l, requiredAR: Number(l.requiredAR) || 0, recommendLevel: Number(l.recommendLevel) || 0 }))
+      unlockLevels: domainForm.unlockLevels.map(l => ({
+        levelName:      l.levelName,
+        requiredAR:     Number(l.requiredAR) || 0,
+        recommendLevel: Number(l.recommendLevel) || 0,
+        drops:          (l.drops ?? []).filter(d => d.itemSlug),
+      })),
+      weeklyGroups: domainForm.weeklyGroups
+        .filter(g => g.drops.some(d => d.itemSlug))
+        .map(g => ({ group: g.group, label: g.label || undefined, drops: g.drops.filter(d => d.itemSlug) })),
     }
     try {
       const method = editingDomainSlug ? 'PUT' : 'POST'
@@ -587,14 +687,24 @@ export default function AdminPanel() {
   const handleEditDomain = (slug: string) => {
     const d = domains.find(x => x.slug === slug)
     if (!d) return
+    const existingGroups = d.weeklyGroups ?? []
     setDomainForm({
-      ...emptyDomain(),
-      slug: d.slug, name: d.name, namePt: d.namePt || '',
-      thumbnail: d.thumbnail || '', region: d.region || '', regionPt: d.regionPt || '',
-      description: d.description || '', descriptionPt: d.descriptionPt || '',
+      slug: d.slug, name: d.name,
+      thumbnail: d.thumbnail || '', region: d.region || '',
+      description: d.description || '',
       types: d.types || [],
-      drops: d.drops ? d.drops.map(x => ({ itemSlug: x.itemSlug, dropRate: x.dropRate || '' })) : [],
-      unlockLevels: d.unlockLevels || [] as any
+      unlockLevels: (d.unlockLevels ?? []).map(l => ({
+        levelName:      l.levelName,
+        requiredAR:     String(l.requiredAR ?? ''),
+        recommendLevel: String(l.recommendLevel ?? ''),
+        drops:          (l.drops ?? []).map(drop => ({ itemSlug: drop.itemSlug })),
+      })),
+      weeklyGroups: [0, 1, 2].map(idx => {
+        const ex = existingGroups.find(g => g.group === idx)
+        return ex
+          ? { group: idx, label: ex.label ?? '', drops: (ex.drops ?? []).map(d => ({ itemSlug: d.itemSlug })) }
+          : emptyWeeklyGroup(idx)
+      }),
     })
     setEditingDomainSlug(d.slug)
     setShowDomainForm(true)
@@ -628,7 +738,7 @@ export default function AdminPanel() {
       <div className={styles.loginWrap}>
         <div className={styles.loginCard}>
           <h1 className={styles.loginTitle}>Admin Panel</h1>
-          <p className={styles.loginSub}>Genshin Guide — Área restrita</p>
+          <p className={styles.loginSub}>Teyvat Archive — Área restrita</p>
           <form onSubmit={login} className={styles.loginForm}>
             <input id="admin-secret-input" type="password" value={secret}
               onChange={e => setSecret(e.target.value)} placeholder="Admin Secret"
@@ -651,7 +761,7 @@ export default function AdminPanel() {
       <div className={styles.header}>
         <div className="container">
           <div className={styles.headerRow}>
-            <div><h1 className={styles.pageTitle}>Admin Panel</h1><p className={styles.pageSub}>Genshin Guide</p></div>
+            <div><h1 className={styles.pageTitle}>Admin Panel</h1><p className={styles.pageSub}>Teyvat Archive</p></div>
             <button id="admin-logout-btn" className="btn btn-ghost"
               onClick={() => { setAuthenticated(false); setSecret(''); cancelCharForm() }}>Sair</button>
           </div>
@@ -670,12 +780,12 @@ export default function AdminPanel() {
         {/* Tabs */}
         <div className="tabs" style={{ marginBottom: 'var(--space-6)' }}>
           {([
-            { id: 'characters' as Tab, Icon: CharacterIcon, label: 'Personagens', count: characters.length },
-            { id: 'weapons'    as Tab, Icon: WeaponIcon,    label: 'Armas',       count: weapons.length },
-            { id: 'artifacts'  as Tab, Icon: ArtifactIcon,  label: 'Artefatos',   count: artifacts.length },
-            { id: 'items'      as Tab, Icon: PlusIcon,      label: 'Itens',       count: items.length },
-            { id: 'mobs'       as Tab, Icon: ExternalLinkIcon, label: 'Monstros', count: mobs.length },
-            { id: 'domains'    as Tab, Icon: RefreshIcon,   label: 'Domínios',    count: domains.length },
+          { id: 'items'      as Tab, Icon: PlusIcon,         label: 'Itens',       count: items.length },
+            { id: 'weapons'    as Tab, Icon: WeaponIcon,       label: 'Armas',       count: weapons.length },
+            { id: 'artifacts'  as Tab, Icon: ArtifactIcon,     label: 'Artefatos',   count: artifacts.length },
+            { id: 'characters' as Tab, Icon: CharacterIcon,    label: 'Personagens', count: characters.length },
+            { id: 'mobs'       as Tab, Icon: ExternalLinkIcon, label: 'Monstros',    count: mobs.length },
+            { id: 'domains'    as Tab, Icon: RefreshIcon,      label: 'Domínios',    count: domains.length },
           ]).map(({ id, Icon, label, count }) => (
             <button key={id} id={`admin-tab-${id}`} className={`tab ${tab === id ? 'active' : ''}`} onClick={() => setTab(id)}>
               <Icon size={14} /> {label} <span className={styles.tabCount}>{count}</span>
@@ -719,11 +829,6 @@ export default function AdminPanel() {
                       <input id="char-name" className={styles.input} value={charForm.name}
                         onChange={e => setF('name', e.target.value)} placeholder="Hu Tao" required />
                     </div>
-                    <div className={styles.field}>
-                      <label htmlFor="char-namePt" className={styles.label}>Nome (PT)</label>
-                      <input id="char-namePt" className={styles.input} value={charForm.namePt}
-                        onChange={e => setF('namePt', e.target.value)} placeholder="Hu Tao" />
-                    </div>
                     {/* URLs */}
                     <div className={styles.field}>
                       <label htmlFor="char-thumbnail" className={styles.label}>Thumbnail URL</label>
@@ -741,21 +846,11 @@ export default function AdminPanel() {
                       <input id="char-region" className={styles.input} value={charForm.region}
                         onChange={e => setF('region', e.target.value)} placeholder="Liyue" />
                     </div>
-                    <div className={styles.field}>
-                      <label htmlFor="char-regionPt" className={styles.label}>Região (PT)</label>
-                      <input id="char-regionPt" className={styles.input} value={charForm.regionPt}
-                        onChange={e => setF('regionPt', e.target.value)} placeholder="Liyue" />
-                    </div>
                     {/* Constellation pair */}
                     <div className={styles.field}>
                       <label htmlFor="char-constellation" className={styles.label}>Constelação (EN)</label>
                       <input id="char-constellation" className={styles.input} value={charForm.constellation}
                         onChange={e => setF('constellation', e.target.value)} placeholder="Papilio Charontis" />
-                    </div>
-                    <div className={styles.field}>
-                      <label htmlFor="char-constellationPt" className={styles.label}>Constelação (PT)</label>
-                      <input id="char-constellationPt" className={styles.input} value={charForm.constellationPt}
-                        onChange={e => setF('constellationPt', e.target.value)} placeholder="Papilio Charontis" />
                     </div>
                     {/* Selects */}
                     <div className={styles.field}>
@@ -792,29 +887,107 @@ export default function AdminPanel() {
                   </div>
 
 
-                  {/* TSV Stat Table */}
+                  {/* Stat Table — dual mode */}
                   <div className={styles.field} style={{ marginTop: '0.75rem', gridColumn: '1 / -1' }}>
-                    <label className={styles.label}>
-                      Tabela de Dados do Personagem (TSV) — <i>Label + Valores por Tab (Cole da Wiki)</i>
-                    </label>
-                    <textarea 
-                      className={styles.textarea} 
-                      style={{ minHeight: '120px', fontFamily: 'monospace', fontSize: '0.75rem', whiteSpace: 'pre', resize: 'vertical' }}
-                      value={charForm.statTableRaw ?? ''}
-                      onChange={e => setF('statTableRaw', e.target.value)}
-                      placeholder={`Ascenção\tNível\tVida\tATQ\tDEF\tBônus de Dano Geo\tMateriais de Ascensão\n0\t1\t1030\t20\t68\t0%\t\n20\t2671\t51\t177`}
-                    />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.5rem' }}>
+                      <label className={styles.label} style={{ margin: 0 }}>Tabela de Dados do Personagem</label>
+                      <div style={{ display: 'flex', gap: '4px', background: 'var(--color-surface-2)', borderRadius: 6, padding: 2 }}>
+                        <button type="button"
+                          style={{ padding: '3px 10px', borderRadius: 4, border: 'none', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 600,
+                            background: charForm.statTableMode === 'tsv' ? 'var(--color-accent)' : 'transparent',
+                            color: charForm.statTableMode === 'tsv' ? '#fff' : 'var(--text-secondary)' }}
+                          onClick={() => {
+                            if (charForm.statTableMode === 'manual') {
+                              // convert manual → tsv
+                              const raw = charForm.statTableManual.map(r => [r.label, ...r.values].join('\t')).join('\n')
+                              setCharForm(f => ({ ...f, statTableMode: 'tsv', statTableRaw: raw }))
+                            }
+                          }}>TSV</button>
+                        <button type="button"
+                          style={{ padding: '3px 10px', borderRadius: 4, border: 'none', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 600,
+                            background: charForm.statTableMode === 'manual' ? 'var(--color-accent)' : 'transparent',
+                            color: charForm.statTableMode === 'manual' ? '#fff' : 'var(--text-secondary)' }}
+                          onClick={() => {
+                            if (charForm.statTableMode === 'tsv') {
+                              // convert tsv → manual
+                              const rows = charForm.statTableRaw.trim()
+                                ? charForm.statTableRaw.trim().split('\n').map(l => { const p = l.split('\t').map(s => s.trim()); return { label: p[0] || '', values: p.slice(1) } })
+                                : [{ label: '', values: ['', ''] }]
+                              setCharForm(f => ({ ...f, statTableMode: 'manual', statTableManual: rows }))
+                            }
+                          }}>Manual</button>
+                      </div>
+                    </div>
+
+                    {charForm.statTableMode === 'tsv' ? (
+                      <textarea
+                        className={styles.textarea}
+                        style={{ minHeight: '120px', fontFamily: 'monospace', fontSize: '0.75rem', whiteSpace: 'pre', resize: 'vertical' }}
+                        value={charForm.statTableRaw ?? ''}
+                        onChange={e => setF('statTableRaw', e.target.value)}
+                        placeholder={`Ascenção\tNível\tVida\tATQ\tDEF\tBônus de Dano Geo\tMateriais de Ascensão\n0\t1\t1030\t20\t68\t0%\t\n20\t2671\t51\t177`}
+                      />
+                    ) : (
+                      <div style={{ overflowX: 'auto' }}>
+                        <table style={{ borderCollapse: 'collapse', fontSize: '0.78rem', width: '100%' }}>
+                          <thead>
+                            <tr>
+                              <th style={{ padding: '4px 6px', background: 'var(--color-surface-2)', border: '1px solid var(--color-border)', minWidth: 110, color: 'var(--text-muted)', fontWeight: 600 }}>Label</th>
+                              {(charForm.statTableManual[0]?.values ?? ['']).map((_, ci) => (
+                                <th key={ci} style={{ padding: '4px 6px', background: 'var(--color-surface-2)', border: '1px solid var(--color-border)', minWidth: 80, color: 'var(--text-muted)', fontWeight: 600 }}>
+                                  Col {ci + 1}
+                                  {ci > 0 && <button type="button" style={{ marginLeft: 4, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-danger)', fontSize: '0.7rem' }}
+                                    onClick={() => setCharForm(f => ({ ...f, statTableManual: f.statTableManual.map(r => ({ ...r, values: r.values.filter((_, i) => i !== ci) })) }))}>x</button>}
+                                </th>
+                              ))}
+                              <th style={{ padding: '4px', background: 'var(--color-surface-2)', border: '1px solid var(--color-border)' }}>
+                                <button type="button" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-accent)', fontWeight: 700, fontSize: '1rem' }}
+                                  onClick={() => setCharForm(f => ({ ...f, statTableManual: f.statTableManual.map(r => ({ ...r, values: [...r.values, ''] })) }))}>+Col</button>
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {charForm.statTableManual.map((row, ri) => (
+                              <tr key={ri}>
+                                <td style={{ border: '1px solid var(--color-border)', padding: 2 }}>
+                                  <input className={styles.input} style={{ margin: 0, fontSize: '0.76rem', padding: '3px 6px' }}
+                                    value={row.label} placeholder="Label"
+                                    onChange={e => setCharForm(f => { const m = [...f.statTableManual]; m[ri] = { ...m[ri], label: e.target.value }; return { ...f, statTableManual: m } })} />
+                                </td>
+                                {row.values.map((val, ci) => (
+                                  <td key={ci} style={{ border: '1px solid var(--color-border)', padding: 2 }}>
+                                    <input className={styles.input} style={{ margin: 0, fontSize: '0.76rem', padding: '3px 6px' }}
+                                      value={val} placeholder="—"
+                                      onChange={e => setCharForm(f => { const m = [...f.statTableManual]; const vals = [...m[ri].values]; vals[ci] = e.target.value; m[ri] = { ...m[ri], values: vals }; return { ...f, statTableManual: m } })} />
+                                  </td>
+                                ))}
+                                <td style={{ border: '1px solid var(--color-border)', padding: 2, textAlign: 'center' }}>
+                                  <button type="button" className={styles.removeBtn}
+                                    onClick={() => setCharForm(f => ({ ...f, statTableManual: f.statTableManual.filter((_, i) => i !== ri) }))}>
+                                    <XIcon size={12} />
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        <button type="button" className={styles.addBtn} style={{ marginTop: 6 }}
+                          onClick={() => setCharForm(f => ({ ...f, statTableManual: [...f.statTableManual, { label: '', values: new Array((f.statTableManual[0]?.values.length) || 2).fill('') }] }))}>
+                          <PlusIcon size={12} /> Adicionar Linha
+                        </button>
+                        {charForm.statTableManual.length === 0 && (
+                          <button type="button" className={styles.addBtn} style={{ marginTop: 6, marginLeft: 8 }}
+                            onClick={() => setCharForm(f => ({ ...f, statTableManual: [{ label: '', values: ['', ''] }] }))}>
+                            <PlusIcon size={12} /> Criar Tabela
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
 
-                  <div className={styles.grid2}>
-                    <div className={styles.field}>
-                      <label htmlFor="char-desc-pt" className={styles.label}>Descrição (PT)</label>
-                      <textarea id="char-desc-pt" className={styles.textarea} value={charForm.descriptionPt} onChange={e => setF('descriptionPt', e.target.value)} />
-                    </div>
-                    <div className={styles.field}>
-                      <label htmlFor="char-desc-en" className={styles.label}>Description (EN)</label>
-                      <textarea id="char-desc-en" className={styles.textarea} value={charForm.description} onChange={e => setF('description', e.target.value)} />
-                    </div>
+                  <div className={styles.field}>
+                    <label htmlFor="char-desc-en" className={styles.label}>Description (EN)</label>
+                    <textarea id="char-desc-en" className={styles.textarea} value={charForm.description} onChange={e => setF('description', e.target.value)} />
                   </div>
                 </fieldset>
 
@@ -839,10 +1012,6 @@ export default function AdminPanel() {
                         )}
                       </div>
                       <div className={styles.grid3}>
-                        <div className={styles.field}>
-                          <label className={styles.label}>Nome (PT)</label>
-                          <input className={styles.input} value={build.namePt} onChange={e => setBuildField(bi, 'namePt', e.target.value)} placeholder="DPS Principal" />
-                        </div>
                         <div className={styles.field}>
                           <label className={styles.label}>Name (EN)</label>
                           <input className={styles.input} value={build.name} onChange={e => setBuildField(bi, 'name', e.target.value)} placeholder="Main DPS" />
@@ -945,15 +1114,9 @@ export default function AdminPanel() {
                         </div>
                       </div>
 
-                      <div className={styles.grid2}>
-                        <div className={styles.field}>
-                          <label className={styles.label}>Notas (PT)</label>
-                          <textarea className={styles.textarea} value={build.notesPt} onChange={e => setBuildField(bi, 'notesPt', e.target.value)} placeholder="Dicas…" />
-                        </div>
-                        <div className={styles.field}>
-                          <label className={styles.label}>Notes (EN)</label>
-                          <textarea className={styles.textarea} value={build.notes} onChange={e => setBuildField(bi, 'notes', e.target.value)} placeholder="Tips…" />
-                        </div>
+                      <div className={styles.field}>
+                        <label className={styles.label}>Notes (EN)</label>
+                        <textarea className={styles.textarea} value={build.notes} onChange={e => setBuildField(bi, 'notes', e.target.value)} placeholder="Tips…" />
                       </div>
                     </div>
                   ))}
@@ -991,23 +1154,11 @@ export default function AdminPanel() {
                           <input className={styles.input} value={talent.name}
                             onChange={e => setCharForm(f => { const t = [...f.talents]; t[ti] = { ...t[ti], name: e.target.value }; return { ...f, talents: t } })} />
                         </div>
-                        <div className={styles.field}>
-                          <label className={styles.label}>Nome (PT)</label>
-                          <input className={styles.input} value={talent.namePt ?? ''}
-                            onChange={e => setCharForm(f => { const t = [...f.talents]; t[ti] = { ...t[ti], namePt: e.target.value }; return { ...f, talents: t } })} />
-                        </div>
                       </div>
-                      <div className={styles.grid2}>
-                        <div className={styles.field}>
-                          <label className={styles.label}>Descrição (PT)</label>
-                          <textarea className={styles.textarea} value={talent.descriptionPt ?? ''}
-                            onChange={e => setCharForm(f => { const t = [...f.talents]; t[ti] = { ...t[ti], descriptionPt: e.target.value }; return { ...f, talents: t } })} />
-                        </div>
-                        <div className={styles.field}>
-                          <label className={styles.label}>Description (EN)</label>
-                          <textarea className={styles.textarea} value={talent.description ?? ''}
-                            onChange={e => setCharForm(f => { const t = [...f.talents]; t[ti] = { ...t[ti], description: e.target.value }; return { ...f, talents: t } })} />
-                        </div>
+                      <div className={styles.field}>
+                        <label className={styles.label}>Description (EN)</label>
+                        <textarea className={styles.textarea} value={talent.description ?? ''}
+                          onChange={e => setCharForm(f => { const t = [...f.talents]; t[ti] = { ...t[ti], description: e.target.value }; return { ...f, talents: t } })} />
                       </div>
                       <div className={styles.field} style={{ marginTop: '0.75rem' }}>
                         <label className={styles.label}>Tabela de Status (cole do Excel/Wiki) — <i>Label + Valores por Tab (TSV)</i></label>
@@ -1019,7 +1170,7 @@ export default function AdminPanel() {
                     </div>
                   ))}
                   <button type="button" className="btn btn-ghost" style={{ marginTop: 'var(--space-4)' }}
-                    onClick={() => setCharForm(f => ({ ...f, talents: [...f.talents, { type: 'Normal', name: '', namePt: '', description: '', descriptionPt: '', tableRaw: '' }] }))}>
+                    onClick={() => setCharForm(f => ({ ...f, talents: [...f.talents, { type: 'Normal', name: '', description: '', tableRaw: '' }] }))}>
                     <PlusIcon size={14} /> Adicionar Talento
                   </button>
                 </fieldset>
@@ -1027,36 +1178,45 @@ export default function AdminPanel() {
                 {/* Materiais de Ascensão */}
                 <fieldset className={styles.fieldset}>
                   <legend className={styles.legend}>Materiais de Ascensão</legend>
-                  <datalist id="dl-items">{items.map(i => <option key={i.slug} value={i.name} />)}</datalist>
                   {(['ascensionMaterials', 'talentMaterials'] as const).map(matKey => (
-                    <div key={matKey}>
+                    <div key={matKey} style={{ marginBottom: 'var(--space-4)' }}>
                       <p className={styles.label} style={{ marginBottom: 8 }}>
                         {matKey === 'ascensionMaterials' ? 'Ascensão do Personagem' : 'Upgrade de Talentos'}
+                        <span className={styles.labelHint}> — selecione itens já cadastrados</span>
                       </p>
-                      {(charForm as any)[matKey].map((mat: any, mi: number) => (
-                        <div key={mi} className={styles.arrayRow} style={{ marginBottom: 6 }}>
-                          <input className={styles.input} style={{ flex: 2 }} list="dl-items"
-                            value={mat.name} placeholder="Item (sugere cadastrados)"
-                            onChange={e => setCharForm(f => {
-                              const arr = [...(f as any)[matKey]]
-                              arr[mi] = { ...arr[mi], name: e.target.value }
-                              return { ...f, [matKey]: arr }
-                            })} />
-                          <input className={styles.input} style={{ flex: '0 0 80px' }} type="number"
-                            value={mat.quantity} placeholder="Qtd"
-                            onChange={e => setCharForm(f => {
-                              const arr = [...(f as any)[matKey]]
-                              arr[mi] = { ...arr[mi], quantity: e.target.value }
-                              return { ...f, [matKey]: arr }
-                            })} />
-                          <button type="button" className={styles.removeBtn}
-                            onClick={() => setCharForm(f => { const arr = [...(f as any)[matKey]].filter((_: any, i: number) => i !== mi); return { ...f, [matKey]: arr } })}>
-                            <XIcon size={13} />
-                          </button>
-                        </div>
-                      ))}
+                      {(charForm as any)[matKey].map((mat: any, mi: number) => {
+                        const found = items.find(i => i.slug === mat.itemSlug)
+                        return (
+                          <div key={mi} className={styles.arrayRow} style={{ marginBottom: 6, alignItems: 'center' }}>
+                            {found?.thumbnail && <img src={found.thumbnail} alt={found.name} style={{ width: 28, height: 28, objectFit: 'contain', borderRadius: 4, flexShrink: 0 }} />}
+                            <select className={styles.input} style={{ flex: 2 }}
+                              value={mat.itemSlug}
+                              onChange={e => setCharForm(f => {
+                                const arr = [...(f as any)[matKey]]
+                                arr[mi] = { ...arr[mi], itemSlug: e.target.value }
+                                return { ...f, [matKey]: arr }
+                              })}>
+                              <option value="">Selecione um item...</option>
+                              {items.map(it => (
+                                <option key={it.slug} value={it.slug}>{it.name} ({it.type}{it.rarity ? ` · ${it.rarity}★` : ''})</option>
+                              ))}
+                            </select>
+                            <input className={styles.input} style={{ flex: '0 0 80px' }} type="number"
+                              value={mat.quantity} placeholder="Qtd"
+                              onChange={e => setCharForm(f => {
+                                const arr = [...(f as any)[matKey]]
+                                arr[mi] = { ...arr[mi], quantity: e.target.value }
+                                return { ...f, [matKey]: arr }
+                              })} />
+                            <button type="button" className={styles.removeBtn}
+                              onClick={() => setCharForm(f => { const arr = [...(f as any)[matKey]].filter((_: any, i: number) => i !== mi); return { ...f, [matKey]: arr } })}>
+                              <XIcon size={13} />
+                            </button>
+                          </div>
+                        )
+                      })}
                       <button type="button" className={styles.addBtn}
-                        onClick={() => setCharForm(f => ({ ...f, [matKey]: [...(f as any)[matKey], { name: '', quantity: 1 }] }))}>
+                        onClick={() => setCharForm(f => ({ ...f, [matKey]: [...(f as any)[matKey], { itemSlug: '', quantity: 1 }] }))}>
                         <PlusIcon size={13} /> Adicionar material
                       </button>
                     </div>
@@ -1082,7 +1242,6 @@ export default function AdminPanel() {
                         <td>{c.thumbnail ? <img src={c.thumbnail} alt={c.name} className={styles.thumb} /> : <div className={styles.thumbEmpty} />}</td>
                         <td>
                           <span className={styles.charName}>{c.name}</span>
-                          {c.namePt && c.namePt !== c.name && <span className={styles.charSlug}>{c.namePt}</span>}
                           <span className={styles.charSlug} style={{ opacity: 0.4 }}>{c.slug}</span>
                         </td>
                         <td className={`el-${c.element.toLowerCase()}`} style={{ fontWeight: 600, fontSize: '0.825rem' }}>{c.element}</td>
@@ -1128,7 +1287,6 @@ export default function AdminPanel() {
                   {([
                     { key: 'slug',      label: 'Slug (auto)', ph: 'staff-of-homa' },
                     { key: 'name',      label: 'Nome (EN)',   ph: 'Staff of Homa', req: true },
-                    { key: 'namePt',    label: 'Nome (PT)',   ph: 'Cajado de Homa' },
                     { key: 'thumbnail', label: 'Thumbnail URL', ph: 'https://…' },
                     { key: 'baseAtk',   label: 'ATK Base',   ph: '46',  type: 'number' },
                     { key: 'maxAtk',    label: 'ATK Máx (Lv.90)', ph: '608', type: 'number' },
@@ -1154,16 +1312,33 @@ export default function AdminPanel() {
                     </select>
                   </div>
                 </div>
-                <div className={styles.grid2}>
-                  <div className={styles.field}>
-                    <label htmlFor="w-passive-pt" className={styles.label}>Passiva (PT)</label>
-                    <textarea id="w-passive-pt" className={styles.textarea} value={weaponForm.passivePt} onChange={e => setWF('passivePt', e.target.value)} placeholder="Descrição da passiva em português…" />
-                  </div>
-                  <div className={styles.field}>
-                    <label htmlFor="w-passive-en" className={styles.label}>Passive (EN)</label>
-                    <textarea id="w-passive-en" className={styles.textarea} value={weaponForm.passive} onChange={e => setWF('passive', e.target.value)} placeholder="Passive description in English…" />
-                  </div>
+                <div className={styles.field}>
+                  <label htmlFor="w-passive-en" className={styles.label}>Passive (EN)</label>
+                  <textarea id="w-passive-en" className={styles.textarea} value={weaponForm.passive} onChange={e => setWF('passive', e.target.value)} placeholder="Passive description in English…" />
                 </div>
+
+                {/* Materiais de Ascensão da Arma */}
+                <div style={{ marginTop: 'var(--space-6)', padding: 'var(--space-4)', background: 'var(--color-surface-2)', borderRadius: 'var(--space-2)' }}>
+                  <h3 className={styles.label} style={{ marginBottom: 'var(--space-4)' }}>Materiais de Ascensão</h3>
+                  {weaponForm.ascensionMaterials.map((mat, i) => (
+                    <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr auto auto', gap: '8px', alignItems: 'end', marginBottom: 'var(--space-2)' }}>
+                      <div className={styles.field}>
+                        <label className={styles.label}>Item</label>
+                        <select className={styles.input} value={mat.itemSlug} onChange={e => handleWeaponMatChange(i, 'itemSlug', e.target.value)}>
+                          <option value="">Selecione um item...</option>
+                          {items.map(it => <option key={it.slug} value={it.slug}>{it.name} ({it.slug})</option>)}
+                        </select>
+                      </div>
+                      <div className={styles.field} style={{ minWidth: 80 }}>
+                        <label className={styles.label}>Qtd</label>
+                        <input className={styles.input} type="number" value={mat.amount} onChange={e => handleWeaponMatChange(i, 'amount', e.target.value)} placeholder="1" />
+                      </div>
+                      <button type="button" className={styles.deleteBtn} onClick={() => handleRemoveWeaponMat(i)} style={{ marginBottom: '2px', flexShrink: 0 }}><TrashIcon size={14} /></button>
+                    </div>
+                  ))}
+                  <button type="button" className="btn btn-ghost" onClick={handleAddWeaponMat} style={{ marginTop: 'var(--space-2)' }}><PlusIcon size={14} /> Adicionar Material</button>
+                </div>
+
                 <div className={styles.formActions}>
                   <button type="submit" className="btn btn-primary">Salvar Arma</button>
                   <button type="button" className="btn btn-ghost" onClick={() => { setShowWeaponForm(false); setWeaponForm(emptyWeapon()) }}>Cancelar</button>
@@ -1215,7 +1390,6 @@ export default function AdminPanel() {
                   {([
                     { key: 'slug',      label: 'Slug (auto)', ph: 'crimson-witch' },
                     { key: 'name',      label: 'Nome (EN)',   ph: 'Crimson Witch of Flames', req: true },
-                    { key: 'namePt',    label: 'Nome (PT)',   ph: 'Bruxa de Chamas Carmesim' },
                     { key: 'thumbnail', label: 'Thumbnail URL', ph: 'https://…' },
                     { key: 'domain',    label: 'Domínio',    ph: 'Hidden Palace of Zhou Formula' },
                   ] as any[]).map(({ key, label, ph, req }) => (
@@ -1228,16 +1402,8 @@ export default function AdminPanel() {
                 </div>
                 <div className={styles.grid2}>
                   <div className={styles.field}>
-                    <label htmlFor="a-set2-pt" className={styles.label}>Bônus 2 peças (PT)</label>
-                    <textarea id="a-set2-pt" className={styles.textarea} value={artifactForm.set2BonusPt} onChange={e => setAF('set2BonusPt', e.target.value)} placeholder="Ex: Vantagem de DMG Pyro +15%…" />
-                  </div>
-                  <div className={styles.field}>
                     <label htmlFor="a-set2-en" className={styles.label}>2-piece Bonus (EN)</label>
                     <textarea id="a-set2-en" className={styles.textarea} value={artifactForm.set2Bonus} onChange={e => setAF('set2Bonus', e.target.value)} placeholder="Ex: Pyro DMG Bonus +15%…" />
-                  </div>
-                  <div className={styles.field}>
-                    <label htmlFor="a-set4-pt" className={styles.label}>Bônus 4 peças (PT)</label>
-                    <textarea id="a-set4-pt" className={styles.textarea} value={artifactForm.set4BonusPt} onChange={e => setAF('set4BonusPt', e.target.value)} placeholder="Descrição do bônus de 4 peças…" />
                   </div>
                   <div className={styles.field}>
                     <label htmlFor="a-set4-en" className={styles.label}>4-piece Bonus (EN)</label>
@@ -1279,7 +1445,7 @@ export default function AdminPanel() {
           <div>
             <div className={styles.actionRow}>
               <button id="admin-add-item-btn" className="btn btn-primary"
-                onClick={() => { setShowItemForm(v => { if (v) { setItemForm({ slug: '', name: '', namePt: '', type: 'common', rarity: '3', thumbnail: '', description: '', descriptionPt: '', source: '', sourcePt: '', droppedBy: [] }); setEditingItemSlug(null); return false; } return true; }) }}>
+                onClick={() => { setShowItemForm(v => { if (v) { setItemForm(emptyItem()); setEditingItemSlug(null); return false; } return true; }) }}>
                 {showItemForm ? <><XIcon size={14} /> Cancelar</> : <><PlusIcon size={14} /> Adicionar Item</>}
               </button>
               <button className="btn btn-ghost" onClick={fetchData} disabled={loading}><RefreshIcon size={14} /> Atualizar</button>
@@ -1298,11 +1464,6 @@ export default function AdminPanel() {
                     <label htmlFor="i-name" className={styles.label}>Nome (EN) <span style={{color:'#ef7a40'}}>*</span></label>
                     <input id="i-name" className={styles.input} value={itemForm.name}
                       onChange={e => setIF('name', e.target.value)} placeholder="Slime Condensate" required />
-                  </div>
-                  <div className={styles.field}>
-                    <label htmlFor="i-namePt" className={styles.label}>Nome (PT)</label>
-                    <input id="i-namePt" className={styles.input} value={itemForm.namePt}
-                      onChange={e => setIF('namePt', e.target.value)} placeholder="Condensado de Slime" />
                   </div>
                   <div className={styles.field}>
                     <label htmlFor="i-type" className={styles.label}>Tipo</label>
@@ -1333,23 +1494,11 @@ export default function AdminPanel() {
                     <input id="i-source" className={styles.input} value={itemForm.source}
                       onChange={e => setIF('source', e.target.value)} placeholder="Dropped by Slimes" />
                   </div>
-                  <div className={styles.field}>
-                    <label htmlFor="i-sourcePt" className={styles.label}>Fonte (PT)</label>
-                    <input id="i-sourcePt" className={styles.input} value={itemForm.sourcePt}
-                      onChange={e => setIF('sourcePt', e.target.value)} placeholder="Dropado por Slimes" />
-                  </div>
                 </div>
-                <div className={styles.grid2}>
-                  <div className={styles.field}>
-                    <label htmlFor="i-desc-pt" className={styles.label}>Lore / Descrição (PT)</label>
-                    <textarea id="i-desc-pt" className={styles.textarea} value={itemForm.descriptionPt}
-                      onChange={e => setIF('descriptionPt', e.target.value)} placeholder="Lore ou descrição em português…" />
-                  </div>
-                  <div className={styles.field}>
-                    <label htmlFor="i-desc-en" className={styles.label}>Lore / Description (EN)</label>
-                    <textarea id="i-desc-en" className={styles.textarea} value={itemForm.description}
-                      onChange={e => setIF('description', e.target.value)} placeholder="Lore or description in English…" />
-                  </div>
+                <div className={styles.field}>
+                  <label htmlFor="i-desc-en" className={styles.label}>Lore / Description (EN)</label>
+                  <textarea id="i-desc-en" className={styles.textarea} value={itemForm.description}
+                    onChange={e => setIF('description', e.target.value)} placeholder="Lore or description in English…" />
                 </div>
 
                 {/* Array: droppedBy */}
@@ -1361,7 +1510,7 @@ export default function AdminPanel() {
                         <label className={styles.label}>Monstro</label>
                         <select className={styles.input} value={d.mobSlug} onChange={e => handleDropChange(i, 'mobSlug', e.target.value)}>
                           <option value="">Selecione um monstro...</option>
-                          {mobs.map(m => <option key={m.slug} value={m.slug}>{m.namePt || m.name}</option>)}
+                          {mobs.map(m => <option key={m.slug} value={m.slug}>{m.name}</option>)}
                         </select>
                       </div>
                       <div className={styles.field}>
@@ -1372,6 +1521,127 @@ export default function AdminPanel() {
                     </div>
                   ))}
                   <button type="button" className="btn btn-ghost" onClick={handleAddDrop} style={{ marginTop: 'var(--space-2)' }}><PlusIcon size={14} /> Adicionar Monstro</button>
+                </div>
+
+                {/* Domínios de origem */}
+                <div style={{ marginTop: 'var(--space-6)', padding: 'var(--space-4)', background: 'var(--color-surface-2)', borderRadius: 'var(--space-2)' }}>
+                  <h3 className={styles.label} style={{ marginBottom: 'var(--space-4)' }}>Domínios que dropam este item</h3>
+                  {itemForm.domainSlugs.map((ds, i) => (
+                    <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '8px', alignItems: 'end', marginBottom: 'var(--space-2)' }}>
+                      <select className={styles.input} value={ds} onChange={e => setItemForm(f => { const arr = [...f.domainSlugs]; arr[i] = e.target.value; return { ...f, domainSlugs: arr } })}>
+                        <option value="">Selecione um domínio...</option>
+                        {domains.map(d => <option key={d.slug} value={d.slug}>{d.name}</option>)}
+                      </select>
+                      <button type="button" className={styles.deleteBtn} onClick={() => setItemForm(f => ({ ...f, domainSlugs: f.domainSlugs.filter((_, idx) => idx !== i) }))} style={{ marginBottom: '2px' }}><TrashIcon size={14} /></button>
+                    </div>
+                  ))}
+                  <button type="button" className="btn btn-ghost" onClick={() => setItemForm(f => ({ ...f, domainSlugs: [...f.domainSlugs, ''] }))} style={{ marginTop: 'var(--space-2)' }}><PlusIcon size={14} /> Adicionar Domínio</button>
+                </div>
+
+                {/* Craft Recipes */}
+                <div style={{ marginTop: 'var(--space-6)', padding: 'var(--space-4)', background: 'var(--color-surface-2)', borderRadius: 'var(--space-2)' }}>
+                  <h3 className={styles.label} style={{ marginBottom: 'var(--space-4)' }}>
+                    Receitas de Síntese / Crafting Recipes
+                    <span className={styles.labelHint}> — bancada, forja, strongbox, transformador</span>
+                  </h3>
+
+                  {itemForm.craftRecipes.map((recipe, ri) => (
+                    <div key={ri} style={{ background: 'var(--color-surface-3)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', padding: 'var(--space-4)', marginBottom: 'var(--space-4)' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)' }}>
+                        <span style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-primary)' }}>Receita {ri + 1}</span>
+                        <button type="button" className={styles.removeBtn}
+                          onClick={() => setItemForm(f => ({ ...f, craftRecipes: f.craftRecipes.filter((_, i) => i !== ri) }))}>
+                          <XIcon size={13} />
+                        </button>
+                      </div>
+
+                      {/* Station + meta */}
+                      <div className={styles.grid3} style={{ marginBottom: 'var(--space-3)' }}>
+                        <div className={styles.field}>
+                          <label className={styles.label}>Estação de Craft</label>
+                          <select className={styles.input} value={recipe.station}
+                            onChange={e => setItemForm(f => { const r = [...f.craftRecipes]; r[ri] = { ...r[ri], station: e.target.value }; return { ...f, craftRecipes: r } })}>
+                            {CRAFT_STATIONS.map(s => (
+                              <option key={s} value={s}>{CRAFT_STATION_LABELS[s]}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className={styles.field}>
+                          <label className={styles.label}>Custo em Mora</label>
+                          <input className={styles.input} type="number" min="0" value={recipe.moraCost}
+                            onChange={e => setItemForm(f => { const r = [...f.craftRecipes]; r[ri] = { ...r[ri], moraCost: e.target.value }; return { ...f, craftRecipes: r } })}
+                            placeholder="500" />
+                        </div>
+                        <div className={styles.field}>
+                          <label className={styles.label}>Quantidade produzida</label>
+                          <input className={styles.input} type="number" min="1" value={recipe.outputQuantity}
+                            onChange={e => setItemForm(f => { const r = [...f.craftRecipes]; r[ri] = { ...r[ri], outputQuantity: e.target.value }; return { ...f, craftRecipes: r } })}
+                            placeholder="1" />
+                        </div>
+                        {recipe.station === 'forge' && (
+                          <div className={styles.field}>
+                            <label className={styles.label}>Tempo de Forja (minutos)</label>
+                            <input className={styles.input} type="number" min="0" value={recipe.craftingTime}
+                              onChange={e => setItemForm(f => { const r = [...f.craftRecipes]; r[ri] = { ...r[ri], craftingTime: e.target.value }; return { ...f, craftRecipes: r } })}
+                              placeholder="600 (= 10h)" />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Ingredients */}
+                      <div style={{ marginBottom: 'var(--space-3)' }}>
+                        <p className={styles.label} style={{ marginBottom: 8 }}>Ingredientes</p>
+                        {recipe.inputs.map((inp, ii) => (
+                          <div key={ii} style={{ display: 'grid', gridTemplateColumns: '1fr 80px auto', gap: '8px', alignItems: 'end', marginBottom: 'var(--space-2)' }}>
+                            <select className={styles.input} value={inp.itemSlug}
+                              onChange={e => setItemForm(f => {
+                                const r = [...f.craftRecipes]
+                                const inputs = [...r[ri].inputs]; inputs[ii] = { ...inputs[ii], itemSlug: e.target.value }
+                                r[ri] = { ...r[ri], inputs }; return { ...f, craftRecipes: r }
+                              })}>
+                              <option value="">Selecione um item...</option>
+                              {items.map(it => <option key={it.slug} value={it.slug}>{it.name} ({it.slug})</option>)}
+                            </select>
+                            <input className={styles.input} type="number" min="1" value={inp.quantity} placeholder="1"
+                              onChange={e => setItemForm(f => {
+                                const r = [...f.craftRecipes]
+                                const inputs = [...r[ri].inputs]; inputs[ii] = { ...inputs[ii], quantity: e.target.value }
+                                r[ri] = { ...r[ri], inputs }; return { ...f, craftRecipes: r }
+                              })} />
+                            <button type="button" className={styles.removeBtn}
+                              onClick={() => setItemForm(f => {
+                                const r = [...f.craftRecipes]
+                                r[ri] = { ...r[ri], inputs: r[ri].inputs.filter((_, i) => i !== ii) }
+                                return { ...f, craftRecipes: r }
+                              })}>
+                              <XIcon size={13} />
+                            </button>
+                          </div>
+                        ))}
+                        <button type="button" className={styles.addBtn}
+                          onClick={() => setItemForm(f => {
+                            const r = [...f.craftRecipes]
+                            r[ri] = { ...r[ri], inputs: [...r[ri].inputs, { itemSlug: '', quantity: '1' }] }
+                            return { ...f, craftRecipes: r }
+                          })}>
+                          <PlusIcon size={13} /> Adicionar ingrediente
+                        </button>
+                      </div>
+
+                      {/* Notes */}
+                      <div className={styles.field}>
+                        <label className={styles.label}>Observações (ex: blueprint necessário, strongbox específica…)</label>
+                        <input className={styles.input} value={recipe.notes}
+                          onChange={e => setItemForm(f => { const r = [...f.craftRecipes]; r[ri] = { ...r[ri], notes: e.target.value }; return { ...f, craftRecipes: r } })}
+                          placeholder="Ex: Requer Blueprint · Hidden Palace of Zhou Formula strongbox" />
+                      </div>
+                    </div>
+                  ))}
+
+                  <button type="button" className="btn btn-ghost"
+                    onClick={() => setItemForm(f => ({ ...f, craftRecipes: [...f.craftRecipes, emptyRecipe()] }))}>
+                    <PlusIcon size={14} /> Adicionar Receita
+                  </button>
                 </div>
 
                 <div className={styles.formActions} style={{ marginTop: 'var(--space-6)' }}>
@@ -1388,10 +1658,15 @@ export default function AdminPanel() {
                   {items.map(item => (
                     <tr key={item.slug}>
                       <td>{item.thumbnail ? <img src={item.thumbnail} alt={item.name} className={styles.thumb} /> : <div className={styles.thumbEmpty} />}</td>
-                      <td><span className={styles.charName}>{item.name}</span>{item.namePt && <span className={styles.charSlug}>{item.namePt}</span>}<span className={styles.charSlug} style={{ opacity: 0.4 }}>{item.slug}</span></td>
+                      <td><span className={styles.charName}>{item.name}</span><span className={styles.charSlug} style={{ opacity: 0.4 }}>{item.slug}</span></td>
                       <td style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', textTransform: 'capitalize' }}>{item.type}</td>
                       <td style={{ fontWeight: 700, color: item.rarity === 5 ? 'var(--color-gold)' : item.rarity === 4 ? '#8b7bc8' : 'var(--text-muted)' }}>{item.rarity ? `${item.rarity}★` : '—'}</td>
-                      <td style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}></td>
+                      <td style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                        {[
+                          ...(item.droppedBy?.map(d => mobs.find(m => m.slug === d.mobSlug)?.name || d.mobSlug) ?? []),
+                          ...(item.domainSlugs?.map(ds => domains.find(d => d.slug === ds)?.name || ds) ?? []),
+                        ].join(', ') || '—'}
+                      </td>
                       <td>
                         <div style={{ display: 'flex', gap: '4px' }}>
                           <button className={styles.deleteBtn} type="button" onClick={() => handleEditItem(item.slug)} title={`Editar ${item.name}`}><EditIcon size={14} /></button>
@@ -1420,7 +1695,9 @@ export default function AdminPanel() {
 
             {showMobForm && (
               <form onSubmit={submitMob} className={styles.form}>
-                <h2 className={styles.formTitle}>Novo Monstro / Chefe</h2>
+                <h2 className={styles.formTitle}>{editingMobSlug ? 'Editar Monstro' : 'Novo Monstro / Chefe'}</h2>
+
+                {/* ── Basic fields ── */}
                 <div className={styles.grid3}>
                   <div className={styles.field}>
                     <label htmlFor="m-slug" className={styles.label}>Slug (auto)</label>
@@ -1431,11 +1708,6 @@ export default function AdminPanel() {
                     <label htmlFor="m-name" className={styles.label}>Nome (EN) <span style={{color:'#ef7a40'}}>*</span></label>
                     <input id="m-name" className={styles.input} value={mobForm.name}
                       onChange={e => setMF('name', e.target.value)} placeholder="Hydro Slime" required />
-                  </div>
-                  <div className={styles.field}>
-                    <label htmlFor="m-namePt" className={styles.label}>Nome (PT)</label>
-                    <input id="m-namePt" className={styles.input} value={mobForm.namePt}
-                      onChange={e => setMF('namePt', e.target.value)} placeholder="Slime Hydro" />
                   </div>
                   <div className={styles.field}>
                     <label htmlFor="m-type" className={styles.label}>Tipo</label>
@@ -1456,22 +1728,89 @@ export default function AdminPanel() {
                     <input id="m-region" className={styles.input} value={mobForm.region}
                       onChange={e => setMF('region', e.target.value)} placeholder="Liyue" />
                   </div>
-                  <div className={styles.field}>
-                    <label htmlFor="m-regionPt" className={styles.label}>Região (PT)</label>
-                    <input id="m-regionPt" className={styles.input} value={mobForm.regionPt}
-                      onChange={e => setMF('regionPt', e.target.value)} placeholder="Liyue" />
-                  </div>
                 </div>
-                <div className={styles.grid2}>
-                  <div className={styles.field}>
-                    <label htmlFor="m-desc-pt" className={styles.label}>Descrição (PT)</label>
-                    <textarea id="m-desc-pt" className={styles.textarea} value={mobForm.descriptionPt} onChange={e => setMF('descriptionPt', e.target.value)} />
-                  </div>
-                  <div className={styles.field}>
-                    <label htmlFor="m-desc-en" className={styles.label}>Description (EN)</label>
-                    <textarea id="m-desc-en" className={styles.textarea} value={mobForm.description} onChange={e => setMF('description', e.target.value)} />
-                  </div>
+                <div className={styles.field}>
+                  <label htmlFor="m-desc-en" className={styles.label}>Description (EN)</label>
+                  <textarea id="m-desc-en" className={styles.textarea} value={mobForm.description} onChange={e => setMF('description', e.target.value)} />
                 </div>
+
+                {/* ── Drop tiers ── */}
+                <div className={styles.subsection}>
+                  <div className={styles.subsectionHeader}>
+                    <h3 className={styles.subsectionTitle}>Drops por Nível</h3>
+                    <button type="button" className="btn btn-ghost"
+                      onClick={() => setMobForm(f => ({ ...f, drops: [...f.drops, emptyMobDropTier()] }))}>
+                      <PlusIcon size={13} /> Adicionar faixa
+                    </button>
+                  </div>
+                  <p className={styles.subsectionHint}>
+                    Ex: Lv. 1–39 / Lv. 40–59 / Lv. 60+. Para chefes com pool único, use uma faixa sem nível.
+                  </p>
+
+                  {mobForm.drops.map((tier, ti) => (
+                    <div key={ti} className={styles.phaseBlock}>
+                      <div className={styles.phaseBlockHeader}>
+                        <span className={styles.phaseNum}>Faixa {ti + 1}</span>
+                        <button type="button" className={styles.deleteBtn}
+                          onClick={() => setMobForm(f => ({ ...f, drops: f.drops.filter((_, i) => i !== ti) }))}>
+                          <XIcon size={12} />
+                        </button>
+                      </div>
+
+                      <div className={styles.grid3}>
+                        <div className={styles.field}>
+                          <label className={styles.label}>Label</label>
+                          <input className={styles.input} value={tier.tier} placeholder="Lv. 1–39"
+                            onChange={e => setMobForm(f => { const d = [...f.drops]; d[ti] = { ...d[ti], tier: e.target.value }; return { ...f, drops: d } })} />
+                        </div>
+                        <div className={styles.field}>
+                          <label className={styles.label}>Nível mín.</label>
+                          <input type="number" className={styles.input} value={tier.minLevel} placeholder="1"
+                            onChange={e => setMobForm(f => { const d = [...f.drops]; d[ti] = { ...d[ti], minLevel: e.target.value }; return { ...f, drops: d } })} />
+                        </div>
+                        <div className={styles.field}>
+                          <label className={styles.label}>Nível máx.</label>
+                          <input type="number" className={styles.input} value={tier.maxLevel} placeholder="39"
+                            onChange={e => setMobForm(f => { const d = [...f.drops]; d[ti] = { ...d[ti], maxLevel: e.target.value }; return { ...f, drops: d } })} />
+                        </div>
+                      </div>
+
+                      <div className={styles.field}>
+                        <label className={styles.label}>Itens dropados</label>
+                        {tier.items.map((di, ii) => (
+                          <div key={ii} className={styles.matRow}>
+                            <select className={styles.input} value={di.itemSlug}
+                              onChange={e => setMobForm(f => {
+                                const d = [...f.drops]; const its = [...d[ti].items]
+                                its[ii] = { ...its[ii], itemSlug: e.target.value }
+                                d[ti] = { ...d[ti], items: its }; return { ...f, drops: d }
+                              })}>
+                              <option value="">— Selecione item —</option>
+                              {items.map(it => <option key={it.slug} value={it.slug}>{it.name}</option>)}
+                            </select>
+                            <input className={styles.input} style={{ width: 90 }} value={di.dropRate} placeholder="100%"
+                              onChange={e => setMobForm(f => {
+                                const d = [...f.drops]; const its = [...d[ti].items]
+                                its[ii] = { ...its[ii], dropRate: e.target.value }
+                                d[ti] = { ...d[ti], items: its }; return { ...f, drops: d }
+                              })} />
+                            <button type="button" className={styles.deleteBtn}
+                              onClick={() => setMobForm(f => {
+                                const d = [...f.drops]; d[ti] = { ...d[ti], items: d[ti].items.filter((_, i) => i !== ii) }; return { ...f, drops: d }
+                              })}><XIcon size={12} /></button>
+                          </div>
+                        ))}
+                        <button type="button" className="btn btn-ghost" style={{ marginTop: 4 }}
+                          onClick={() => setMobForm(f => {
+                            const d = [...f.drops]; d[ti] = { ...d[ti], items: [...d[ti].items, emptyMobDropItem()] }; return { ...f, drops: d }
+                          })}>
+                          <PlusIcon size={12} /> Adicionar item
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
                 <div className={styles.formActions}>
                   <button type="submit" className="btn btn-primary">Salvar Monstro</button>
                   <button type="button" className="btn btn-ghost" onClick={() => setShowMobForm(false)}>Cancelar</button>
@@ -1486,7 +1825,7 @@ export default function AdminPanel() {
                   {mobs.map(m => (
                     <tr key={m.slug}>
                       <td>{m.thumbnail ? <img src={m.thumbnail} alt={m.name} className={styles.thumb} /> : <div className={styles.thumbEmpty} />}</td>
-                      <td><span className={styles.charName}>{m.name}</span>{m.namePt && <span className={styles.charSlug}>{m.namePt}</span>}<span className={styles.charSlug} style={{ opacity: 0.4 }}>{m.slug}</span></td>
+                      <td><span className={styles.charName}>{m.name}</span><span className={styles.charSlug} style={{ opacity: 0.4 }}>{m.slug}</span></td>
                       <td style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', textTransform: 'capitalize' }}>{m.type}</td>
                       <td>
                         <div style={{ display: 'flex', gap: '4px' }}>
@@ -1527,10 +1866,6 @@ export default function AdminPanel() {
                     <input className={styles.input} value={domainForm.name} onChange={e => setDF('name', e.target.value)} required />
                   </div>
                   <div className={styles.field}>
-                    <label className={styles.label}>Nome (PT)</label>
-                    <input className={styles.input} value={domainForm.namePt} onChange={e => setDF('namePt', e.target.value)} />
-                  </div>
-                  <div className={styles.field}>
                     <label className={styles.label}>Thumbnail URL</label>
                     <input className={styles.input} value={domainForm.thumbnail} onChange={e => setDF('thumbnail', e.target.value)} />
                   </div>
@@ -1538,21 +1873,11 @@ export default function AdminPanel() {
                     <label className={styles.label}>Região (EN)</label>
                     <input className={styles.input} value={domainForm.region} onChange={e => setDF('region', e.target.value)} />
                   </div>
-                  <div className={styles.field}>
-                    <label className={styles.label}>Região (PT)</label>
-                    <input className={styles.input} value={domainForm.regionPt} onChange={e => setDF('regionPt', e.target.value)} />
-                  </div>
                 </div>
 
-                <div className={styles.grid2}>
-                  <div className={styles.field}>
-                    <label className={styles.label}>Descrição (PT)</label>
-                    <textarea className={styles.textarea} value={domainForm.descriptionPt} onChange={e => setDF('descriptionPt', e.target.value)} />
-                  </div>
-                  <div className={styles.field}>
-                    <label className={styles.label}>Description (EN)</label>
-                    <textarea className={styles.textarea} value={domainForm.description} onChange={e => setDF('description', e.target.value)} />
-                  </div>
+                <div className={styles.field}>
+                  <label className={styles.label}>Description (EN)</label>
+                  <textarea className={styles.textarea} value={domainForm.description} onChange={e => setDF('description', e.target.value)} />
                 </div>
 
                 <div className={styles.field} style={{ marginTop: 'var(--space-4)' }}>
@@ -1567,46 +1892,76 @@ export default function AdminPanel() {
                   </div>
                 </div>
 
-                {/* Levels */}
+                {/* Weekly rotation groups */}
                 <div style={{ marginTop: 'var(--space-6)', padding: 'var(--space-4)', background: 'var(--color-surface-2)', borderRadius: 'var(--space-2)' }}>
-                  <h3 className={styles.label} style={{ marginBottom: 'var(--space-4)' }}>Níveis de Dificuldade</h3>
-                  {domainForm.unlockLevels.map((lvl, index) => (
-                    <div key={index} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr auto', gap: '8px', alignItems: 'end', marginBottom: 'var(--space-2)' }}>
-                      <div className={styles.field}>
-                        <label className={styles.label}>Nome do Nível (ex: I, II, III)</label>
-                        <input className={styles.input} value={lvl.levelName} onChange={e => handleDomainLvlChange(index, 'levelName', e.target.value)} />
+                  <h3 className={styles.label} style={{ marginBottom: 'var(--space-2)' }}>Rotação Semanal / Weekly Rotation</h3>
+                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 'var(--space-4)' }}>Para domínios de talento e ascensão de armas. Grupo 0 = Seg/Qui · 1 = Ter/Sex · 2 = Qua/Sáb.</p>
+                  {domainForm.weeklyGroups.map(grp => (
+                    <div key={grp.group} style={{ background: 'var(--color-surface)', borderRadius: 'var(--space-2)', padding: 'var(--space-3)', marginBottom: 'var(--space-3)', border: '1px solid var(--color-border)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginBottom: 'var(--space-2)', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-accent)', minWidth: 80 }}>
+                          {['Seg/Qui', 'Ter/Sex', 'Qua/Sáb'][grp.group]}
+                        </span>
+                        <input
+                          className={styles.input}
+                          style={{ flex: 1, minWidth: 160 }}
+                          placeholder="Rótulo opcional (ex: Liberdade, Resistência, Balada)"
+                          value={grp.label}
+                          onChange={e => handleWeeklyGroupLabel(grp.group, e.target.value)}
+                        />
                       </div>
-                      <div className={styles.field}>
-                        <label className={styles.label}>AR Requirido</label>
-                        <input className={styles.input} type="number" value={lvl.requiredAR} onChange={e => handleDomainLvlChange(index, 'requiredAR', e.target.value)} />
+                      {grp.drops.map((drop, di) => (
+                        <div key={di} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '8px', alignItems: 'center', marginBottom: 'var(--space-1)' }}>
+                          <select className={styles.input} value={drop.itemSlug} onChange={e => handleWeeklyGroupDrop(grp.group, di, e.target.value)}>
+                            <option value="">Selecione um item...</option>
+                            {items.map(it => <option key={it.slug} value={it.slug}>{it.name}</option>)}
+                          </select>
+                          <button type="button" className={styles.deleteBtn} onClick={() => handleRemoveWeeklyDrop(grp.group, di)}><TrashIcon size={14} /></button>
+                        </div>
+                      ))}
+                      <button type="button" className="btn btn-ghost" onClick={() => handleAddWeeklyDrop(grp.group)} style={{ marginTop: 'var(--space-1)', fontSize: '0.8rem' }}><PlusIcon size={12} /> Adicionar Item</button>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Levels with per-phase drops */}
+                <div style={{ marginTop: 'var(--space-6)', padding: 'var(--space-4)', background: 'var(--color-surface-2)', borderRadius: 'var(--space-2)' }}>
+                  <h3 className={styles.label} style={{ marginBottom: 'var(--space-4)' }}>Níveis de Dificuldade / Difficulty Levels</h3>
+                  {domainForm.unlockLevels.map((lvl, li) => (
+                    <div key={li} style={{ background: 'var(--color-surface)', borderRadius: 'var(--space-2)', padding: 'var(--space-3)', marginBottom: 'var(--space-4)', border: '1px solid var(--color-border)' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr auto', gap: '8px', alignItems: 'end', marginBottom: 'var(--space-3)' }}>
+                        <div className={styles.field}>
+                          <label className={styles.label}>Nome (ex: I, II, III)</label>
+                          <input className={styles.input} value={lvl.levelName} onChange={e => handleDomainLvlChange(li, 'levelName', e.target.value)} />
+                        </div>
+                        <div className={styles.field}>
+                          <label className={styles.label}>AR Requirido</label>
+                          <input className={styles.input} type="number" value={lvl.requiredAR} onChange={e => handleDomainLvlChange(li, 'requiredAR', e.target.value)} />
+                        </div>
+                        <div className={styles.field}>
+                          <label className={styles.label}>Nível Recomendado</label>
+                          <input className={styles.input} type="number" value={lvl.recommendLevel} onChange={e => handleDomainLvlChange(li, 'recommendLevel', e.target.value)} />
+                        </div>
+                        <button type="button" className={styles.deleteBtn} onClick={() => handleRemoveDomainLvl(li)} style={{ marginBottom: '2px', flexShrink: 0 }}><TrashIcon size={14} /></button>
                       </div>
-                      <div className={styles.field}>
-                        <label className={styles.label}>Nível Recomendado da Equipe</label>
-                        <input className={styles.input} type="number" value={lvl.recommendLevel} onChange={e => handleDomainLvlChange(index, 'recommendLevel', e.target.value)} />
+                      {/* Per-phase drops */}
+                      <div style={{ paddingLeft: 'var(--space-2)', borderLeft: '2px solid var(--color-accent)' }}>
+                        <label className={styles.label} style={{ display: 'block', marginBottom: 'var(--space-2)' }}>Drops nesta fase / Drops at this phase</label>
+                        {(lvl.drops ?? []).map((drop, di) => (
+                          <div key={di} style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '8px', alignItems: 'center', marginBottom: 'var(--space-1)' }}>
+                            <select className={styles.input} value={drop.itemSlug} onChange={e => handlePhaseDrop(li, di, e.target.value)}>
+                              <option value="">Selecione um item...</option>
+                              {artifacts.map(a => <option key={`a-${a.slug}`} value={a.slug}>[Artefato] {a.name}</option>)}
+                              {items.map(it => <option key={`i-${it.slug}`} value={it.slug}>{it.name}</option>)}
+                            </select>
+                            <button type="button" className={styles.deleteBtn} onClick={() => handleRemovePhaseDrop(li, di)}><TrashIcon size={14} /></button>
+                          </div>
+                        ))}
+                        <button type="button" className="btn btn-ghost" onClick={() => handleAddPhaseDrop(li)} style={{ marginTop: 'var(--space-1)', fontSize: '0.8rem' }}><PlusIcon size={12} /> Adicionar Drop</button>
                       </div>
-                      <button type="button" className={styles.deleteBtn} onClick={() => handleRemoveDomainLvl(index)} style={{ marginBottom: '2px', flexShrink: 0 }}><TrashIcon size={14} /></button>
                     </div>
                   ))}
                   <button type="button" className="btn btn-ghost" onClick={handleAddDomainLvl} style={{ marginTop: 'var(--space-2)' }}><PlusIcon size={14} /> Adicionar Nível</button>
-                </div>
-
-                {/* Drops */}
-                <div style={{ marginTop: 'var(--space-6)', padding: 'var(--space-4)', background: 'var(--color-surface-2)', borderRadius: 'var(--space-2)' }}>
-                  <h3 className={styles.label} style={{ marginBottom: 'var(--space-4)' }}>Drops (Artefatos / Armas / Materiais)</h3>
-                  {domainForm.drops.map((drop, index) => (
-                    <div key={index} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: '8px', alignItems: 'end', marginBottom: 'var(--space-2)' }}>
-                      <div className={styles.field}>
-                        <label className={styles.label}>Item Slug</label>
-                        <input className={styles.input} value={drop.itemSlug} onChange={e => handleDomainDropChange(index, 'itemSlug', e.target.value)} placeholder="ex: crimson-witch" />
-                      </div>
-                      <div className={styles.field}>
-                        <label className={styles.label}>Níveis (Opcional, ex: III, IV)</label>
-                        <input className={styles.input} value={drop.dropRate} onChange={e => handleDomainDropChange(index, 'dropRate', e.target.value)} placeholder="ex: Nv. 80+" />
-                      </div>
-                      <button type="button" className={styles.deleteBtn} onClick={() => handleRemoveDomainDrop(index)} style={{ marginBottom: '2px', flexShrink: 0 }}><TrashIcon size={14} /></button>
-                    </div>
-                  ))}
-                  <button type="button" className="btn btn-ghost" onClick={handleAddDomainDrop} style={{ marginTop: 'var(--space-2)' }}><PlusIcon size={14} /> Adicionar Drop</button>
                 </div>
 
                 <div className={styles.formActions} style={{ marginTop: 'var(--space-6)' }}>
@@ -1623,9 +1978,9 @@ export default function AdminPanel() {
                   {domains.map(d => (
                     <tr key={d.slug}>
                       <td>{d.thumbnail ? <img src={d.thumbnail} alt={d.name} className={styles.thumb} /> : <div className={styles.thumbEmpty} />}</td>
-                      <td><span className={styles.charName}>{d.name}</span>{d.namePt && <span className={styles.charSlug}>{d.namePt}</span>}<span className={styles.charSlug} style={{ opacity: 0.4 }}>{d.slug}</span></td>
+                      <td><span className={styles.charName}>{d.name}</span><span className={styles.charSlug} style={{ opacity: 0.4 }}>{d.slug}</span></td>
                       <td>{d.types?.join(', ') || '—'}</td>
-                      <td>{d.region || d.regionPt || '—'}</td>
+                      <td>{d.region || '—'}</td>
                       <td>
                         <div style={{ display: 'flex', gap: '4px' }}>
                           <button className={styles.deleteBtn} type="button" onClick={() => handleEditDomain(d.slug)} title={`Editar ${d.name}`}><EditIcon size={14} /></button>

@@ -1,33 +1,44 @@
 import type { Metadata } from 'next'
+import { Inter } from 'next/font/google'
 import './globals.css'
 import Navbar from '@/components/Navbar/Navbar'
 import Footer from '@/components/Footer/Footer'
+import NavigationProgress from '@/components/NavigationProgress/NavigationProgress'
 import { LanguageProvider } from '@/lib/LanguageContext'
+import { SettingsProvider } from '@/lib/SettingsContext'
+
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-inter',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: {
-    template: '%s | Genshin Guide',
-    default: 'Genshin Guide — Guia Completo de Genshin Impact',
+    template: '%s | Teyvat Archive',
+    default: 'Teyvat Archive — Complete Genshin Impact Guide',
   },
-  description:
-    'Guia completo de Genshin Impact: personagens, armas, artefatos, builds e mais. Complete guide for Genshin Impact: characters, weapons, artifacts, builds and more.',
-  keywords: ['Genshin Impact', 'guia', 'guide', 'personagens', 'characters', 'builds', 'armas', 'weapons'],
+  description: 'Complete guide for Genshin Impact: characters, weapons, artifacts, builds and more.',
+  keywords: ['Genshin Impact', 'guide', 'characters', 'builds', 'weapons', 'artifacts'],
   openGraph: {
     type: 'website',
-    locale: 'pt_BR',
-    alternateLocale: 'en_US',
-    siteName: 'Genshin Guide',
+    locale: 'en_US',
+    siteName: 'Teyvat Archive',
   },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={inter.variable}>
       <body>
         <LanguageProvider>
-          <Navbar />
-          <main style={{ paddingTop: 'var(--navbar-height)' }}>{children}</main>
-          <Footer />
+          <SettingsProvider>
+            <NavigationProgress />
+            <Navbar />
+            <main style={{ paddingTop: 'var(--navbar-height)' }}>{children}</main>
+            <Footer />
+          </SettingsProvider>
         </LanguageProvider>
       </body>
     </html>

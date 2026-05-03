@@ -1,39 +1,65 @@
 import mongoose, { Schema, Document, Model } from 'mongoose'
 
+export interface IDomainPhase {
+  levelName: string           // "I", "II", "III", "IV"
+  requiredAR: number
+  recommendLevel: number
+  drops?: { itemSlug: string }[]   // items/artifacts that drop at this specific phase
+}
+
+export interface IWeeklyGroup {
+  group: number               // 0 = Mon/Thu, 1 = Tue/Fri, 2 = Wed/Sat
+  label?: string              // optional e.g. "Freedom, Resistance, Ballad"
+  drops: { itemSlug: string }[]
+}
+
 export interface IDomain extends Document {
   slug: string
   name: string
-  namePt?: string
   thumbnail?: string
   region?: string
-  regionPt?: string
   description?: string
-  descriptionPt?: string
-  types?: ('artifacts' | 'weapons' | 'talent' | 'weapon_ascension' | 'trounce' | 'one_time')[] // Tipo de domínio
-  drops?: { itemSlug: string; dropRate?: string }[]
-  unlockLevels?: { levelName: string; requiredAR: number; recommendLevel: number }[]
+  types?: ('artifacts' | 'weapons' | 'talent' | 'weapon_ascension' | 'trounce' | 'one_time')[]
+  unlockLevels?: IDomainPhase[]
+  weeklyGroups?: IWeeklyGroup[]
   createdAt: Date
   updatedAt: Date
 }
 
+const DomainPhaseSchema = new Schema<IDomainPhase>(
+  {
+    levelName:      { type: String, required: true },
+    requiredAR:     Number,
+    recommendLevel: Number,
+    drops:          [{ itemSlug: String }],
+  },
+  { _id: false }
+)
+
+const WeeklyGroupSchema = new Schema<IWeeklyGroup>(
+  {
+    group: { type: Number, required: true },
+    label: String,
+    drops: [{ itemSlug: String }],
+  },
+  { _id: false }
+)
+
 const DomainSchema = new Schema<IDomain>(
   {
-    slug:          { type: String, required: true, unique: true },
-    name:          { type: String, required: true },
-    namePt:        String,
-    thumbnail:     String,
-    region:        String,
-    regionPt:      String,
-    description:   String,
-    descriptionPt: String,
-    types:         [{ type: String, enum: ['artifacts', 'weapons', 'talent', 'weapon_ascension', 'trounce', 'one_time'] }],
-    drops:         [{ itemSlug: String, dropRate: String }],
-    unlockLevels:  [{ levelName: String, requiredAR: Number, recommendLevel: Number }],
+    slug:         { type: String, required: true, unique: true },
+    name:         { type: String, required: true },
+    thumbnail:    String,
+    region:       String,
+    description:  String,
+    types:        [{ type: String, enum: ['artifacts', 'weapons', 'talent', 'weapon_ascension', 'trounce', 'one_time'] }],
+    unlockLevels: [DomainPhaseSchema],
+    weeklyGroups: [WeeklyGroupSchema],
   },
   { timestamps: true }
 )
 
-delete mongoose.models.Domain
-const Domain: Model<IDomain> = mongoose.model<IDomain>('Domain', DomainSchema)
+const Domain: Model<IDomain> =
+  mongoose.models.Domain || mongoose.model<IDomain>('Domain', DomainSchema)
 
 export default Domain

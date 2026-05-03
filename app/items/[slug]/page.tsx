@@ -1,0 +1,57 @@
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { connectDB } from '@/lib/db'
+import Item from '@/lib/models/Item'
+import Mob from '@/lib/models/Mob'
+import Domain from '@/lib/models/Domain'
+import { withAllTranslations, withAllTranslationsBatch } from '@/lib/i18n'
+import ItemDetailClient from './ItemDetailClient'
+
+interface Props { params: Promise<{ slug: string }> }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  await connectDB()
+  const item = await Item.findOne({ slug }).lean()
+  if (!item) return { title: 'Item not found' }
+  return {
+    title: `${(item as any).name} — Teyvat Archive`,
+    description: (item as any).description,
+  }
+}
+
+export default async function ItemDetailPage({ params }: Props) {
+  const { slug } = await params
+  await connectDB()
+
+  const rawItem = await Item.findOne({ slug }).lean()
+  if (!rawItem) notFound()
+
+  const translatedItem = await withAllTranslations(rawItem as any, 'item')
+  const item = JSON.parse(JSON.stringify(translatedItem))
+
+  const mobSlugs   = (item.droppedBy ?? []).map((d: any) => d.mobSlug).filter(Boolean)
+  const craftSlugs = (item.craftRecipes ?? []).flatMap((r: any) => r.inputs?.map((i: any) => i.itemSlug) ?? [])
+
+  const domainQuery = (item.domainSlugs ?? []).length > 0
+    ? Domain.find({ slug: { $in: item.domainSlugs } }).select('slug name thumbnail region').lean()
+    : Domain.find({ 'unlockLevels.drops.itemSlug': slug }).select('slug name thumbnail region').lean()
+
+  const [rawMobs, rawDomains, rawCraftItems] = await Promise.all([
+    mobSlugs.length ? Mob.find({ slug: { $in: mobSlugs } }).lean() : Promise.resolve([]),
+    domainQuery,
+    craftSlugs.length ? Item.find({ slug: { $in: craftSlugs } }).select('slug name thumbnail').lean() : Promise.resolve([]),
+  ])
+
+  const translatedMobs       = await withAllTranslationsBatch(rawMobs as any[], 'mob')
+  const translatedCraftItems = await withAllTranslationsBatch(rawCraftItems as any[], 'item')
+
+  return (
+    <ItemDetailClient
+      item={item}
+      mobs={JSON.parse(JSON.stringify(translatedMobs))}
+      domains={JSON.parse(JSON.stringify(rawDomains))}
+      craftItems={JSON.parse(JSON.stringify(translatedCraftItems))}
+    />
+  )
+}

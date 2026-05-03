@@ -1,0 +1,50 @@
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { connectDB } from '@/lib/db'
+import Artifact from '@/lib/models/Artifact'
+import Character from '@/lib/models/Character'
+import Domain from '@/lib/models/Domain'
+import { withAllTranslations, withAllTranslationsBatch } from '@/lib/i18n'
+import ArtifactDetailClient from './ArtifactDetailClient'
+
+interface Props { params: Promise<{ slug: string }> }
+
+async function getData(slug: string) {
+  await connectDB()
+  const artifact = await Artifact.findOne({ slug }).lean()
+  if (!artifact) return null
+  const [rawUsers, domains] = await Promise.all([
+    Character.find({ 'builds.artifacts': (artifact as any).name })
+      .select('slug name thumbnail element rarity').lean(),
+    Domain.find({ 'unlockLevels.drops.itemSlug': slug })
+      .select('slug name thumbnail types region').lean(),
+  ])
+
+  const [translatedArtifact, translatedUsers] = await Promise.all([
+    withAllTranslations(artifact as any, 'artifact'),
+    withAllTranslationsBatch(rawUsers as any[], 'character'),
+  ])
+
+  return {
+    artifact: JSON.parse(JSON.stringify(translatedArtifact)),
+    users:    JSON.parse(JSON.stringify(translatedUsers)),
+    domains:  JSON.parse(JSON.stringify(domains)),
+  }
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const data = await getData(slug)
+  if (!data) return { title: 'Artifact not found' }
+  return {
+    title: `${data.artifact.name} — Teyvat Archive`,
+    description: data.artifact.set2Bonus ?? `Artifact set — ${data.artifact.domain ?? ''}`,
+  }
+}
+
+export default async function ArtifactDetailPage({ params }: Props) {
+  const { slug } = await params
+  const data = await getData(slug)
+  if (!data) notFound()
+  return <ArtifactDetailClient artifact={data.artifact} users={data.users} domains={data.domains} />
+}

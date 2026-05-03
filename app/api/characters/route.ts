@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
 
     const characters = await Character.find(filter)
       .sort({ name: 1 })
-      .select('slug name namePt element weaponType rarity thumbnail region')
+      .select('slug name element weaponType rarity thumbnail region')
       .lean()
 
     return Response.json({ characters })

@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { RichText } from '@/lib/richText'
 import styles from './WeaponChip.module.css'
 
 interface WeaponData {
@@ -106,7 +107,7 @@ export default function WeaponChip({ name, index, weapon }: Props) {
             )}
           </div>
           {(weapon.passivePt ?? weapon.passive) && (
-            <p className={styles.tooltipPassive}>{weapon.passivePt ?? weapon.passive}</p>
+            <p className={styles.tooltipPassive}><RichText text={weapon.passivePt ?? weapon.passive} /></p>
           )}
           <span className={styles.tooltipLink}>Ver na aba de Armas →</span>
         </div>

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import AdminPanel from './AdminPanel'
 
 export const metadata: Metadata = {
-  title: 'Admin — Genshin Guide',
+  title: 'Admin — Teyvat Archive',
   robots: { index: false, follow: false },
 }
 

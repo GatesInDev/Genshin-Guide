@@ -1,27 +1,29 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
 /* ========================
-   DESIGN TOKENS — Clean Modern
+   DESIGN TOKENS — Flat 2.0
 ======================== */
 :root {
-  /* Neutral dark palette */
-  --color-bg:        #0d0f18;
-  --color-surface:   #13161f;
-  --color-surface-2: #1a1e2e;
-  --color-surface-3: #1f2437;
+  /* Neutral dark */
+  --color-bg:        #0f0f12;
+  --color-surface:   #17171b;
+  --color-surface-2: #1f1f25;
+  --color-surface-3: #27272e;
 
-  /* Borders */
+  /* Borders — cool-neutral */
   --color-border:       rgba(255, 255, 255, 0.07);
-  --color-border-hover: rgba(255, 255, 255, 0.18);
+  --color-border-hover: rgba(255, 255, 255, 0.14);
 
-  /* Single accent — soft blue (Genshin's UI blue) */
-  --color-accent:       #5b8dee;
-  --color-accent-dim:   rgba(91, 141, 238, 0.12);
-  --color-accent-hover: rgba(91, 141, 238, 0.25);
+  /* Primary accent — gold */
+  --color-accent:       #c8a85a;
+  --color-accent-dim:   rgba(200, 168, 90, 0.10);
+  --color-accent-hover: rgba(200, 168, 90, 0.18);
 
-  /* Gold — much more subtle, only for rarity/special use */
-  --color-gold:       #c8a85a;
-  --color-gold-dim:   rgba(200, 168, 90, 0.12);
+  /* Red */
+  --color-red:      #e05544;
+  --color-red-dim:  rgba(224, 85, 68, 0.12);
+
+  /* Gold — alias */
+  --color-gold:     #c8a85a;
+  --color-gold-dim: rgba(200, 168, 90, 0.12);
 
   /* Element colors */
   --el-pyro:    #ef7a40;
@@ -32,13 +34,14 @@
   --el-cryo:    #7cc9e5;
   --el-dendro:  #79c41e;
 
-  /* Text */
-  --text-primary:   #eef0f6;
-  --text-secondary: #8892a8;
-  --text-muted:     #4a5470;
+  /* Text — cool neutral */
+  --text-primary:   #e8e8ed;
+  --text-secondary: #8e8e9a;
+  --text-muted:     #57576a;
 
   /* Typography */
-  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-body:    var(--font-inter, system-ui, -apple-system, sans-serif);
+  --font-display: var(--font-inter, system-ui, -apple-system, sans-serif);
 
   /* Spacing */
   --space-1: 0.25rem;
@@ -52,6 +55,7 @@
   --space-12: 3rem;
   --space-16: 4rem;
   --space-20: 5rem;
+  --space-24: 6rem;
 
   /* Radii */
   --radius-sm:   6px;
@@ -59,15 +63,18 @@
   --radius-lg:   16px;
   --radius-full: 9999px;
 
-  /* Shadows */
-  --shadow-sm:  0 1px 4px rgba(0, 0, 0, 0.3);
-  --shadow-md:  0 4px 20px rgba(0, 0, 0, 0.4);
-  --shadow-lg:  0 8px 40px rgba(0, 0, 0, 0.5);
+  /* Shadows — flat 2.0 layered */
+  --shadow-sm:  0 1px 2px rgba(0,0,0,0.5), 0 1px 4px rgba(0,0,0,0.3);
+  --shadow-md:  0 2px 6px rgba(0,0,0,0.5), 0 4px 16px rgba(0,0,0,0.35);
+  --shadow-lg:  0 4px 12px rgba(0,0,0,0.55), 0 8px 32px rgba(0,0,0,0.4);
+  --shadow-xl:  0 8px 24px rgba(0,0,0,0.6),  0 16px 48px rgba(0,0,0,0.45);
 
-  /* Transitions */
-  --transition-fast: 120ms ease;
-  --transition-base: 200ms ease;
-  --transition-slow: 350ms ease;
+  /* Transitions — cubic-bezier for smooth decel */
+  --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 160ms var(--ease-out);
+  --transition-base: 260ms var(--ease-out);
+  --transition-slow: 420ms var(--ease-in-out);
 
   /* Layout */
   --max-width:     1280px;
@@ -77,7 +84,14 @@
 /* ========================
    RESET
 ======================== */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  /* App-like: no text selection on UI chrome */
+  user-select: none;
+  -webkit-user-select: none;
+}
 
 html {
   scroll-behavior: smooth;
@@ -93,20 +107,61 @@ body {
   line-height: 1.6;
   min-height: 100vh;
   overflow-x: hidden;
+  /* Prevent callout on long-press (iOS) */
+  -webkit-touch-callout: none;
 }
 
-img, video { max-width: 100%; display: block; }
+img, video {
+  max-width: 100%;
+  display: block;
+  /* Prevent accidental drag */
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
 a { color: inherit; text-decoration: none; }
-button { cursor: pointer; font-family: inherit; border: none; background: none; }
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+  border: none;
+  background: none;
+}
+
+/* Remove tap highlight and double-tap zoom delay on interactive elements */
+a, button, [role="button"], [role="tab"], label {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
 ul, ol { list-style: none; }
-input, textarea, select { font-family: inherit; }
+
+/* Form fields must stay selectable and editable */
+input, textarea, select {
+  font-family: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-body);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.2;
   color: var(--text-primary);
   letter-spacing: -0.02em;
+}
+
+/* ========================
+   PAGE TRANSITION
+======================== */
+.page-template {
+  animation: pageFadeIn 0.2s ease both;
+}
+
+@keyframes pageFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 /* ========================
@@ -115,10 +170,10 @@ h1, h2, h3, h4, h5, h6 {
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--color-bg); }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.08);
   border-radius: 3px;
 }
-::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.16); }
 
 /* ========================
    LAYOUT
@@ -155,11 +210,15 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  transition: border-color var(--transition-base);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-base), box-shadow var(--transition-base),
+              transform var(--transition-base);
 }
 
 .card:hover {
   border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 /* ========================
@@ -180,12 +239,13 @@ h1, h2, h3, h4, h5, h6 {
 
 .btn-primary {
   background: var(--color-accent);
-  color: #fff;
+  color: #12100a;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4);
 }
 .btn-primary:hover {
-  background: #4a7de0;
+  background: #d4b467;
   transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(91,141,238,0.4);
+  box-shadow: 0 4px 14px rgba(200,168,90,0.3), 0 1px 4px rgba(0,0,0,0.4);
 }
 
 .btn-ghost {
@@ -196,6 +256,7 @@ h1, h2, h3, h4, h5, h6 {
   border-color: var(--color-border-hover);
   color: var(--text-primary);
   background: var(--color-surface-2);
+  box-shadow: var(--shadow-sm);
 }
 
 /* ========================
@@ -239,7 +300,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .filter-btn.active {
   background: var(--color-accent-dim);
-  border-color: rgba(91,141,238,0.4);
+  border-color: rgba(200,168,90,0.38);
   color: var(--color-accent);
 }
 
@@ -310,4 +371,299 @@ h1, h2, h3, h4, h5, h6 {
 @media (max-width: 768px) {
   .container { padding: 0 var(--space-4); }
   .section    { padding: var(--space-12) 0; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 0 var(--space-3); }
+}
+
+/* ========================
+   TABLE SCROLL WRAPPER
+======================== */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+.table-scroll table {
+  min-width: 480px;
+  width: 100%;
+}
+
+/* ========================
+   ANIMATIONS
+======================== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade  { animation: fadeIn  0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; }
+.animate-up    { animation: slideUp 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; }
+.animate-up-sm { animation: slideUp 0.28s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; }
+
+/* Stagger children */
+.stagger-children > * { animation: slideUp 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; }
+.stagger-children > *:nth-child(1) { animation-delay: 0ms;  }
+.stagger-children > *:nth-child(2) { animation-delay: 40ms; }
+.stagger-children > *:nth-child(3) { animation-delay: 80ms; }
+.stagger-children > *:nth-child(4) { animation-delay: 120ms;}
+.stagger-children > *:nth-child(5) { animation-delay: 160ms;}
+.stagger-children > *:nth-child(6) { animation-delay: 200ms;}
+
+/* ========================
+   GLASS CARD
+======================== */
+.glass-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-base), box-shadow var(--transition-base),
+              transform var(--transition-base);
+}
+.glass-card:hover {
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-3px);
+}
+
+/* ========================
+   LIST PAGE UTILITIES
+======================== */
+
+/* Standard card grid for list pages */
+.page-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-4);
+}
+
+/* Wider variant — for cards with more content (artifacts, domains) */
+.page-card-grid-wide {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
+
+@media (max-width: 600px) {
+  .page-card-grid,
+  .page-card-grid-wide {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+}
+
+/* Section heading inside list pages */
+.page-section-title {
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.page-section-title-en { color: var(--text-muted); font-weight: 500; }
+
+/* Rarity bar at top of a card */
+.rarity-bar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--rarity-color, var(--color-gold));
+}
+
+/* ========================
+   FILTER BAR
+   Shared across all list-page client components
+======================== */
+.filter-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.filter-search {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  outline: none;
+  transition: border-color var(--transition-fast);
+  font-family: var(--font-body);
+}
+.filter-search:focus { border-color: var(--color-accent); }
+.filter-search::placeholder { color: var(--text-muted); }
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.filter-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  min-width: 52px;
+}
+
+.filter-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .filter-group {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+  .filter-chips {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .filter-chips::-webkit-scrollbar { display: none; }
+}
+
+.filter-chip {
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  font-family: var(--font-body);
+}
+.filter-chip:hover {
+  color: var(--text-primary);
+  border-color: var(--color-border-hover);
+}
+.filter-chip-active {
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+  border-color: rgba(200,168,90,0.38);
+}
+
+.filter-count-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.filter-count {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.filter-reset {
+  font-size: 0.72rem;
+  color: var(--color-accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  font-family: var(--font-body);
+  text-decoration: underline;
+}
+
+.filter-empty {
+  text-align: center;
+  padding: var(--space-16) var(--space-8);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ========================
+   DIVIDER GOLD
+======================== */
+.divider-gold {
+  height: 1px;
+  background: var(--color-border);
+  border: none;
+  opacity: 1;
+}
+
+/* ========================
+   SELECTABLE CONTENT
+   Use .selectable on text areas where copying makes sense
+   (descriptions, notes, passive text, etc.)
+======================== */
+.selectable,
+.selectable * {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+/* Justify long-form reading text */
+.selectable p,
+.selectable {
+  text-align: justify;
+  text-align-last: left;   /* last line stays left-aligned */
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+/* ========================
+   ACCESSIBILITY
+======================== */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Disable transform-based hover on touch devices */
+@media (hover: none) {
+  .card:hover    { transform: none; }
+  .glass-card:hover { transform: none; }
 }

@@ -55,9 +55,28 @@
   height: 2px;
 }
 
+.qtyBadge {
+  position: absolute;
+  bottom: 4px;
+  right: 3px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.65);
+  border-radius: 3px;
+  padding: 1px 3px;
+  line-height: 1;
+  z-index: 2;
+  pointer-events: none;
+}
+
 .thumbPlaceholder {
   width: 100%; height: 100%;
   background: var(--color-surface-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
 }
 
 /* Info */
@@ -97,6 +116,7 @@
   position: fixed;
   z-index: 9999;
   width: max-content;
+  min-width: 220px;
   max-width: 320px;
   background: var(--color-surface);
   border: 1px solid var(--color-border-hover);
@@ -113,7 +133,7 @@
   word-wrap: break-word;
 }
 
-.chip:hover .tooltip {
+.chipWrap:hover .tooltip {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
@@ -173,8 +193,9 @@
 }
 
 .tooltipStat {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-5);
   font-size: 0.75rem;
 }
 
@@ -188,6 +209,7 @@
   margin-top: 4px;
   border-top: 1px solid var(--color-border);
   padding-top: 4px;
+  text-align: justify; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word;
 }
 
 .tooltipBonuses {
@@ -204,6 +226,7 @@
   color: var(--text-secondary);
   line-height: 1.4;
   margin-bottom: 4px;
+  text-align: justify; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word;
 }
 
 .tooltipBonusLabel {
@@ -313,4 +336,14 @@
 
 .dropRate {
   color: var(--text-secondary);
+}
+
+.dropMoreBadge {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 3px 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 4px;
+  border: 1px dashed var(--color-border);
 }

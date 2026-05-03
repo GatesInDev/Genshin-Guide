@@ -1,0 +1,55 @@
+:root {
+  --mob-boss:   #ef7a40;
+  --mob-weekly: #a176d1;
+  --mob-elite:  var(--color-accent);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 4px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+  white-space: nowrap;
+}
+
+.chip:hover {
+  border-color: var(--mob-accent, var(--color-border-hover));
+  background: var(--color-surface-3);
+  color: var(--text-primary);
+}
+
+.img {
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.3);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.fallback {
+  font-size: 0.85rem;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rate {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  margin-left: 2px;
+  flex-shrink: 0;
+}

@@ -61,7 +61,7 @@
   justify-content: space-between;
   padding: var(--space-3) var(--space-4);
   background: var(--color-accent-dim);
-  border: 1px solid rgba(91,141,238,0.3);
+  border: 1px solid rgba(200,168,90,0.28);
   border-radius: var(--radius-sm);
   font-size: 0.875rem;
   color: var(--color-accent);
@@ -149,7 +149,7 @@
   width: 100%;
 }
 
-.input:focus, .textarea:focus { border-color: rgba(91,141,238,0.6); }
+.input:focus, .textarea:focus { border-color: rgba(200,168,90,0.5); }
 .input::placeholder, .textarea::placeholder { color: var(--text-muted); }
 .textarea { resize: vertical; min-height: 80px; }
 
@@ -181,11 +181,11 @@
 .labelAccent { color: var(--color-accent) !important; }
 
 .inputAccent {
-  border-color: rgba(91,141,238,0.3) !important;
-  background: rgba(91,141,238,0.04) !important;
+  border-color: rgba(200,168,90,0.28) !important;
+  background: rgba(200,168,90,0.04) !important;
 }
 
-.inputAccent:focus { border-color: rgba(91,141,238,0.7) !important; }
+.inputAccent:focus { border-color: rgba(200,168,90,0.6) !important; }
 
 /* Preview table */
 .previewTable {
@@ -255,7 +255,7 @@
   font-size: 0.78rem;
   color: var(--color-accent);
   background: var(--color-accent-dim);
-  border: 1px dashed rgba(91,141,238,0.4);
+  border: 1px dashed rgba(200,168,90,0.35);
   border-radius: var(--radius-sm);
   padding: 6px 12px;
   cursor: pointer;
@@ -406,9 +406,9 @@
 
 /* Row editing highlight */
 .rowEditing {
-  background: rgba(91,141,238,0.05);
+  background: rgba(200,168,90,0.04);
 }
-.rowEditing td { border-color: rgba(91,141,238,0.15) !important; }
+.rowEditing td { border-color: rgba(200,168,90,0.12) !important; }
 
 /* Action buttons */
 .editBtn {
@@ -422,7 +422,7 @@
   cursor: pointer;
   transition: all var(--transition-fast);
 }
-.editBtn:hover { color: var(--color-accent); border-color: rgba(91,141,238,0.4); background: var(--color-accent-dim); }
+.editBtn:hover { color: var(--color-accent); border-color: rgba(200,168,90,0.35); background: var(--color-accent-dim); }
 
 .viewBtn {
   display: inline-flex;
@@ -457,3 +457,66 @@
   font-size: 0.8rem;
   color: var(--color-accent);
 }
+
+/* ── Phase/tier blocks (domains & mobs) ── */
+.subsection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+
+.subsectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.subsectionTitle {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.subsectionHint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-top: calc(var(--space-2) * -1);
+}
+
+.phaseBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.phaseBlockHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.phaseNum {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+}
+
+.matRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.matRow .input { flex: 1; }

@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "seed": "tsx scripts/seed.ts",
+    "download-images": "tsx scripts/download-images.ts",
+    "import-builds": "tsx scripts/import-builds.ts"
   },
   "dependencies": {
     "mongoose": "^9.4.1",
@@ -15,10 +18,13 @@
     "react-markdown": "^10.1.0"
   },
   "devDependencies": {
+    "genshin-db": "^5.2.10",
     "@types/mongoose": "^5.11.96",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv": "^17.4.2",
+    "tsx": "^4.21.0",
     "typescript": "^5"
   }
 }

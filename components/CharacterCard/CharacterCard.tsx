@@ -1,12 +1,14 @@
+'use client'
+
 import Link from 'next/link'
 import Image from 'next/image'
 import styles from './CharacterCard.module.css'
-import { StarIcon } from '@/components/Icons/Icons'
+import { StarIcon, ElementIcon } from '@/components/Icons/Icons'
+import { useLanguage } from '@/lib/LanguageContext'
 import type { ICharacter } from '@/lib/models/Character'
 
 interface Props {
-  character: Pick<ICharacter, 'slug' | 'name' | 'namePt' | 'element' | 'weaponType' | 'rarity' | 'thumbnail'>
-  lang?: 'en' | 'pt'
+  character: Pick<ICharacter, 'slug' | 'name' | 'element' | 'weaponType' | 'rarity' | 'thumbnail'>
 }
 
 const ELEMENT_COLORS: Record<string, string> = {
@@ -19,16 +21,20 @@ const ELEMENT_COLORS: Record<string, string> = {
   Dendro:  '#79c41e',
 }
 
-const WEAPON_LABELS_PT: Record<string, string> = {
-  Sword: 'Espada', Claymore: 'Claymore', Polearm: 'Lança',
-  Bow: 'Arco', Catalyst: 'Catalisador',
+const WEAPON_LABELS: Record<string, { pt: string; en: string }> = {
+  Sword:    { pt: 'Espada',       en: 'Sword'     },
+  Claymore: { pt: 'Claymore',     en: 'Claymore'  },
+  Polearm:  { pt: 'Lança',        en: 'Polearm'   },
+  Bow:      { pt: 'Arco',         en: 'Bow'       },
+  Catalyst: { pt: 'Catalisador',  en: 'Catalyst'  },
 }
 
-export default function CharacterCard({ character, lang = 'pt' }: Props) {
-  const { slug, name, namePt, element, weaponType, rarity, thumbnail } = character
-  const displayName = lang === 'pt' && namePt ? namePt : name
+export default function CharacterCard({ character }: Props) {
+  const { slug, name, element, weaponType, rarity, thumbnail } = character
+  const { t } = useLanguage()
   const elColor = ELEMENT_COLORS[element] ?? '#888'
-  const weaponLabel = lang === 'pt' ? (WEAPON_LABELS_PT[weaponType] ?? weaponType) : weaponType
+  const wl = WEAPON_LABELS[weaponType]
+  const weaponLabel = wl ? t(wl.pt, wl.en) : weaponType
   const is5Star = rarity === 5
 
   return (
@@ -36,20 +42,18 @@ export default function CharacterCard({ character, lang = 'pt' }: Props) {
       href={`/characters/${slug}`}
       id={`character-card-${slug}`}
       className={styles.card}
-      aria-label={`${displayName} — ${element} ${weaponType}`}
+      aria-label={`${name} — ${element} ${weaponType}`}
     >
-      {/* Rarity color indicator */}
       <div
         className={styles.rarityBar}
         style={{ background: is5Star ? 'var(--color-gold)' : '#8b7bc8' }}
       />
 
-      {/* Image area */}
       <div className={styles.imageWrap}>
         {thumbnail ? (
           <Image
             src={thumbnail}
-            alt={displayName}
+            alt={name}
             fill
             sizes="(max-width: 768px) 140px, 200px"
             className={styles.image}
@@ -59,26 +63,21 @@ export default function CharacterCard({ character, lang = 'pt' }: Props) {
             className={styles.imagePlaceholder}
             style={{ background: `linear-gradient(135deg, ${elColor}18, ${elColor}30)` }}
           >
-            {/* Element dot when no image */}
             <div className={styles.elDot} style={{ background: elColor }} />
           </div>
         )}
 
-        {/* Element dot badge */}
         <div
           className={styles.elementDot}
-          style={{ background: `${elColor}22`, border: `1.5px solid ${elColor}60` }}
+          style={{ background: `${elColor}28`, border: `1.5px solid ${elColor}70` }}
           title={element}
         >
-          <span style={{ color: elColor, fontSize: '0.55rem', fontWeight: 700, letterSpacing: '0.04em' }}>
-            {element.slice(0, 3).toUpperCase()}
-          </span>
+          <ElementIcon element={element} size={13} style={{ color: elColor }} />
         </div>
       </div>
 
-      {/* Info */}
       <div className={styles.info}>
-        <p className={styles.name}>{displayName}</p>
+        <p className={styles.name}>{name}</p>
         <div className={styles.meta}>
           <span className={styles.weaponType}>{weaponLabel}</span>
           <span className={styles.stars} style={{ color: is5Star ? 'var(--color-gold)' : '#8b7bc8' }}>

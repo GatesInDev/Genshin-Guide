@@ -25,3 +25,13 @@ export type AscensionStat = typeof ASCENSION_STATS[number]
 
 export const TIER_VALUES = ['SS', 'S', 'A', 'B', 'C'] as const
 export type Tier = typeof TIER_VALUES[number]
+
+export const CRAFT_STATIONS = ['crafting_bench', 'forge', 'strongbox', 'parametric_transformer'] as const
+export type CraftStation = typeof CRAFT_STATIONS[number]
+
+export const CRAFT_STATION_LABELS: Record<string, string> = {
+  crafting_bench:          'Bancada de Alquimia / Crafting Bench',
+  forge:                   'Forja / Forge',
+  strongbox:               'Caixa Forte / Strongbox',
+  parametric_transformer:  'Transformador Paramétrico / Parametric Transformer',
+}

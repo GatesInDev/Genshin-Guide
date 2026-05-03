@@ -1,0 +1,110 @@
+.page { min-height: 100vh; }
+
+.typeSection { margin-bottom: var(--space-16); }
+
+/* Card */
+.card {
+  position: relative;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  overflow: hidden;
+  display: flex; flex-direction: column; gap: var(--space-3);
+  color: inherit; text-decoration: none;
+  transition: border-color var(--transition-base), transform var(--transition-base),
+              box-shadow var(--transition-base);
+}
+.card:hover {
+  border-color: var(--color-border-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.accentBar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--accent, var(--color-gold));
+  opacity: 0.75;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.cardHeaderText { flex: 1; min-width: 0; }
+
+.domainName {
+  font-size: 0.9375rem; font-weight: 700;
+  margin-bottom: var(--space-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.badges { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.regionBadge {
+  font-size: 0.62rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--color-accent);
+  background: var(--color-accent-dim);
+  padding: 2px 8px; border-radius: var(--radius-full);
+}
+
+.typeBadge {
+  font-size: 0.6rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--text-muted);
+  background: var(--color-surface-3);
+  border: 1px solid var(--color-border);
+  padding: 2px 7px; border-radius: var(--radius-full);
+}
+
+.phaseCount {
+  font-size: 0.7rem; font-weight: 700;
+  color: var(--accent, var(--color-gold));
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 3px 10px; border-radius: var(--radius-full);
+  white-space: nowrap; flex-shrink: 0;
+}
+
+.description {
+  font-size: 0.79rem; color: var(--text-muted); line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.viewMore {
+  font-size: 0.72rem; color: var(--color-accent); font-weight: 600;
+  margin-top: auto; transition: color var(--transition-fast);
+}
+.card:hover .viewMore { color: #7aa8f7; }
+
+/* Today row */
+.todayRow {
+  display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
+  padding: var(--space-2) var(--space-3);
+  background: color-mix(in srgb, var(--color-gold) 8%, var(--color-surface-2));
+  border: 1px solid color-mix(in srgb, var(--color-gold) 30%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.todayDot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--color-gold);
+  flex-shrink: 0;
+}
+
+.todayLabel {
+  font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--color-gold);
+  white-space: nowrap;
+}
+
+.todayDrops {
+  font-size: 0.72rem; color: var(--text-secondary); font-weight: 500;
+}

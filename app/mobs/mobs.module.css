@@ -1,0 +1,109 @@
+.page { min-height: 100vh; }
+
+.typeSection { margin-bottom: var(--space-12); }
+
+/* Card */
+.mobCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color var(--transition-fast), transform var(--transition-fast),
+              box-shadow var(--transition-fast);
+}
+.mobCard:hover {
+  border-color: var(--color-border-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.mobCardBoss {
+  background: linear-gradient(160deg, var(--color-surface-2), var(--color-surface));
+  border-color: rgba(239,122,64,0.25);
+  padding: var(--space-5);
+}
+.mobCardBoss:hover { border-color: rgba(239,122,64,0.45); }
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.imgWrap {
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.04);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.img { object-fit: contain; }
+
+.imgPlaceholder {
+  flex-shrink: 0;
+  width: 56px; height: 56px;
+  background: rgba(255,255,255,0.05);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+}
+.imgPlaceholderBoss {
+  width: 80px; height: 80px;
+  background: rgba(239,122,64,0.08);
+  border-color: rgba(239,122,64,0.2);
+}
+
+.cardInfo { flex: 1; min-width: 0; }
+
+.mobName {
+  font-size: 0.9375rem; font-weight: 700;
+  margin-bottom: var(--space-2);
+  line-height: 1.3;
+}
+.mobNameBoss { font-size: 1.05rem; }
+
+.metaRow { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.typeBadge {
+  font-size: 0.62rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; padding: 2px 8px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  background: var(--color-surface-3);
+  border: 1px solid var(--color-border);
+  color: var(--text-muted);
+}
+.type_boss   { color: #ef7a40; background: rgba(239,122,64,0.12); border-color: rgba(239,122,64,0.3); }
+.type_weekly { color: #a176d1; background: rgba(161,118,209,0.12); border-color: rgba(161,118,209,0.3); }
+.type_elite  { color: var(--color-accent); background: var(--color-accent-dim); border-color: rgba(200,168,90,0.28); }
+.type_common { color: var(--text-muted); }
+
+.regionBadge {
+  font-size: 0.62rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--text-muted);
+  padding: 2px 8px; border-radius: var(--radius-full);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.description {
+  font-size: 0.8rem; color: var(--text-muted); line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .mobCard,
+  .mobCardBoss { padding: var(--space-3); }
+
+  .mobName { font-size: 0.875rem; }
+  .mobNameBoss { font-size: 0.9375rem; }
+
+  /* Boss image stays at 80px but don't let it shrink the text column */
+  .cardTop { align-items: center; }
+  .cardInfo { overflow: hidden; }
+}

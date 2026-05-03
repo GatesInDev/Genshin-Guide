@@ -1,34 +1,53 @@
 import mongoose, { Schema, Document, Model } from 'mongoose'
 
+export interface ICraftRecipe {
+  station: 'crafting_bench' | 'forge' | 'strongbox' | 'parametric_transformer'
+  inputs: { itemSlug: string; quantity: number }[]
+  moraCost?: number
+  craftingTime?: number   // minutes — mainly relevant for forge
+  outputQuantity?: number // items produced per craft, default 1
+  notes?: string
+}
+
 export interface IItem extends Document {
   slug: string
   name: string
-  namePt?: string
-  type: 'common' | 'elite' | 'local' | 'boss' | 'weekly' | 'gem' | 'book' | 'other'
-  rarity?: number        // 1-5
+  type: 'common' | 'elite' | 'local' | 'boss' | 'weekly' | 'gem' | 'book' | 'currency' | 'other'
+  rarity?: number
   thumbnail?: string
   description?: string
-  descriptionPt?: string
-  source?: string        // where to obtain it
-  sourcePt?: string
+  source?: string
   droppedBy?: { mobSlug: string; dropRate: string }[]
+  domainSlugs?: string[]
+  craftRecipes?: ICraftRecipe[]
   createdAt: Date
   updatedAt: Date
 }
+
+const CraftRecipeSchema = new Schema<ICraftRecipe>(
+  {
+    station:        { type: String, required: true, enum: ['crafting_bench', 'forge', 'strongbox', 'parametric_transformer'] },
+    inputs:         [{ itemSlug: String, quantity: Number }],
+    moraCost:       Number,
+    craftingTime:   Number,
+    outputQuantity: Number,
+    notes:          String,
+  },
+  { _id: false }
+)
 
 const ItemSchema = new Schema<IItem>(
   {
     slug:          { type: String, required: true, unique: true },
     name:          { type: String, required: true },
-    namePt:        String,
-    type:          { type: String, required: true, enum: ['common', 'elite', 'local', 'boss', 'weekly', 'gem', 'book', 'other'], default: 'common' },
+    type:          { type: String, required: true, enum: ['common', 'elite', 'local', 'boss', 'weekly', 'gem', 'book', 'currency', 'other'], default: 'common' },
     rarity:        { type: Number, min: 1, max: 5 },
     thumbnail:     String,
     description:   String,
-    descriptionPt: String,
     source:        String,
-    sourcePt:      String,
     droppedBy:     [{ mobSlug: String, dropRate: String }],
+    domainSlugs:   [String],
+    craftRecipes:  [CraftRecipeSchema],
   },
   { timestamps: true }
 )

@@ -1,13 +1,15 @@
 import type { Metadata } from 'next'
 import { connectDB } from '@/lib/db'
 import Character from '@/lib/models/Character'
+import { withAllTranslationsBatch } from '@/lib/i18n'
+import { UI } from '@/lib/uiStrings'
 import CharactersClient from './CharactersClient'
+import PageHeader from '@/components/PageHeader/PageHeader'
 import styles from './page.module.css'
 
 export const metadata: Metadata = {
-  title: 'Personagens / Characters',
-  description:
-    'Lista completa de personagens de Genshin Impact com filtros por elemento, arma e raridade. Full character list for Genshin Impact.',
+  title: 'Characters',
+  description: 'Full character list for Genshin Impact with filters by element, weapon and rarity.',
 }
 
 async function getAllCharacters() {
@@ -15,9 +17,9 @@ async function getAllCharacters() {
     await connectDB()
     const characters = await Character.find({})
       .sort({ rarity: -1, name: 1 })
-      .select('slug name namePt element weaponType rarity thumbnail region regionPt')
+      .select('slug name element weaponType rarity thumbnail region')
       .lean()
-    return characters
+    return characters as any[]
   } catch {
     return []
   }
@@ -25,30 +27,19 @@ async function getAllCharacters() {
 
 export default async function CharactersPage() {
   const rawCharacters = await getAllCharacters()
-  // Serialize to plain objects — Mongoose ObjectIds have toJSON() which Next.js can't pass to Client Components
-  const characters = JSON.parse(JSON.stringify(rawCharacters))
+  const withTranslations = await withAllTranslationsBatch(rawCharacters, 'character')
+  const characters = JSON.parse(JSON.stringify(withTranslations))
 
   return (
     <div className={styles.page}>
-      {/* Page header */}
-      <div className={styles.header}>
-        <div className="container">
-          <span className={styles.eyebrow}>Genshin Impact</span>
-          <h1 className={styles.title}>
-            Personagens / <span className="text-gold">Characters</span>
-          </h1>
-          <p className={styles.subtitle}>
-            Explore todos os personagens, filtre por elemento, arma e raridade.
-            <br />
-            Browse all characters, filter by element, weapon and rarity.
-          </p>
-        </div>
-      </div>
-
+      <PageHeader
+        eyebrow="Genshin Impact"
+        title={UI.nav_characters}
+        subtitle={UI.chars_subtitle}
+      />
       <div className="container section">
-        <CharactersClient characters={characters as any} />
+        <CharactersClient characters={characters} />
       </div>
-
     </div>
   )
 }
