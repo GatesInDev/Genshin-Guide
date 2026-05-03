@@ -6,6 +6,8 @@ import { UI } from '@/lib/uiStrings'
 import PageHeader from '@/components/PageHeader/PageHeader'
 import ArtifactsClient from './ArtifactsClient'
 
+export const revalidate = 3600
+
 export const metadata: Metadata = {
   title: 'Artifacts',
   description: 'Complete artifact set list for Genshin Impact with 2-piece and 4-piece bonuses.',

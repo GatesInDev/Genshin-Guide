@@ -7,6 +7,8 @@ import CharactersClient from './CharactersClient'
 import PageHeader from '@/components/PageHeader/PageHeader'
 import styles from './page.module.css'
 
+export const revalidate = 3600
+
 export const metadata: Metadata = {
   title: 'Characters',
   description: 'Full character list for Genshin Impact with filters by element, weapon and rarity.',

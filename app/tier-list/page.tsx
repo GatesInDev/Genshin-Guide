@@ -3,6 +3,8 @@ import { connectDB } from '@/lib/db'
 import Character from '@/lib/models/Character'
 import TierListClient from './TierListClient'
 
+export const revalidate = 3600
+
 export const metadata: Metadata = {
   title: 'Tier List',
   description: 'Genshin Impact character tier list based on overall Spiral Abyss performance.',

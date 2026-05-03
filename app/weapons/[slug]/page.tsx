@@ -6,9 +6,17 @@ import Item from '@/lib/models/Item'
 import Mob from '@/lib/models/Mob'
 import Character from '@/lib/models/Character'
 import { withAllTranslations, withAllTranslationsBatch } from '@/lib/i18n'
+import { getCachedWeaponSlugs } from '@/lib/cachedQueries'
 import WeaponPageClient from './WeaponPageClient'
 
+export const revalidate = 3600
+
 interface Props { params: Promise<{ slug: string }> }
+
+export async function generateStaticParams() {
+  const slugs = await getCachedWeaponSlugs()
+  return slugs.map((slug) => ({ slug }))
+}
 
 async function getData(slug: string) {
   await connectDB()

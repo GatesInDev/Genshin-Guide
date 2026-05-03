@@ -5,9 +5,17 @@ import Domain from '@/lib/models/Domain'
 import Item from '@/lib/models/Item'
 import Artifact from '@/lib/models/Artifact'
 import { withAllTranslations, withAllTranslationsBatch } from '@/lib/i18n'
+import { getCachedDomainSlugs } from '@/lib/cachedQueries'
 import DomainDetailClient from './DomainDetailClient'
 
+export const revalidate = 3600
+
 interface Props { params: Promise<{ slug: string }> }
+
+export async function generateStaticParams() {
+  const slugs = await getCachedDomainSlugs()
+  return slugs.map((slug) => ({ slug }))
+}
 
 const TYPE_COLOR: Record<string, string> = {
   artifacts:        '#c8a85a',

@@ -4,9 +4,17 @@ import { connectDB } from '@/lib/db'
 import Mob from '@/lib/models/Mob'
 import Item from '@/lib/models/Item'
 import { withAllTranslations, withAllTranslationsBatch } from '@/lib/i18n'
+import { getCachedMobSlugs } from '@/lib/cachedQueries'
 import MobDetailClient from './MobDetailClient'
 
+export const revalidate = 3600
+
 interface Props { params: Promise<{ slug: string }> }
+
+export async function generateStaticParams() {
+  const slugs = await getCachedMobSlugs()
+  return slugs.map((slug) => ({ slug }))
+}
 
 async function getData(slug: string) {
   await connectDB()

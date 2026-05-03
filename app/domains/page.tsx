@@ -6,6 +6,8 @@ import { UI } from '@/lib/uiStrings'
 import PageHeader from '@/components/PageHeader/PageHeader'
 import DomainsClient from './DomainsClient'
 
+export const revalidate = 3600
+
 export const metadata: Metadata = {
   title: 'Domains',
   description: 'All Genshin Impact domains with phases, AR requirements and rewards.',

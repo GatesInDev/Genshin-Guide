@@ -350,4 +350,12 @@ export const UI = {
   tech_mongodb_odm:     m('MongoDB ODM',      'ODM para MongoDB', 'MongoDB ODM',         'MongoDB ODM'),
   tech_hosting:         m('Hosting',          'Hospedagem',       'ホスティング',         '托管'),
   tech_styling:         m('Styling',          'Estilização',      'スタイリング',         '样式'),
+
+  // ─── Changelog ────────────────────────────────────────────────────
+  changelog_title:      m("What's New",       'Novidades',        '更新情報',             '最新动态'),
+  changelog_got_it:     m('Got it',           'Entendido',        'わかった',             '知道了'),
+  changelog_new:        m('New',              'Novo',             '新機能',               '新功能'),
+  changelog_improved:   m('Improved',         'Melhorado',        '改善',                '改进'),
+  changelog_fixed:      m('Fixed',            'Corrigido',        '修正',                '修复'),
+  changelog_version:    m('Version',          'Versão',           'バージョン',            '版本'),
 } as const

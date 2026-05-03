@@ -6,6 +6,8 @@ import { UI } from '@/lib/uiStrings'
 import PageHeader from '@/components/PageHeader/PageHeader'
 import WeaponsClient from './WeaponsClient'
 
+export const revalidate = 3600
+
 export const metadata: Metadata = {
   title: 'Weapons',
   description: 'Complete weapon list for Genshin Impact.',

@@ -1,0 +1,44 @@
+.page { min-height: 100vh; }
+
+.hero {
+  padding: var(--space-16) 0 var(--space-10);
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--space-6);
+  background: var(--color-surface);
+}
+
+.heroMeta {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.tabBarPlaceholder {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: center;
+  padding: var(--space-4) 0 var(--space-6);
+}
+
+.section {
+  padding-top: var(--space-6);
+}
+
+.buildGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+.buildCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+}
+
+@media (max-width: 640px) {
+  .hero { padding: var(--space-8) 0 var(--space-6); }
+  .buildGrid { grid-template-columns: 1fr; }
+  .tabBarPlaceholder { gap: var(--space-1); }
+}

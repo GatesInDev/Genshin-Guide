@@ -6,6 +6,7 @@ import Footer from '@/components/Footer/Footer'
 import NavigationProgress from '@/components/NavigationProgress/NavigationProgress'
 import { LanguageProvider } from '@/lib/LanguageContext'
 import { SettingsProvider } from '@/lib/SettingsContext'
+import ChangelogModal from '@/components/ChangelogModal/ChangelogModal'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Navbar />
             <main style={{ paddingTop: 'var(--navbar-height)' }}>{children}</main>
             <Footer />
+            <ChangelogModal />
           </SettingsProvider>
         </LanguageProvider>
       </body>

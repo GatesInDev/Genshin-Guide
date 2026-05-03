@@ -8,6 +8,8 @@ import PageHeader from '@/components/PageHeader/PageHeader'
 import ItemsClient from './ItemsClient'
 import styles from './items.module.css'
 
+export const revalidate = 3600
+
 export const metadata: Metadata = {
   title: 'Items',
   description: 'Complete materials list for Genshin Impact — ascension, talent, and exploration materials.',

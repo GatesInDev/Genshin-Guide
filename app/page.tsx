@@ -1,11 +1,32 @@
 import type { Metadata } from 'next'
+import { connectDB } from '@/lib/db'
+import Character from '@/lib/models/Character'
 import HomeClient from './HomeClient'
+
+export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'Teyvat Archive — Complete Genshin Impact Guide',
   description: 'Complete guide for Genshin Impact: characters, builds, weapons, artifacts, domains and more.',
 }
 
-export default function HomePage() {
-  return <HomeClient />
+async function getRecentCharacters() {
+  try {
+    await connectDB()
+    const chars = await Character.find({})
+      .sort({ _id: -1 })
+      .limit(7)
+      .select('slug name element thumbnail rarity')
+      .lean()
+    return JSON.parse(JSON.stringify(chars)) as {
+      slug: string; name: string; element: string; thumbnail?: string; rarity: number
+    }[]
+  } catch {
+    return []
+  }
+}
+
+export default async function HomePage() {
+  const recentChars = await getRecentCharacters()
+  return <HomeClient recentChars={recentChars} />
 }
