@@ -39,10 +39,26 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const ch = await getCharacter(slug)
-  if (!ch) return { title: 'Personagem não encontrado' }
+  if (!ch) return { title: 'Character not found' }
+
+  const description =
+    ch.description ??
+    `${ch.name} builds, talents, ascension materials and tier for Genshin Impact.`
+
   return {
-    title: `${ch.name} — Teyvat Archive`,
-    description: ch.description,
+    title: ch.name,
+    description,
+    openGraph: {
+      title: `${ch.name} | Teyvat Archive`,
+      description,
+      images: ch.thumbnail ? [{ url: ch.thumbnail, width: 256, height: 256, alt: ch.name }] : [],
+    },
+    twitter: {
+      card: 'summary',
+      title: `${ch.name} | Teyvat Archive`,
+      description,
+      images: ch.thumbnail ? [ch.thumbnail] : [],
+    },
   }
 }
 

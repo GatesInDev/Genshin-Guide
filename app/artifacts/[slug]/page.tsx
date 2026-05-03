@@ -44,9 +44,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const data = await getData(slug)
   if (!data) return { title: 'Artifact not found' }
+  const description =
+    data.artifact.set2Bonus ?? `${data.artifact.name} artifact set for Genshin Impact.`
   return {
-    title: `${data.artifact.name} — Teyvat Archive`,
-    description: data.artifact.set2Bonus ?? `Artifact set — ${data.artifact.domain ?? ''}`,
+    title: data.artifact.name,
+    description,
+    openGraph: {
+      title: `${data.artifact.name} | Teyvat Archive`,
+      description,
+      images: data.artifact.thumbnail
+        ? [{ url: data.artifact.thumbnail, width: 256, height: 256, alt: data.artifact.name }]
+        : [],
+    },
+    twitter: { card: 'summary', title: `${data.artifact.name} | Teyvat Archive`, description },
   }
 }
 

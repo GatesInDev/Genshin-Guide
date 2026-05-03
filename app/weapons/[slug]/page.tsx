@@ -61,10 +61,29 @@ async function getData(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const data = await getData(slug)
-  if (!data) return { title: 'Arma não encontrada' }
+  if (!data) return { title: 'Weapon not found' }
+
+  const description =
+    data.weapon.passive ??
+    data.weapon.description ??
+    `${data.weapon.type} ${data.weapon.rarity}★ weapon in Genshin Impact.`
+
   return {
-    title: `${data.weapon.name} — Teyvat Archive`,
-    description: data.weapon.passive ?? data.weapon.description ?? `${data.weapon.type} · ${data.weapon.rarity}★`,
+    title: data.weapon.name,
+    description,
+    openGraph: {
+      title: `${data.weapon.name} | Teyvat Archive`,
+      description,
+      images: data.weapon.thumbnail
+        ? [{ url: data.weapon.thumbnail, width: 256, height: 256, alt: data.weapon.name }]
+        : [],
+    },
+    twitter: {
+      card: 'summary',
+      title: `${data.weapon.name} | Teyvat Archive`,
+      description,
+      images: data.weapon.thumbnail ? [data.weapon.thumbnail] : [],
+    },
   }
 }
 

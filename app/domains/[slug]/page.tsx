@@ -70,10 +70,15 @@ async function getData(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const data = await getData(slug)
-  if (!data) return { title: 'Domínio não encontrado' }
+  if (!data) return { title: 'Domain not found' }
+  const description =
+    data.domain.description ??
+    `${data.domain.name} — ${(data.domain.types ?? []).join(', ')} domain in Genshin Impact.`
   return {
-    title: `${data.domain.name} — Teyvat Archive`,
-    description: data.domain.description ?? `Domínio · ${(data.domain.types ?? []).join(', ')}`,
+    title: data.domain.name,
+    description,
+    openGraph: { title: `${data.domain.name} | Teyvat Archive`, description },
+    twitter: { card: 'summary', title: `${data.domain.name} | Teyvat Archive`, description },
   }
 }
 

@@ -15,23 +15,45 @@ const inter = Inter({
   display: 'swap',
 })
 
+const SITE_URL = process.env.NEXTAUTH_URL ?? 'https://teyvat-archive.vercel.app'
+
+const SITE_DESC =
+  'Complete fan guide for Genshin Impact: characters, builds, weapons, artifacts, tier list and more. Multilingual — EN, PT, JA, ZH.'
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     template: '%s | Teyvat Archive',
     default: 'Teyvat Archive — Complete Genshin Impact Guide',
   },
-  description: 'Complete guide for Genshin Impact: characters, weapons, artifacts, builds and more.',
-  keywords: ['Genshin Impact', 'guide', 'characters', 'builds', 'weapons', 'artifacts'],
+  description: SITE_DESC,
+  keywords: [
+    'Genshin Impact', 'guide', 'fan guide', 'characters', 'builds',
+    'weapons', 'artifacts', 'tier list', 'ascension', 'Teyvat', 'HoYoverse',
+  ],
+  authors: [{ name: 'GatesInDev' }],
+  creator: 'GatesInDev',
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
+  verification: { google: 'ZUmdfg207Tt25RBq716lPKQ8OOqaU2eJSXI2eEKyjRQ' },
   openGraph: {
     type: 'website',
     locale: 'en_US',
     siteName: 'Teyvat Archive',
+    title: 'Teyvat Archive — Complete Genshin Impact Guide',
+    description: SITE_DESC,
+    url: SITE_URL,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Teyvat Archive — Complete Genshin Impact Guide',
+    description: SITE_DESC,
+    creator: '@GatesInDev',
   },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={inter.variable}>
+    <html lang="en" className={inter.variable}>
       <body>
         <LanguageProvider>
           <SettingsProvider>

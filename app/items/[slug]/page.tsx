@@ -22,9 +22,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   await connectDB()
   const item = await Item.findOne({ slug }).lean()
   if (!item) return { title: 'Item not found' }
+  const name = (item as any).name as string
+  const description =
+    (item as any).description ?? `${name} — ascension and talent material in Genshin Impact.`
   return {
-    title: `${(item as any).name} — Teyvat Archive`,
-    description: (item as any).description,
+    title: name,
+    description,
+    openGraph: {
+      title: `${name} | Teyvat Archive`,
+      description,
+      images: (item as any).thumbnail
+        ? [{ url: (item as any).thumbnail, width: 256, height: 256, alt: name }]
+        : [],
+    },
+    twitter: { card: 'summary', title: `${name} | Teyvat Archive`, description },
   }
 }
 

@@ -67,9 +67,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   await connectDB()
   const mob = await Mob.findOne({ slug }).lean()
   if (!mob) return { title: 'Enemy not found' }
+  const name = (mob as any).name as string
+  const description =
+    (mob as any).description ?? `${name} drops, locations and stats in Genshin Impact.`
   return {
-    title: `${(mob as any).name} — Teyvat Archive`,
-    description: (mob as any).description ?? `Enemy ${(mob as any).name} in Genshin Impact.`,
+    title: name,
+    description,
+    openGraph: {
+      title: `${name} | Teyvat Archive`,
+      description,
+      images: (mob as any).thumbnail
+        ? [{ url: (mob as any).thumbnail, width: 256, height: 256, alt: name }]
+        : [],
+    },
+    twitter: { card: 'summary', title: `${name} | Teyvat Archive`, description },
   }
 }
 

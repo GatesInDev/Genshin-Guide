@@ -6,8 +6,15 @@ import HomeClient from './HomeClient'
 export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title: 'Teyvat Archive — Complete Genshin Impact Guide',
-  description: 'Complete guide for Genshin Impact: characters, builds, weapons, artifacts, domains and more.',
+  title: { absolute: 'Teyvat Archive — Complete Genshin Impact Guide' },
+  description:
+    'Complete fan guide for Genshin Impact: characters, builds, weapons, artifacts, tier list and more. Multilingual — EN, PT, JA, ZH.',
+  openGraph: {
+    title: 'Teyvat Archive — Complete Genshin Impact Guide',
+    description:
+      'Complete fan guide for Genshin Impact: characters, builds, weapons, artifacts, tier list and more.',
+    url: '/',
+  },
 }
 
 async function getRecentCharacters() {
