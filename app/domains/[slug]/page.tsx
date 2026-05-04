@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+﻿import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { connectDB } from '@/lib/db'
 import Domain from '@/lib/models/Domain'
@@ -8,7 +8,6 @@ import { withAllTranslations, withAllTranslationsBatch } from '@/lib/i18n'
 import { getCachedDomainSlugs } from '@/lib/cachedQueries'
 import DomainDetailClient from './DomainDetailClient'
 
-export const revalidate = 3600
 
 interface Props { params: Promise<{ slug: string }> }
 

@@ -1,6 +1,6 @@
-import type { Metadata } from 'next'
+﻿import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { unstable_cache } from 'next/cache'
+import { cache } from 'react'
 import { connectDB } from '@/lib/db'
 import Character from '@/lib/models/Character'
 import { withAllTranslations } from '@/lib/i18n'
@@ -14,22 +14,16 @@ import {
 } from '@/lib/cachedQueries'
 import CharacterPageClient from './CharacterPageClient'
 
-export const revalidate = 3600
 
 interface Props { params: Promise<{ slug: string }> }
 
-const getCharacter = (slug: string) =>
-  unstable_cache(
-    async () => {
-      await connectDB()
-      const raw = await Character.findOne({ slug }).lean()
-      if (!raw) return null
-      const translated = await withAllTranslations(raw as any, 'character')
-      return JSON.parse(JSON.stringify(translated))
-    },
-    [`character-${slug}`],
-    { revalidate: 3600, tags: ['characters', `character-${slug}`] }
-  )()
+const getCharacter = cache(async (slug: string) => {
+  await connectDB()
+  const raw = await Character.findOne({ slug }).lean()
+  if (!raw) return null
+  const translated = await withAllTranslations(raw as any, 'character')
+  return JSON.parse(JSON.stringify(translated))
+})
 
 export async function generateStaticParams() {
   const slugs = await getCachedCharacterSlugs()

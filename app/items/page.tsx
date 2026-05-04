@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+﻿import type { Metadata } from 'next'
 import { connectDB } from '@/lib/db'
 import Item from '@/lib/models/Item'
 import Mob from '@/lib/models/Mob'
@@ -8,7 +8,6 @@ import PageHeader from '@/components/PageHeader/PageHeader'
 import ItemsClient from './ItemsClient'
 import styles from './items.module.css'
 
-export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'Items',

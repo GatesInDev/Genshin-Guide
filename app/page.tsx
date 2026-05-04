@@ -1,9 +1,8 @@
-import type { Metadata } from 'next'
+﻿import type { Metadata } from 'next'
 import { connectDB } from '@/lib/db'
 import Character from '@/lib/models/Character'
 import HomeClient from './HomeClient'
 
-export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: { absolute: 'Teyvat Archive — Complete Genshin Impact Guide' },

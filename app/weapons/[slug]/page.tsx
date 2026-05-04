@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+﻿import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { connectDB } from '@/lib/db'
 import Weapon from '@/lib/models/Weapon'
@@ -9,7 +9,6 @@ import { withAllTranslations, withAllTranslationsBatch } from '@/lib/i18n'
 import { getCachedWeaponSlugs } from '@/lib/cachedQueries'
 import WeaponPageClient from './WeaponPageClient'
 
-export const revalidate = 3600
 
 interface Props { params: Promise<{ slug: string }> }
 

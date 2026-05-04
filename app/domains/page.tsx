@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+﻿import type { Metadata } from 'next'
 import { connectDB } from '@/lib/db'
 import Domain from '@/lib/models/Domain'
 import { withAllTranslationsBatch } from '@/lib/i18n'
@@ -6,7 +6,6 @@ import { UI } from '@/lib/uiStrings'
 import PageHeader from '@/components/PageHeader/PageHeader'
 import DomainsClient from './DomainsClient'
 
-export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'Domains',

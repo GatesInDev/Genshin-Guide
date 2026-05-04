@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+﻿import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { connectDB } from '@/lib/db'
 import Mob from '@/lib/models/Mob'
@@ -7,7 +7,6 @@ import { withAllTranslations, withAllTranslationsBatch } from '@/lib/i18n'
 import { getCachedMobSlugs } from '@/lib/cachedQueries'
 import MobDetailClient from './MobDetailClient'
 
-export const revalidate = 3600
 
 interface Props { params: Promise<{ slug: string }> }
 

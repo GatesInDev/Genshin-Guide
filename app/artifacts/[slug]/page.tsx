@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+﻿import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { connectDB } from '@/lib/db'
 import Artifact from '@/lib/models/Artifact'
@@ -8,7 +8,6 @@ import { withAllTranslations, withAllTranslationsBatch } from '@/lib/i18n'
 import { getCachedArtifactSlugs } from '@/lib/cachedQueries'
 import ArtifactDetailClient from './ArtifactDetailClient'
 
-export const revalidate = 3600
 
 interface Props { params: Promise<{ slug: string }> }
 

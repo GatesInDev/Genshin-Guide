@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+﻿import type { Metadata } from 'next'
 import { connectDB } from '@/lib/db'
 import Mob from '@/lib/models/Mob'
 import { withAllTranslationsBatch } from '@/lib/i18n'
@@ -6,7 +6,6 @@ import { UI } from '@/lib/uiStrings'
 import PageHeader from '@/components/PageHeader/PageHeader'
 import MobsClient from './MobsClient'
 
-export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'Enemies',

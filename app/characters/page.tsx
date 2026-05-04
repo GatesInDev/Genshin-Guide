@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+﻿import type { Metadata } from 'next'
 import { connectDB } from '@/lib/db'
 import Character from '@/lib/models/Character'
 import { withAllTranslationsBatch } from '@/lib/i18n'
@@ -7,7 +7,6 @@ import CharactersClient from './CharactersClient'
 import PageHeader from '@/components/PageHeader/PageHeader'
 import styles from './page.module.css'
 
-export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: 'Characters',
