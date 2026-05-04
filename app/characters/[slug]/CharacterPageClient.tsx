@@ -956,21 +956,13 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
         const renderArtifactBlock = (b: BuildData) => {
           if (!(b.artifacts?.length)) return null
 
-          // Parse options. New format: "Set A" = 4pc, "Set A|Set B" = 2+2 per entry.
-          // Old format compat: exactly 2 entries with no pipes = single 2+2 option.
+          // "Set A" = 4pc, "Set A|Set B" = 2+2 combo, multiple entries = OR options
           type ArtOpt = { type: '4pc' | '2+2'; sets: string[] }
-          const hasAnyPipe = b.artifacts.some(a => a.includes('|'))
-          let options: ArtOpt[]
-
-          if (!hasAnyPipe && b.artifacts.length === 2) {
-            options = [{ type: '2+2', sets: b.artifacts }]
-          } else {
-            options = b.artifacts.map(entry =>
-              entry.includes('|')
-                ? { type: '2+2' as const, sets: entry.split('|').map(s => s.trim()) }
-                : { type: '4pc' as const, sets: [entry] }
-            )
-          }
+          const options: ArtOpt[] = b.artifacts.map(entry =>
+            entry.includes('|')
+              ? { type: '2+2' as const, sets: entry.split('|').map(s => s.trim()) }
+              : { type: '4pc' as const, sets: [entry] }
+          )
 
           const badgeStyle4pc = { background: 'rgba(200,168,90,0.15)', color: 'var(--color-gold)', borderColor: 'rgba(200,168,90,0.4)' }
           const badgeStyle2p2 = { background: 'rgba(91,141,238,0.15)', color: '#5b8dee', borderColor: 'rgba(91,141,238,0.4)' }

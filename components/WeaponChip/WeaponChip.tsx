@@ -2,6 +2,8 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { useLanguage } from '@/lib/LanguageContext'
+import { UI } from '@/lib/uiStrings'
 import { RichText } from '@/lib/richText'
 import styles from './WeaponChip.module.css'
 
@@ -30,6 +32,7 @@ const RARITY_COLOR: Record<number, string> = {
 }
 
 export default function WeaponChip({ name, index, weapon }: Props) {
+  const { t } = useLanguage()
   const rarityColor = weapon ? (RARITY_COLOR[weapon.rarity] ?? '#888') : undefined
 
   if (!weapon) {
@@ -107,7 +110,10 @@ export default function WeaponChip({ name, index, weapon }: Props) {
             )}
           </div>
           {(weapon.passivePt ?? weapon.passive) && (
-            <p className={styles.tooltipPassive}><RichText text={weapon.passivePt ?? weapon.passive} /></p>
+            <div className={styles.tooltipPassiveBlock}>
+              <span className={styles.tooltipPassiveLabel}>{t(UI.weapon_passive)}</span>
+              <p className={styles.tooltipPassive}><RichText text={weapon.passivePt ?? weapon.passive} /></p>
+            </div>
           )}
           <span className={styles.tooltipLink}>Ver na aba de Armas →</span>
         </div>

@@ -169,13 +169,26 @@
 .tooltipStat span:first-child { color: var(--text-muted); }
 .tooltipStat span:last-child  { color: var(--text-primary); font-weight: 600; }
 
+.tooltipPassiveBlock {
+  margin-top: 4px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tooltipPassiveLabel {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
 .tooltipPassive {
   font-size: 0.72rem;
   color: var(--text-secondary);
   line-height: 1.5;
-  margin-top: 4px;
-  border-top: 1px solid var(--color-border);
-  padding-top: 4px;
+  text-align: justify; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word;
 }
 
 .tooltipLink {

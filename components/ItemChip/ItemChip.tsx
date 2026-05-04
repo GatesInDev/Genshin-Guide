@@ -209,6 +209,16 @@ export default function ItemChip({ name, index, item, inlineMode, qty }: Props) 
             </div>
           )}
 
+          {/* Weapon passive */}
+          {item.kind === 'weapon' && (item.passivePt ?? item.passive) && (
+            <div className={styles.tooltipBonuses}>
+              <div className={styles.tooltipBonus}>
+                <span className={styles.tooltipBonusLabel}>{t(UI.weapon_passive)}</span>
+                <span><RichText text={lang === 'pt' ? (item.passivePt ?? item.passive) : item.passive} /></span>
+              </div>
+            </div>
+          )}
+
           {/* Artifact bonuses */}
           {item.kind === 'artifact' && (
             <div className={styles.tooltipBonuses}>
