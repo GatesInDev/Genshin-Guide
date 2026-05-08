@@ -7,6 +7,8 @@ import PageHeader from '@/components/PageHeader/PageHeader'
 import WeaponsClient from './WeaponsClient'
 
 
+export const dynamic = 'force-static'
+
 export const metadata: Metadata = {
   title: 'Weapons',
   description: 'Complete weapon list for Genshin Impact.',

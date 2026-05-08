@@ -2,7 +2,8 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useRef, useState, useCallback } from 'react'
+import { useRouter } from 'next/navigation'
+import { useRef, useState, useCallback, useEffect } from 'react'
 import { useLanguage } from '@/lib/LanguageContext'
 import { UI } from '@/lib/uiStrings'
 import { GemIcon, SwordIcon, ArtifactIcon } from '@/components/Icons/Icons'
@@ -57,16 +58,34 @@ const RARITY_COLOR: Record<number, string> = {
 
 export default function ItemChip({ name, index, item, inlineMode, qty }: Props) {
   const { lang, t } = useLanguage()
+  const router = useRouter()
   const chipRef = useRef<HTMLDivElement>(null)
   const [tooltipStyle, setTooltipStyle] = useState<React.CSSProperties>({})
+  const [tooltipOpen, setTooltipOpen] = useState(false)
 
   const computeTooltip = useCallback(() => {
     if (!chipRef.current) return
     const rect = chipRef.current.getBoundingClientRect()
+    const vw = window.innerWidth
     const style: React.CSSProperties = {}
 
-    // Match tooltip width to the chip, with a minimum so small chips don't produce tiny tooltips
-    style.width = Math.max(rect.width, 350)
+    if (vw <= 640) {
+      // Mobile: full-width tooltip centered on screen with safe margins
+      const margin = 20
+      style.width = vw - margin * 2
+      style.left = margin
+      style.right = 'auto'
+    } else {
+      style.width = Math.max(rect.width, 350)
+      const tooltipRight = rect.left + (style.width as number)
+      if (tooltipRight > vw - 8) {
+        style.right = vw - rect.right
+        style.left = 'auto'
+      } else {
+        style.left = rect.left
+        style.right = 'auto'
+      }
+    }
 
     if (rect.top > 240) {
       style.bottom = window.innerHeight - rect.top + 8
@@ -76,18 +95,20 @@ export default function ItemChip({ name, index, item, inlineMode, qty }: Props) 
       style.bottom = 'auto'
     }
 
-    // Align left edge with chip; shift left if it would overflow viewport
-    const tooltipRight = rect.left + rect.width
-    if (tooltipRight > window.innerWidth - 8) {
-      style.right = window.innerWidth - rect.right
-      style.left = 'auto'
-    } else {
-      style.left = rect.left
-      style.right = 'auto'
-    }
-
     setTooltipStyle(style)
   }, [])
+
+  // Close tooltip when clicking outside the chip
+  useEffect(() => {
+    if (!tooltipOpen) return
+    function onClickOutside(e: MouseEvent) {
+      if (chipRef.current && !chipRef.current.contains(e.target as Node)) {
+        setTooltipOpen(false)
+      }
+    }
+    document.addEventListener('click', onClickOutside)
+    return () => document.removeEventListener('click', onClickOutside)
+  }, [tooltipOpen])
 
   const rarityColor = item ? (RARITY_COLOR[item.rarity ?? 3] ?? '#888') : undefined
 
@@ -117,6 +138,22 @@ export default function ItemChip({ name, index, item, inlineMode, qty }: Props) 
                   : item.kind === 'artifact' ? t(UI.chip_view_set)
                   : t(UI.chip_view_item)
 
+  function handleChipClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    const isTouch = window.matchMedia('(hover: none)').matches
+    if (isTouch && !tooltipOpen) {
+      e.preventDefault()
+      computeTooltip()
+      setTooltipOpen(true)
+    }
+    // Second tap or desktop: let the Link navigate normally
+  }
+
+  function handleTooltipClick(e: React.MouseEvent) {
+    e.stopPropagation()
+    setTooltipOpen(false)
+    router.push(href)
+  }
+
   return (
     <div
       ref={chipRef}
@@ -129,6 +166,7 @@ export default function ItemChip({ name, index, item, inlineMode, qty }: Props) 
         className={`${styles.chip} ${inlineMode ? styles.chipInline : ''}`}
         style={{ '--rarity': rarityColor } as React.CSSProperties}
         aria-label={displayName}
+        onClick={handleChipClick}
       >
         {inlineMode ? (
           <div className={styles.inlineMatWrap}>
@@ -174,9 +212,10 @@ export default function ItemChip({ name, index, item, inlineMode, qty }: Props) 
 
       {/* TOOLTIP — outside <Link> to escape isolation:isolate stacking context */}
       <div
-        className={styles.tooltip}
+        className={`${styles.tooltip} ${tooltipOpen ? styles.tooltipOpen : ''}`}
         role="tooltip"
         style={tooltipStyle}
+        onClick={handleTooltipClick}
       >
         {item.thumbnail && (
           <div className={styles.tooltipThumb}>

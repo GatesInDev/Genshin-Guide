@@ -6,6 +6,8 @@ import Item from '@/lib/models/Item'
 import { withAllTranslationsBatch } from '@/lib/i18n'
 import CalendarClient from './CalendarClient'
 
+export const dynamic = 'force-static'
+
 export const metadata: Metadata = {
   title: 'Calendar — Teyvat Archive',
   description: 'Weekly domain farming schedule and character birthdays for Genshin Impact.',

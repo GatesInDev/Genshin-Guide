@@ -25,6 +25,8 @@ const getCharacter = cache(async (slug: string) => {
   return JSON.parse(JSON.stringify(translated))
 })
 
+export const dynamicParams = false
+
 export async function generateStaticParams() {
   const slugs = await getCachedCharacterSlugs()
   return slugs.map((slug) => ({ slug }))

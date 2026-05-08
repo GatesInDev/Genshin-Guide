@@ -7,6 +7,8 @@ import PageHeader from '@/components/PageHeader/PageHeader'
 import MobsClient from './MobsClient'
 
 
+export const dynamic = 'force-static'
+
 export const metadata: Metadata = {
   title: 'Enemies',
   description: 'Complete enemy list for Genshin Impact: bosses, elites, and common enemies.',

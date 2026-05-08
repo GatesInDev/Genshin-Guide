@@ -6,12 +6,25 @@
 
 .tabPanel {
   min-height: 60vh;
-  animation: tabFadeIn 0.18s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
+  animation: tabFadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
 }
 
 @keyframes tabFadeIn {
-  from { opacity: 0; translate: 0 8px; }
-  to   { opacity: 1; }
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 640px) {
+  .tabPanel {
+    animation-duration: 0.16s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes tabFadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -50,8 +63,8 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 0;
-  padding: 7px 14px;
+  gap: 6px;
+  padding: 8px 14px;
   color: var(--text-muted);
   cursor: pointer;
   white-space: nowrap;
@@ -63,12 +76,28 @@
   flex-shrink: 0;
 }
 
+.tabIcon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  opacity: 0.8;
+  transition: opacity var(--transition-fast);
+}
+
+.tabActive .tabIcon { opacity: 1; }
+
 .tabLabel {
-  font-size: 0.78rem;
+  display: none;
+}
+
+.tabLabelShort {
+  display: none;
+  font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   line-height: 1;
-  transition: color var(--transition-fast);
 }
 
 .tab:active { transform: scale(0.92); }
@@ -86,28 +115,54 @@
   background: rgba(255, 255, 255, 0.05);
 }
 
-@media (max-width: 560px) {
-  .tabBarWrap {
-    bottom: var(--space-4);
+@media (max-width: 640px) {
+  .page {
+    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
   }
-  /* Fade on right edge signals horizontal scroll */
-  .tabBarWrap::after {
-    content: '';
-    position: absolute;
-    right: 0; top: 0; bottom: 0;
-    width: 44px;
-    border-radius: 0 var(--radius-full) var(--radius-full) 0;
-    background: linear-gradient(to right, transparent, rgba(15, 15, 18, 0.88));
-    pointer-events: none;
-  }
-  .tabBar { padding: 3px; }
-  .tab { padding: 6px 11px; }
-  .tabLabel { font-size: 0.72rem; }
-}
 
-@media (max-width: 400px) {
-  .tab { padding: 5px 7px; }
-  .tabLabel { font-size: 0.62rem; }
+  .tabBarWrap {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transform: none;
+    max-width: 100%;
+  }
+
+  .tabBar {
+    border-radius: 0;
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    width: 100%;
+    padding: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .tab {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 4px 12px;
+    border-radius: 0;
+    white-space: normal;
+    text-align: center;
+    min-height: 60px;
+  }
+
+  .tabIcon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .tabLabel { display: none; }
+
+  .tabLabelShort { display: block; }
+
+  .tabActive .tabLabelShort {
+    color: var(--el, var(--color-accent));
+  }
 }
 
 /* ═══════════════════════════════
@@ -452,9 +507,27 @@
 
   /* Content at bottom over the splash */
   .heroInner {
-    display: flex; flex-direction: column; gap: var(--space-3);
+    display: flex; flex-direction: column; gap: var(--space-2);
     padding-top: 0;
-    padding-bottom: var(--space-8);
+    padding-bottom: var(--space-6);
+  }
+
+  /* Back link sits above the blur card, visible over splash art */
+  .back {
+    color: rgba(255, 255, 255, 0.75);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  }
+  .back:hover { color: #fff; }
+
+  /* Blur card behind the name/stats for legibility over the splash art */
+  .heroContent {
+    background: rgba(0, 0, 0, 0.30);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-3);
+    max-width: 100%;
   }
 }
 
@@ -535,6 +608,7 @@
 
 .twoTwoSlot {
   display: flex; flex-direction: column; gap: 4px;
+  min-width: 0;
 }
 
 .twoTwoLabel {
@@ -1098,6 +1172,9 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
+  position: sticky;
+  left: 0;
+  z-index: 1;
 }
 
 /* Mora column */
@@ -1196,6 +1273,9 @@
   text-transform: uppercase; letter-spacing: 0.06em;
   color: var(--text-muted);
   padding: var(--space-2) var(--space-3);
+  position: sticky;
+  left: 0;
+  z-index: 1;
 }
 
 .mergedStatCol {
@@ -1608,17 +1688,6 @@
   align-items: start;
 }
 
-@media (max-width: 640px) {
-  .buildPanelCols { grid-template-columns: 1fr; }
-  .buildsGrid     { grid-template-columns: 1fr; gap: var(--space-3); }
-  .buildCard      { padding: var(--space-4); }
-  .descCard       { padding: var(--space-4); }
-  .statRow        { width: 100%; max-width: 100%; overflow-x: auto; }
-  .statsTable     { overflow-x: auto; }
-  .sectionTitle   { font-size: 1.1rem; }
-  .talentCard     { padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-4) - 2px); }
-}
-
 .buildPanelLeft,
 .buildPanelRight {
   background: var(--color-surface);
@@ -1732,4 +1801,37 @@
 .buildNotesWrap .buildNote {
   border-left: none;
   padding: var(--space-4);
+}
+
+/* ═══════════════════════════════
+   MOBILE OVERRIDES (≤640px)
+═══════════════════════════════ */
+@media (max-width: 640px) {
+  .buildPanelCols { grid-template-columns: 1fr; }
+  .buildsGrid     { grid-template-columns: 1fr; gap: var(--space-3); }
+  .buildCard      { padding: var(--space-4); }
+  .descCard       { padding: var(--space-4); }
+  .statRow        { width: 100%; max-width: 100%; overflow-x: auto; }
+  .statsTable     { overflow-x: auto; }
+  .sectionTitle   { font-size: 1.1rem; }
+  .talentCard     { padding: var(--space-4) var(--space-4) var(--space-4) calc(var(--space-4) - 2px); }
+
+  /* Build panel — tighter padding */
+  .buildPanelLeft,
+  .buildPanelRight,
+  .buildPanelFull { padding: var(--space-4); }
+
+  /* Merged stats table — smaller font + tighter cells */
+  .mergedStatsTable          { font-size: 0.72rem; }
+  .mergedStatsTable thead th { font-size: 0.58rem; padding: var(--space-1) var(--space-2); }
+  .mergedLevelCol,
+  .mergedStatCol,
+  .mergedMoraCol             { padding: var(--space-2); }
+
+  /* Constellations — less vertical margin */
+  .consHexWrap { margin: var(--space-5) 0 var(--space-4); }
+
+  /* Overview info chips — tighter */
+  .overviewInfoChip  { padding: var(--space-2) var(--space-3); min-width: 110px; }
+  .overviewBuildCard { padding: var(--space-3) var(--space-4); }
 }

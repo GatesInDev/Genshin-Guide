@@ -4,6 +4,8 @@ import Character from '@/lib/models/Character'
 import HomeClient from './HomeClient'
 
 
+export const dynamic = 'force-static'
+
 export const metadata: Metadata = {
   title: { absolute: 'Teyvat Archive — Complete Genshin Impact Guide' },
   description:

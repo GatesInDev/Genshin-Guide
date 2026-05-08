@@ -59,9 +59,13 @@ export default function CalendarClient({ domains, birthdayChars, itemMap }: Prop
   const [weekOffset, setWeekOffset] = useState(0)
   const [tooltip, setTooltip] = useState<TooltipState | null>(null)
   const [mounted, setMounted] = useState(false)
+  const [visible, setVisible] = useState(false)
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  useEffect(() => { setMounted(true) }, [])
+  useEffect(() => {
+    setMounted(true)
+    requestAnimationFrame(() => requestAnimationFrame(() => setVisible(true)))
+  }, [])
 
   const serverToday = useMemo(() => {
     const now = new Date()
@@ -225,7 +229,7 @@ export default function CalendarClient({ domains, birthdayChars, itemMap }: Prop
         <div className="container">
 
           {!mounted && (
-            <div className={styles.calSkeleton}>
+            <div className={`${styles.calSkeleton} ${visible ? styles.calSkeletonHide : ''}`}>
               <div className={styles.calSkeletonNav}>
                 <div className={styles.skeletonBox} style={{ width: 30, height: 30, borderRadius: 'var(--radius-sm)' }} />
                 <div className={styles.skeletonBox} style={{ width: 160, height: 18, borderRadius: 4 }} />
@@ -262,7 +266,7 @@ export default function CalendarClient({ domains, birthdayChars, itemMap }: Prop
           )}
 
           {mounted && (
-          <>
+          <div className={`${styles.calContent} ${visible ? styles.calContentVisible : ''}`}>
           <div className={styles.calNav}>
             <button onClick={() => setWeekOffset(o => o - 1)} className={styles.navBtn} aria-label="Previous week">
               <ChevronLeftIcon size={14} />
@@ -357,7 +361,7 @@ export default function CalendarClient({ domains, birthdayChars, itemMap }: Prop
 
             </div>
           </div>
-          </>
+          </div>
           )}
 
         </div>

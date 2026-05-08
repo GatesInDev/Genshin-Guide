@@ -57,7 +57,9 @@
 .cardInfo { flex: 1; min-width: 0; }
 .name {
   font-size: 0.9375rem; font-weight: 700;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; overflow: hidden;
+  mask-image: linear-gradient(to right, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 92%, transparent 100%);
   margin-bottom: 4px;
 }
 .domain {
@@ -66,7 +68,9 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-weight: 600;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; overflow: hidden;
+  mask-image: linear-gradient(to right, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 92%, transparent 100%);
 }
 
 /* Bonuses */

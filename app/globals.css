@@ -79,6 +79,15 @@
   /* Layout */
   --max-width:     1280px;
   --navbar-height: 64px;
+  --bottom-nav-height: 0px;
+}
+
+/* Reduce navbar + enable bottom nav on mobile */
+@media (max-width: 768px) {
+  :root {
+    --navbar-height: 56px;
+    --bottom-nav-height: calc(56px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* ========================
@@ -109,6 +118,19 @@ body {
   overflow-x: hidden;
   /* Prevent callout on long-press (iOS) */
   -webkit-touch-callout: none;
+}
+
+/* Bottom nav clearance — only when global nav is visible */
+@media (max-width: 768px) {
+  body:not(.has-char-detail) {
+    padding-bottom: var(--bottom-nav-height);
+  }
+}
+
+/* 16px minimum font size prevents iOS from zooming on input focus */
+@media (max-width: 768px) {
+  body { font-size: 16px; }
+  input, textarea, select { font-size: 16px; }
 }
 
 img, video {
@@ -369,7 +391,7 @@ h1, h2, h3, h4, h5, h6 {
    RESPONSIVE
 ======================== */
 @media (max-width: 768px) {
-  .container { padding: 0 var(--space-4); }
+  .container { padding: 0 var(--space-5); }
   .section    { padding: var(--space-10) 0; }
 }
 
@@ -379,8 +401,26 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 @media (max-width: 480px) {
-  .container { padding: 0 var(--space-3); }
+  .container { padding: 0 var(--space-5); }
   .section   { padding: var(--space-6) 0; }
+}
+
+/* ── Mobile-specific ─────────── */
+@media (max-width: 768px) {
+  /* Larger tap targets on buttons everywhere */
+  .btn { min-height: 44px; padding: 0.625rem 1.25rem; font-size: 0.9375rem; }
+
+  /* Filter chips: larger touch targets on mobile */
+  .filter-chip { min-height: 36px; padding: 6px 14px; font-size: 0.875rem; }
+
+  /* Page card grid: 2 columns on phones (not 1), feels like a catalog */
+  .page-card-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
+  }
+  .page-card-grid-wide {
+    grid-template-columns: repeat(1, 1fr);
+  }
 }
 
 /* ========================
@@ -569,21 +609,26 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 @media (max-width: 640px) {
-  .filter-bar { padding: var(--space-3) var(--space-4); gap: var(--space-3); }
+  .filter-bar { padding: var(--space-4); gap: var(--space-3); }
   .filter-group {
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-2);
   }
+  .filter-label { font-size: 0.7rem; }
   .filter-chips {
     width: 100%;
     overflow-x: auto;
     flex-wrap: nowrap;
     scrollbar-width: none;
-    padding-bottom: 2px;
+    padding-bottom: 4px;
+    gap: 8px;
   }
   .filter-chips::-webkit-scrollbar { display: none; }
-  .filter-chip { padding: 6px 12px; font-size: 0.75rem; }
+  .filter-chip { padding: 8px 14px; font-size: 0.82rem; }
+  .filter-search { font-size: 0.9rem; padding: var(--space-3); }
+  .filter-count { font-size: 0.82rem; }
+  .filter-reset { font-size: 0.82rem; padding: 4px 0; }
 }
 
 .filter-count-row {

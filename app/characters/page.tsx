@@ -8,6 +8,8 @@ import PageHeader from '@/components/PageHeader/PageHeader'
 import styles from './page.module.css'
 
 
+export const dynamic = 'force-static'
+
 export const metadata: Metadata = {
   title: 'Characters',
   description: 'Full character list for Genshin Impact with filters by element, weapon and rarity.',

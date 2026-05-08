@@ -263,21 +263,51 @@
   .grid { grid-template-columns: repeat(2, 1fr); }
 }
 
+/* Disable orb animations on mobile — CPU/battery cost not worth it */
+@media (max-width: 768px) {
+  .orb1, .orb2, .orb3 { animation: none; }
+  .orb3 { display: none; }
+
+  /* Hero: tighter, text centered */
+  .hero { padding: var(--space-16) 0 var(--space-12); }
+  .heroInner { max-width: 100%; text-align: center; }
+  .gridSection { padding: var(--space-8) 0 var(--space-16); }
+
+  /* Cards: always show explore label (no hover on touch) */
+  .cardArrow {
+    opacity: 1;
+    transform: none;
+    font-size: 0.68rem;
+  }
+  .card:hover .cardArrow { transform: none; }
+
+  /* Featured card: full row */
+  .cardFeatured { grid-column: span 2; }
+}
+
 @media (max-width: 640px) {
-  .hero { padding: var(--space-20) 0 var(--space-16); }
-  .gridSection { padding: var(--space-10) 0 var(--space-16); }
+  .hero { padding: var(--space-14) 0 var(--space-10); }
+  .gridSection { padding: var(--space-6) 0 var(--space-12); }
   .grid { gap: var(--space-3); }
   .charStripLabel { display: none; }
-  .orb1 { width: 300px; height: 300px; }
-  .orb2 { width: 260px; height: 260px; }
-  .orb3 { display: none; }
+  .orb1 { width: 280px; height: 280px; }
+  .orb2 { width: 240px; height: 240px; }
 }
 
 @media (max-width: 480px) {
-  .hero { padding: var(--space-16) 0 var(--space-14); }
-  .gridSection { padding: var(--space-8) 0 var(--space-12); }
-  .grid { grid-template-columns: 1fr; gap: var(--space-3); }
-  .cardFeatured { grid-column: span 1; }
-  .card { padding: var(--space-4); gap: var(--space-3); }
-  .charThumb { width: 38px; height: 38px; }
+  .hero { padding: var(--space-12) 0 var(--space-8); }
+  .gridSection { padding: var(--space-5) 0 var(--space-10); }
+  .grid { grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .cardFeatured { grid-column: span 2; }
+  .card { padding: var(--space-4) var(--space-3); gap: var(--space-3); }
+  .cardIcon { width: 36px; height: 36px; }
+  .cardTitle { font-size: 0.82rem; }
+  .cardDesc { display: none; }
+  .cardArrow { display: none; }
+  .charThumb { width: 36px; height: 36px; }
+
+  /* Featured card keeps description */
+  .cardFeatured .cardDesc { display: block; }
+  .cardFeatured .cardArrow { display: block; }
+  .cardFeatured { padding: var(--space-4); }
 }

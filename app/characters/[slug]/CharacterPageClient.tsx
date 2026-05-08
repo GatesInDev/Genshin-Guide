@@ -9,7 +9,7 @@ import type { LangMap } from '@/lib/uiStrings'
 import ItemChip, { ItemData } from '@/components/ItemChip/ItemChip'
 import ReactMarkdown from 'react-markdown'
 import { RichText, richMdComponents } from '@/lib/richText'
-import { StarIcon, ArrowRightIcon } from '@/components/Icons/Icons'
+import { StarIcon, ArrowRightIcon, CharacterIcon, TierListIcon, SparkleIcon, ConstellationIcon, GemIcon, WeaponIcon } from '@/components/Icons/Icons'
 import styles from './character.module.css'
 
 const ELEMENT_COLORS: Record<string, string> = {
@@ -123,7 +123,11 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
   function switchTab(key: TabKey) {
     setTab(key)
     requestAnimationFrame(() => {
-      contentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      const isMobile = window.matchMedia('(max-width: 640px)').matches
+      contentRef.current?.scrollIntoView({
+        behavior: isMobile ? 'instant' : 'smooth',
+        block: 'start',
+      })
     })
   }
 
@@ -158,6 +162,12 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
   } : undefined
   const elColor = ELEMENT_COLORS[ch.element] ?? '#888'
   const is5Star = ch.rarity === 5
+
+  const splashBlurDataUrl = `data:image/svg+xml;base64,${btoa(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="6">` +
+    `<rect width="8" height="6" fill="${elColor}" opacity="0.3"/>` +
+    `</svg>`
+  )}`
 
   function entityName(en?: string, pt?: string, ja?: string, zh?: string): string {
     if (lang === 'pt') return pt ?? en ?? ''
@@ -465,6 +475,24 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
     ...(ch.builds?.length ? [{ key: 'builds' as TabKey,    label: UI.char_tab_builds }] : []),
   ]
 
+  const MOBILE_LABELS: Record<TabKey, LangMap> = {
+    overview:     { en: 'Info',    pt: 'Info',    ja: '概要',   zh: '概览'  },
+    stats:        { en: 'Stats',   pt: 'Stats',   ja: '属性',   zh: '属性'  },
+    talentos:     { en: 'Skills',  pt: 'Skills',  ja: '天賦',   zh: '天赋'  },
+    constelacoes: { en: 'Cons.',   pt: 'Cons.',   ja: '命座',   zh: '命座'  },
+    materiais:    { en: 'Mats.',   pt: 'Mats.',   ja: '素材',   zh: '素材'  },
+    builds:       { en: 'Builds',  pt: 'Builds',  ja: 'ビルド', zh: '配装'  },
+  }
+
+  const TAB_ICONS: Record<TabKey, React.ReactNode> = {
+    overview:     <CharacterIcon      className={styles.tabIcon} />,
+    stats:        <TierListIcon       className={styles.tabIcon} />,
+    talentos:     <SparkleIcon        className={styles.tabIcon} />,
+    constelacoes: <ConstellationIcon  className={styles.tabIcon} />,
+    materiais:    <GemIcon            className={styles.tabIcon} />,
+    builds:       <WeaponIcon         className={styles.tabIcon} />,
+  }
+
   return (
     <div className={styles.page}>
 
@@ -488,17 +516,19 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
               sizes="(max-width: 768px) 100vw, 72vw"
               className={styles.splashImg}
               priority
+              placeholder="blur"
+              blurDataURL={splashBlurDataUrl}
             />
           </div>
         )}
 
         <div className={`${styles.heroInner} container`}>
-          <div className={styles.heroContent}>
-            <Link href="/characters" className={styles.back}>
-              <ArrowRightIcon size={14} style={{ transform: 'rotate(180deg)' }} />
-              {t(UI.char_back)}
-            </Link>
+          <Link href="/characters" className={styles.back}>
+            <ArrowRightIcon size={14} style={{ transform: 'rotate(180deg)' }} />
+            {t(UI.char_back)}
+          </Link>
 
+          <div className={styles.heroContent}>
             <div className={styles.topRow}>
               <span className={styles.elementChip} style={{ background: `${elColor}20`, color: elColor, border: `1px solid ${elColor}50` }}>
                 {ch.element}
@@ -550,7 +580,9 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
               className={`${styles.tab} ${tab === key ? styles.tabActive : ''}`}
               onClick={() => switchTab(key)}
             >
-              {t(label)}
+              {TAB_ICONS[key]}
+              <span className={styles.tabLabel}>{t(label)}</span>
+              <span className={styles.tabLabelShort} aria-hidden="true">{t(MOBILE_LABELS[key])}</span>
             </button>
           ))}
         </div>

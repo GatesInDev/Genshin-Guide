@@ -394,6 +394,89 @@
   .burger { display: flex; }
 }
 
+@media (max-width: 768px) {
+  /* Taller drawer items for touch */
+  .drawerItem { padding: var(--space-4) var(--space-5); min-height: 48px; }
+  /* Hide burger — bottom nav "More" handles it */
+  .burger { display: none; }
+  /* Show lang in drawer only — keep inner clean */
+  .inner { padding: 0 var(--space-4); }
+}
+
 @media (max-width: 480px) {
   .inner { padding: 0 var(--space-4); }
+}
+
+/* ========================
+   BOTTOM NAV (mobile)
+======================== */
+.bottomNav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 200;
+  display: none;
+  background: rgba(13, 13, 16, 0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: 0 -1px 0 rgba(255,255,255,0.04), 0 -8px 24px rgba(0,0,0,0.3);
+}
+
+.bottomNavInner {
+  display: flex;
+  align-items: stretch;
+}
+
+.bottomNavItem {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 4px 12px;
+  min-height: 56px;
+  color: var(--text-muted);
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  position: relative;
+  transition: color 140ms ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.bottomNavItem:active {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.bottomNavActive {
+  color: var(--color-accent);
+}
+
+/* Active indicator dot above icon */
+.bottomNavActive::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-accent);
+}
+
+.bottomNavLabel {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+
+@media (max-width: 768px) {
+  .bottomNav { display: block; }
 }

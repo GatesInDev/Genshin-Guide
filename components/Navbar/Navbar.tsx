@@ -7,6 +7,7 @@ import {
   HomeIcon, CharacterIcon, WeaponIcon, ArtifactIcon,
   TierListIcon, AboutIcon, DomainIcon, SkullIcon,
   SettingsIcon, GlobeIcon, XIcon, BookIcon, CalendarIcon, GemIcon,
+  MenuIcon,
 } from '@/components/Icons/Icons'
 import { useLanguage } from '@/lib/LanguageContext'
 import type { Lang } from '@/lib/uiStrings'
@@ -28,6 +29,13 @@ const PILL_ITEMS: NavItem[] = [
   { href: '/mobs',       label: UI.nav_enemies,    Icon: SkullIcon     },
   { href: '/tier-list',  label: UI.nav_tierlist,   Icon: TierListIcon  },
   { href: '/calendar',   label: UI.nav_calendar,   Icon: CalendarIcon  },
+]
+
+const BOTTOM_NAV_ITEMS: NavItem[] = [
+  { href: '/',           label: UI.nav_home,       Icon: HomeIcon      },
+  { href: '/characters', label: UI.nav_characters, Icon: CharacterIcon },
+  { href: '/weapons',    label: UI.nav_weapons,    Icon: WeaponIcon    },
+  { href: '/tier-list',  label: UI.nav_tierlist,   Icon: TierListIcon  },
 ]
 
 const DRAWER_ITEMS: NavItem[] = [
@@ -58,6 +66,18 @@ export default function Navbar() {
   const [langOpen, setLangOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const langRef = useRef<HTMLDivElement>(null)
+
+  // Character detail pages have their own bottom tab bar — hide global bottom nav
+  const isCharacterDetail = /^\/characters\/[^/]+/.test(pathname)
+
+  useEffect(() => {
+    if (isCharacterDetail) {
+      document.body.classList.add('has-char-detail')
+    } else {
+      document.body.classList.remove('has-char-detail')
+    }
+    return () => { document.body.classList.remove('has-char-detail') }
+  }, [isCharacterDetail])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4)
@@ -226,6 +246,36 @@ export default function Navbar() {
           </div>
         </div>
       </aside>
+
+      {/* ── Bottom nav (mobile only, hidden on character detail) ── */}
+      {!isCharacterDetail && (
+        <nav className={styles.bottomNav} aria-label="Primary navigation">
+          <div className={styles.bottomNavInner}>
+            {BOTTOM_NAV_ITEMS.map(({ href, label, Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                className={`${styles.bottomNavItem} ${isActive(href) ? styles.bottomNavActive : ''}`}
+                aria-current={isActive(href) ? 'page' : undefined}
+              >
+                <Icon size={22} />
+                <span className={styles.bottomNavLabel}>{t(label)}</span>
+              </Link>
+            ))}
+            <button
+              className={`${styles.bottomNavItem} ${drawerOpen ? styles.bottomNavActive : ''}`}
+              onClick={() => setDrawerOpen(o => !o)}
+              aria-label={t(UI.nav_open_menu)}
+              aria-expanded={drawerOpen}
+            >
+              <MenuIcon size={22} />
+              <span className={styles.bottomNavLabel}>
+                {({ en: 'More', pt: 'Mais', ja: 'もっと', zh: '更多' } as Record<string, string>)[lang] ?? 'More'}
+              </span>
+            </button>
+          </div>
+        </nav>
+      )}
     </>
   )
 }

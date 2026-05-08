@@ -9,6 +9,8 @@ import ItemsClient from './ItemsClient'
 import styles from './items.module.css'
 
 
+export const dynamic = 'force-static'
+
 export const metadata: Metadata = {
   title: 'Items',
   description: 'Complete materials list for Genshin Impact — ascension, talent, and exploration materials.',

@@ -4,6 +4,8 @@ import Character from '@/lib/models/Character'
 import TierListClient from './TierListClient'
 
 
+export const dynamic = 'force-static'
+
 export const metadata: Metadata = {
   title: 'Tier List',
   description: 'Genshin Impact character tier list based on overall Spiral Abyss performance.',
