@@ -1,6 +1,7 @@
 ﻿import type { Metadata } from 'next'
 import { connectDB } from '@/lib/db'
 import Weapon from '@/lib/models/Weapon'
+import Character from '@/lib/models/Character'
 import { withAllTranslationsBatch } from '@/lib/i18n'
 import { UI } from '@/lib/uiStrings'
 import PageHeader from '@/components/PageHeader/PageHeader'
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
   description: 'Complete weapon list for Genshin Impact.',
 }
 
+type CharInfo = { slug: string; name: string; thumbnail?: string; element?: string }
+
 async function getWeapons() {
   try {
     await connectDB()
@@ -25,10 +28,36 @@ async function getWeapons() {
   } catch { return [] }
 }
 
+async function getCharactersByWeapon(): Promise<Record<string, CharInfo[]>> {
+  try {
+    await connectDB()
+    const chars = await Character.find({})
+      .select('slug name thumbnail element builds.weapons')
+      .lean() as any[]
+
+    const map: Record<string, CharInfo[]> = {}
+    for (const char of chars) {
+      const seen = new Set<string>()
+      for (const build of (char.builds ?? [])) {
+        for (const wSlug of (build.weapons ?? [])) {
+          if (typeof wSlug === 'string') seen.add(wSlug)
+        }
+      }
+      const info: CharInfo = { slug: char.slug, name: char.name, thumbnail: char.thumbnail, element: char.element }
+      for (const wSlug of seen) {
+        if (!map[wSlug]) map[wSlug] = []
+        map[wSlug].push(info)
+      }
+    }
+    return map
+  } catch { return {} }
+}
+
 export default async function WeaponsPage() {
-  const rawWeapons = await getWeapons()
+  const [rawWeapons, charactersByWeapon] = await Promise.all([getWeapons(), getCharactersByWeapon()])
   const withTranslations = await withAllTranslationsBatch(rawWeapons, 'weapon')
   const weapons = JSON.parse(JSON.stringify(withTranslations))
+  const charsMap = JSON.parse(JSON.stringify(charactersByWeapon))
 
   return (
     <div style={{ minHeight: '100vh' }}>
@@ -38,7 +67,7 @@ export default async function WeaponsPage() {
         subtitle={UI.weapons_subtitle}
       />
       <div className="container section">
-        <WeaponsClient weapons={weapons} />
+        <WeaponsClient weapons={weapons} charactersByWeapon={charsMap} />
       </div>
     </div>
   )

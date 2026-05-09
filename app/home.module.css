@@ -86,6 +86,7 @@
 /* ── Base card ─────────────────────────────────── */
 .card {
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -95,11 +96,9 @@
   border-radius: var(--radius-md);
   text-decoration: none;
   color: inherit;
-  overflow: hidden;
   transition:
     border-color var(--transition-fast),
     background var(--transition-fast),
-    transform var(--transition-fast),
     box-shadow var(--transition-fast);
 }
 
@@ -107,19 +106,41 @@
   content: '';
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   background: color-mix(in srgb, var(--card-accent, var(--color-accent)) 6%, transparent);
   opacity: 0;
   transition: opacity var(--transition-fast);
   pointer-events: none;
 }
 
+.card::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: calc(var(--radius-md) + 2px);
+  padding: 3px;
+  background: conic-gradient(from var(--rainbow-angle), #ff3860, #ff6348, #ffd700, #2ed573, #54a0ff, #c77dff, #ff3860);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
 .card:hover {
-  border-color: color-mix(in srgb, var(--card-accent, var(--color-accent)) 40%, transparent);
-  transform: translateY(-2px);
+  border-color: transparent;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
 }
 
 .card:hover::before { opacity: 1; }
+
+.card:hover::after {
+  opacity: 1;
+  animation: rainbowSpin 3s linear infinite;
+}
 
 .cardIcon {
   position: relative;
@@ -233,10 +254,12 @@
   justify-content: center;
   color: var(--el-color, var(--color-accent));
   flex-shrink: 0;
-  transition: transform var(--transition-fast), border-color var(--transition-fast);
+  transition: border-color var(--transition-fast);
 }
 
-.cardFeatured:hover .charThumb { transform: translateY(-3px); }
+.cardFeatured:hover .charThumb {
+  border-color: color-mix(in srgb, var(--el-color, var(--color-accent)) 60%, transparent);
+}
 
 .charThumbImg {
   width: 100%;

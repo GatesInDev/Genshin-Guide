@@ -62,6 +62,7 @@ export interface ICharacter extends Document {
   region?: string
   thumbnail?: string
   splashArt?: string
+  galleryImages?: string[]
   description?: string
   constellation?: string
   statTable?: { label: string; values: string[] }[]
@@ -163,6 +164,7 @@ const CharacterSchema = new Schema<ICharacter>(
     region: String,
     thumbnail: String,
     splashArt: String,
+    galleryImages: [String],
     description: String,
     constellation: String,
     baseHp: Number,

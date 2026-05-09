@@ -2,14 +2,16 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { Fragment, useState, useRef } from 'react'
+import { Fragment, useState, useRef, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { useLanguage } from '@/lib/LanguageContext'
 import { UI } from '@/lib/uiStrings'
 import type { LangMap } from '@/lib/uiStrings'
 import ItemChip, { ItemData } from '@/components/ItemChip/ItemChip'
 import ReactMarkdown from 'react-markdown'
 import { RichText, richMdComponents } from '@/lib/richText'
-import { StarIcon, ArrowRightIcon, CharacterIcon, TierListIcon, SparkleIcon, ConstellationIcon, GemIcon, WeaponIcon } from '@/components/Icons/Icons'
+import { StarIcon, ArrowRightIcon, CharacterIcon, TierListIcon, SparkleIcon, GemIcon, WeaponIcon, XIcon, ChevronLeftIcon, ChevronRightIcon } from '@/components/Icons/Icons'
+import { Hexagon, Download } from 'lucide-react'
 import styles from './character.module.css'
 
 const ELEMENT_COLORS: Record<string, string> = {
@@ -70,7 +72,7 @@ interface CharacterData {
   slug: string; name: string; namePt?: string; nameJa?: string; nameZh?: string
   element: string; weaponType: string; rarity: number
   region?: string; regionPt?: string; regionJa?: string; regionZh?: string
-  thumbnail?: string; splashArt?: string
+  thumbnail?: string; splashArt?: string; galleryImages?: string[]
   description?: string; descriptionPt?: string; descriptionJa?: string; descriptionZh?: string
   constellation?: string; constellationPt?: string; ascensionStat?: string
   birthday?: string
@@ -113,12 +115,44 @@ const HEX_POS = [
   { left: '16%', top: '31%' },
 ]
 
+function downloadMedia(url: string, filename: string) {
+  fetch(url)
+    .then(r => r.blob())
+    .then(blob => {
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(blob)
+      a.download = filename
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(a.href)
+    })
+    .catch(() => window.open(url, '_blank'))
+}
+
 export default function CharacterPageClient({ ch, weapons, artifacts, materials, mobs = [], allChars = [] }: Props) {
   const { lang, t } = useLanguage()
   const [tab, setTab] = useState<TabKey>('overview')
   const [selectedCons, setSelectedCons] = useState(0)
   const [selectedBuild, setSelectedBuild] = useState(0)
+  const [lightbox, setLightbox] = useState<number | null>(null)
+  const [galleryMounted, setGalleryMounted] = useState(false)
   const contentRef = useRef<HTMLDivElement>(null)
+  const galleryTrackRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => { setGalleryMounted(true) }, [])
+
+  useEffect(() => {
+    if (lightbox === null) return
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setLightbox(null)
+      if (e.key === 'ArrowRight') setLightbox(i => i !== null ? Math.min(i + 1, galleryItems.length - 1) : null)
+      if (e.key === 'ArrowLeft')  setLightbox(i => i !== null ? Math.max(i - 1, 0) : null)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lightbox])
 
   function switchTab(key: TabKey) {
     setTab(key)
@@ -204,7 +238,7 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
 
   const escapeRegExp = (string: string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-  function resolveChip(mat: { itemSlug?: string; name: string; quantity: number }, index: number) {
+  function resolveChip(mat: { itemSlug?: string; name: string; quantity: number }, index: number, inline = false) {
     const resolved = materials.find((m: any) => m.slug === mat.itemSlug || m.name === mat.name)
     const itemData: ItemData | undefined = resolved ? {
       kind: 'item', slug: resolved.slug,
@@ -222,7 +256,7 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
         }
       }),
     } : undefined
-    return <ItemChip key={`${mat.itemSlug ?? mat.name}-${index}`} name={mat.name} index={index} item={itemData} qty={String(mat.quantity)} />
+    return <ItemChip key={`${mat.itemSlug ?? mat.name}-${index}`} name={mat.name} index={index} item={itemData} qty={String(mat.quantity)} inlineMode={inline} />
   }
 
   function buildTotal(phases: PhaseGroup[]) {
@@ -266,7 +300,7 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
                   <div className={styles.matChips}>
                     {phase.materials.length === 0
                       ? <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>—</span>
-                      : phase.materials.map((mat, j) => resolveChip(mat, j))}
+                      : phase.materials.map((mat, j) => resolveChip(mat, j, true))}
                   </div>
                 </td>
               </tr>
@@ -280,7 +314,7 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
               </td>
               <td className={styles.matChipsCol}>
                 <div className={styles.matChips}>
-                  {totalMats.map((mat, j) => resolveChip(mat, j))}
+                  {totalMats.map((mat, j) => resolveChip(mat, j, true))}
                 </div>
               </td>
             </tr>
@@ -488,9 +522,26 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
     overview:     <CharacterIcon      className={styles.tabIcon} />,
     stats:        <TierListIcon       className={styles.tabIcon} />,
     talentos:     <SparkleIcon        className={styles.tabIcon} />,
-    constelacoes: <ConstellationIcon  className={styles.tabIcon} />,
+    constelacoes: <Hexagon            className={styles.tabIcon} strokeWidth={1.75} />,
     materiais:    <GemIcon            className={styles.tabIcon} />,
     builds:       <WeaponIcon         className={styles.tabIcon} />,
+  }
+
+  const galleryItems = [
+    ch.thumbnail ? { src: ch.thumbnail, label: t({ pt: 'Retrato', en: 'Portrait', ja: 'サムネイル', zh: '头像' }), file: `${ch.slug}-thumbnail`, wide: false } : null,
+    ch.splashArt  ? { src: ch.splashArt,  label: t({ pt: 'Arte Splash', en: 'Splash Art', ja: 'スプラッシュアート', zh: '立绘' }), file: `${ch.slug}-splash`, wide: true  } : null,
+    ...(ch.galleryImages ?? []).filter(Boolean).map((src, i) => ({
+      src,
+      label: t({ pt: `Promo ${i + 1}`, en: `Promo ${i + 1}`, ja: `プロモ${i + 1}`, zh: `宣传图${i + 1}` }),
+      file: `${ch.slug}-promo-${i + 1}`,
+      wide: true,
+    })),
+  ].filter(Boolean) as { src: string; label: string; file: string; wide: boolean }[]
+
+  function scrollGallery(dir: 1 | -1) {
+    const track = galleryTrackRef.current
+    if (!track) return
+    track.scrollBy({ left: dir * track.clientWidth * 0.85, behavior: 'smooth' })
   }
 
   return (
@@ -659,6 +710,112 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
             </div>
           )}
 
+          {/* Gallery */}
+          {galleryItems.length > 0 && (
+            <div style={{ marginTop: 'var(--space-10)' }}>
+              <h2 className={styles.sectionTitle} style={{ marginBottom: 'var(--space-5)' }}>
+                {t({ pt: 'Galeria', en: 'Gallery', ja: 'ギャラリー', zh: '图库' })}
+              </h2>
+              <div className={styles.galleryCarousel}>
+                {/* Prev arrow */}
+                {galleryItems.length > 1 && (
+                  <button className={`${styles.galleryArrow} ${styles.galleryArrowPrev}`} onClick={() => scrollGallery(-1)} aria-label="Previous">
+                    <ChevronLeftIcon size={20} />
+                  </button>
+                )}
+                {/* Track */}
+                <div className={styles.galleryTrack} ref={galleryTrackRef}>
+                  {galleryItems.map((item, i) => (
+                    <div
+                      key={item.file}
+                      className={`${styles.gallerySlide} ${item.wide ? styles.gallerySlideWide : ''}`}
+                      onClick={() => setLightbox(i)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={e => e.key === 'Enter' && setLightbox(i)}
+                      aria-label={`${t({ pt: 'Ver', en: 'View', ja: '見る', zh: '查看' })} ${item.label}`}
+                    >
+                      <Image src={item.src} alt={item.label} fill sizes={item.wide ? '(max-width: 640px) 90vw, 560px' : '220px'} className={styles.galleryImg} style={{ objectPosition: 'top center' }} />
+                      <div className={styles.galleryOverlay}>
+                        <span className={styles.galleryLabel} style={{ color: elColor }}>{item.label}</span>
+                        <div className={styles.galleryHint}>
+                          <SparkleIcon size={11} />
+                          {t({ pt: 'Toque para ampliar', en: 'Tap to zoom', ja: 'タップで拡大', zh: '点击放大' })}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {/* Next arrow */}
+                {galleryItems.length > 1 && (
+                  <button className={`${styles.galleryArrow} ${styles.galleryArrowNext}`} onClick={() => scrollGallery(1)} aria-label="Next">
+                    <ChevronRightIcon size={20} />
+                  </button>
+                )}
+                {/* Dots */}
+                {galleryItems.length > 1 && (
+                  <div className={styles.galleryDots}>
+                    {galleryItems.map((_, i) => (
+                      <button
+                        key={i}
+                        className={styles.galleryDot}
+                        style={lightbox === i ? { background: elColor } : {}}
+                        onClick={() => setLightbox(i)}
+                        aria-label={galleryItems[i].label}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Lightbox portal */}
+          {galleryMounted && lightbox !== null && createPortal(
+            <div className={styles.lightboxBackdrop} onClick={() => setLightbox(null)}>
+              <div className={styles.lightboxContent} onClick={e => e.stopPropagation()}>
+                <div className={styles.lightboxImgWrap}>
+                  <Image
+                    src={galleryItems[lightbox].src}
+                    alt={galleryItems[lightbox].label}
+                    fill
+                    sizes="100vw"
+                    className={styles.lightboxImg}
+                    style={{ objectPosition: 'top center' }}
+                  />
+                </div>
+                {/* Close */}
+                <button className={styles.lightboxClose} onClick={() => setLightbox(null)} aria-label="Close">
+                  <XIcon size={18} />
+                </button>
+                {/* Prev */}
+                {lightbox > 0 && (
+                  <button className={`${styles.lightboxNav} ${styles.lightboxNavPrev}`} onClick={() => setLightbox(lightbox - 1)} aria-label="Previous">
+                    <ChevronLeftIcon size={22} />
+                  </button>
+                )}
+                {/* Next */}
+                {lightbox < galleryItems.length - 1 && (
+                  <button className={`${styles.lightboxNav} ${styles.lightboxNavNext}`} onClick={() => setLightbox(lightbox + 1)} aria-label="Next">
+                    <ChevronRightIcon size={22} />
+                  </button>
+                )}
+                {/* Footer */}
+                <div className={styles.lightboxFooter}>
+                  <div className={styles.lightboxMeta}>
+                    <span className={styles.lightboxLabel} style={{ color: elColor }}>{galleryItems[lightbox].label}</span>
+                    <span className={styles.lightboxCount}>{lightbox + 1} / {galleryItems.length}</span>
+                  </div>
+                  <button className={styles.lightboxDlBtn} onClick={() => downloadMedia(galleryItems[lightbox].src, galleryItems[lightbox].file)}>
+                    <Download size={14} strokeWidth={2.5} />
+                    {t({ pt: 'Baixar', en: 'Download', ja: 'DL', zh: '下载' })}
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body
+          )}
+
         </div>
       )}
 
@@ -705,7 +862,7 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
                                   <div className={styles.mergedChipRow}>
                                     {phase.materials.length === 0
                                       ? <span className={styles.mergedEmptyCell}>—</span>
-                                      : phase.materials.map((mat, j) => resolveChip(mat, j))}
+                                      : phase.materials.map((mat, j) => resolveChip(mat, j, true))}
                                   </div>
                                 </td>
                               </>

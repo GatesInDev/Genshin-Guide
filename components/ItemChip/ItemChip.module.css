@@ -141,8 +141,7 @@
   word-wrap: break-word;
 }
 
-.chipWrap:hover .tooltip,
-.tooltipOpen {
+.tooltipVisible {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
@@ -253,6 +252,15 @@
   color: var(--color-accent);
   font-weight: 600;
   margin-right: 6px;
+}
+
+.tooltipPassiveName {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  letter-spacing: 0.02em;
+  margin-bottom: 3px;
 }
 
 .tooltipAltName {

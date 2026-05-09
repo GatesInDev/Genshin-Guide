@@ -76,7 +76,9 @@
   text-decoration: none;
 }
 
-.charChip:hover { transform: scale(1.08); }
+.charChip:hover { transform: none; }
+.charChip:hover .chipImg,
+.charChip:hover .chipPlaceholder { border-color: var(--color-accent); }
 
 .chipImg {
   width: 60px;
@@ -84,6 +86,7 @@
   object-fit: cover;
   border-radius: var(--radius-sm);
   border: 2px solid var(--color-border);
+  transition: border-color 150ms ease;
 }
 
 .chipPlaceholder {
@@ -91,6 +94,7 @@
   height: 60px;
   border-radius: var(--radius-sm);
   border: 2px solid var(--color-border);
+  transition: border-color 150ms ease;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -46,6 +46,7 @@ const emptyChar = () => ({
   slug: '', name: '',
   element: 'Pyro', weaponType: 'Sword', rarity: '5',
   region: '', thumbnail: '', splashArt: '',
+  galleryImages: [] as string[],
   description: '', constellation: '', ascensionStat: '',
   statTableRaw: '',
   statTableMode: 'tsv' as 'tsv' | 'manual',
@@ -125,6 +126,7 @@ function charToForm(ch: any) {
     rarity: String(ch.rarity ?? 5),
     region: ch.region ?? '',
     thumbnail: ch.thumbnail ?? '', splashArt: ch.splashArt ?? '',
+    galleryImages: (ch.galleryImages ?? []) as string[],
     description: ch.description ?? '',
     constellation: ch.constellation ?? '',
     ascensionStat: ch.ascensionStat ?? '',
@@ -370,6 +372,7 @@ export default function AdminPanel() {
           notes: tc.notes,
         })),
       })),
+      galleryImages: charForm.galleryImages.filter(Boolean),
     }
     const isEdit = Boolean(editingSlug)
     try {
@@ -839,6 +842,34 @@ export default function AdminPanel() {
                       <label htmlFor="char-splashArt" className={styles.label}>Splash Art URL</label>
                       <input id="char-splashArt" className={styles.input} value={charForm.splashArt}
                         onChange={e => setF('splashArt', e.target.value)} placeholder="https://…" />
+                    </div>
+                    {/* Gallery Images */}
+                    <div className={styles.field} style={{ gridColumn: '1 / -1' }}>
+                      <label className={styles.label}>Imagens da Galeria</label>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+                        {charForm.galleryImages.map((url, i) => (
+                          <div key={i} style={{ display: 'flex', gap: 'var(--space-2)' }}>
+                            <input
+                              className={styles.input}
+                              value={url}
+                              onChange={e => {
+                                const next = [...charForm.galleryImages]
+                                next[i] = e.target.value
+                                setCharForm(f => ({ ...f, galleryImages: next }))
+                              }}
+                              placeholder="https://… (imagem promocional)"
+                            />
+                            <button type="button" className={styles.removeBtn}
+                              onClick={() => setCharForm(f => ({ ...f, galleryImages: f.galleryImages.filter((_, j) => j !== i) }))}>
+                              <XIcon size={14} />
+                            </button>
+                          </div>
+                        ))}
+                        <button type="button" className={styles.addBtn}
+                          onClick={() => setCharForm(f => ({ ...f, galleryImages: [...f.galleryImages, ''] }))}>
+                          <PlusIcon size={14} /> Adicionar imagem
+                        </button>
+                      </div>
                     </div>
                     {/* Region pair */}
                     <div className={styles.field}>

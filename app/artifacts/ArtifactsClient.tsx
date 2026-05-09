@@ -184,7 +184,6 @@ export default function ArtifactsClient({ artifacts }: Props) {
         <div className="page-card-grid-wide">
           {filtered.map(a => (
             <Link key={a.slug} href={`/artifacts/${a.slug}`} className={styles.card}>
-              <div className={styles.rarityBar} />
               <div className={styles.cardTop}>
                 {a.thumbnail ? (
                   <Image src={a.thumbnail} alt={a.name} width={64} height={64} className={styles.img} />

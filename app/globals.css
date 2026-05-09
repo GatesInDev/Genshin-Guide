@@ -1,4 +1,13 @@
 /* ========================
+   RAINBOW BORDER
+======================== */
+@property --rainbow-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* ========================
    DESIGN TOKENS — Flat 2.0
 ======================== */
 :root {
@@ -229,18 +238,40 @@ h1, h2, h3, h4, h5, h6 {
    CARD
 ======================== */
 .card {
+  position: relative;
+  isolation: isolate;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
-  transition: border-color var(--transition-base), box-shadow var(--transition-base),
-              transform var(--transition-base);
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: calc(var(--radius-md) + 2px);
+  padding: 3px;
+  background: conic-gradient(from var(--rainbow-angle), #ff3860, #ff6348, #ffd700, #2ed573, #54a0ff, #c77dff, #ff3860);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
 }
 
 .card:hover {
-  border-color: var(--color-border-hover);
+  border-color: transparent;
   box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
+}
+
+.card:hover::after {
+  opacity: 1;
+  animation: rainbowSpin 3s linear infinite;
 }
 
 /* ========================
@@ -266,7 +297,6 @@ h1, h2, h3, h4, h5, h6 {
 }
 .btn-primary:hover {
   background: #d4b467;
-  transform: translateY(-1px);
   box-shadow: 0 4px 14px rgba(200,168,90,0.3), 0 1px 4px rgba(0,0,0,0.4);
 }
 
@@ -391,8 +421,7 @@ h1, h2, h3, h4, h5, h6 {
    RESPONSIVE
 ======================== */
 @media (max-width: 768px) {
-  .container { padding: 0 var(--space-5); }
-  .section    { padding: var(--space-10) 0; }
+  .section { padding: var(--space-10) 0; }
 }
 
 @media (max-width: 640px) {
@@ -401,8 +430,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 @media (max-width: 480px) {
-  .container { padding: 0 var(--space-5); }
-  .section   { padding: var(--space-6) 0; }
+  .section { padding: var(--space-6) 0; }
 }
 
 /* ── Mobile-specific ─────────── */
@@ -440,6 +468,10 @@ h1, h2, h3, h4, h5, h6 {
 /* ========================
    ANIMATIONS
 ======================== */
+@keyframes rainbowSpin {
+  to { --rainbow-angle: 360deg; }
+}
+
 @keyframes fadeIn {
   from { opacity: 0; }
   to   { opacity: 1; }
@@ -472,17 +504,40 @@ h1, h2, h3, h4, h5, h6 {
    GLASS CARD
 ======================== */
 .glass-card {
+  position: relative;
+  isolation: isolate;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
-  transition: border-color var(--transition-base), box-shadow var(--transition-base),
-              transform var(--transition-base);
+  transition: border-color var(--transition-base), box-shadow var(--transition-base);
 }
+
+.glass-card::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: calc(var(--radius-md) + 2px);
+  padding: 3px;
+  background: conic-gradient(from var(--rainbow-angle), #ff3860, #ff6348, #ffd700, #2ed573, #54a0ff, #c77dff, #ff3860);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
 .glass-card:hover {
-  border-color: var(--color-border-hover);
+  border-color: transparent;
   box-shadow: var(--shadow-lg);
-  transform: translateY(-3px);
+}
+
+.glass-card:hover::after {
+  opacity: 1;
+  animation: rainbowSpin 3s linear infinite;
 }
 
 /* ========================
@@ -715,8 +770,7 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
-/* Disable transform-based hover on touch devices */
 @media (hover: none) {
-  .card:hover    { transform: none; }
-  .glass-card:hover { transform: none; }
+  .card:hover::after    { display: none; }
+  .glass-card:hover::after { display: none; }
 }

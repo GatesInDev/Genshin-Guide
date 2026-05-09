@@ -178,7 +178,7 @@
   text-decoration: none;
   transition: opacity 150ms ease, transform 150ms ease;
 }
-.kofiBtn:hover { opacity: 0.88; transform: translateY(-1px); }
+.kofiBtn:hover { opacity: 0.88; }
 
 /* ── Disclaimer ──────────────────────────────────────── */
 

@@ -84,68 +84,99 @@ export default function CharactersClient({ characters }: Props) {
           aria-label={t(UI.chars_search)}
         />
 
-        {/* Element chips */}
-        <div className={styles.filterGroup}>
-          <span className={styles.filterLabel}>{t(UI.filter_element)}</span>
-          <div className={styles.chips}>
-            {ELEMENTS.map(el => (
-              <button
-                key={el}
-                id={`filter-element-${el}`}
-                onClick={() => setElement(el)}
-                aria-pressed={element === el}
-                className={`${styles.chip} ${element === el ? styles.chipActive : ''}`}
-                style={el !== 'all' && element === el ? {
-                  borderColor: ELEMENT_COLORS[el],
-                  background: `${ELEMENT_COLORS[el]}20`,
-                  color: ELEMENT_COLORS[el],
-                } : {}}
-              >
-                {el === 'all' ? t(UI.filter_all) : (
-                  <span className={styles.chipIconWrap}>
-                    <ElementIcon element={el} size={14} />
-                    {el}
-                  </span>
-                )}
-              </button>
-            ))}
+        {/* Mobile dropdowns */}
+        <div className={styles.mobileFilters}>
+          <div className={styles.mobileFilterItem}>
+            <span className={styles.filterLabel}>{t(UI.filter_element)}</span>
+            <select className={styles.mobileSelect} value={element} onChange={e => setElement(e.target.value)}>
+              {ELEMENTS.map(el => (
+                <option key={el} value={el}>{el === 'all' ? t(UI.filter_all) : el}</option>
+              ))}
+            </select>
+          </div>
+          <div className={styles.mobileFilterItem}>
+            <span className={styles.filterLabel}>{t(UI.filter_weapon)}</span>
+            <select className={styles.mobileSelect} value={weaponType} onChange={e => setWeapon(e.target.value)}>
+              {WEAPON_TYPES.map(wt => (
+                <option key={wt} value={wt}>{wt === 'all' ? t(UI.filter_all_f) : t(WEAPON_LABELS[wt] ?? UI.filter_all)}</option>
+              ))}
+            </select>
+          </div>
+          <div className={styles.mobileFilterItem}>
+            <span className={styles.filterLabel}>{t(UI.filter_rarity)}</span>
+            <select className={styles.mobileSelect} value={rarity} onChange={e => setRarity(e.target.value)}>
+              {RARITIES.map(r => (
+                <option key={r} value={r}>{r === 'all' ? t(UI.filter_all) : `${r}★`}</option>
+              ))}
+            </select>
           </div>
         </div>
 
-        {/* Weapon chips */}
-        <div className={styles.filterGroup}>
-          <span className={styles.filterLabel}>{t(UI.filter_weapon)}</span>
-          <div className={styles.chips}>
-            {WEAPON_TYPES.map(wt => (
-              <button
-                key={wt}
-                id={`filter-weapon-${wt}`}
-                onClick={() => setWeapon(wt)}
-                aria-pressed={weaponType === wt}
-                className={`${styles.chip} ${weaponType === wt ? styles.chipActive : ''}`}
-              >
-                {wt === 'all' ? t(UI.filter_all_f) : t(WEAPON_LABELS[wt] ?? UI.filter_all)}
-              </button>
-            ))}
+        {/* Desktop chips */}
+        <div className={styles.desktopFilters}>
+          {/* Element chips */}
+          <div className={styles.filterGroup}>
+            <span className={styles.filterLabel}>{t(UI.filter_element)}</span>
+            <div className={styles.chips}>
+              {ELEMENTS.map(el => (
+                <button
+                  key={el}
+                  id={`filter-element-${el}`}
+                  onClick={() => setElement(el)}
+                  aria-pressed={element === el}
+                  className={`${styles.chip} ${element === el ? styles.chipActive : ''}`}
+                  style={el !== 'all' && element === el ? {
+                    borderColor: ELEMENT_COLORS[el],
+                    background: `${ELEMENT_COLORS[el]}20`,
+                    color: ELEMENT_COLORS[el],
+                  } : {}}
+                >
+                  {el === 'all' ? t(UI.filter_all) : (
+                    <span className={styles.chipIconWrap}>
+                      <ElementIcon element={el} size={14} />
+                      {el}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
 
-        {/* Rarity chips */}
-        <div className={styles.filterGroup}>
-          <span className={styles.filterLabel}>{t(UI.filter_rarity)}</span>
-          <div className={styles.chips}>
-            {RARITIES.map(r => (
-              <button
-                key={r}
-                id={`filter-rarity-${r}`}
-                onClick={() => setRarity(r)}
-                aria-pressed={rarity === r}
-                className={`${styles.chip} ${rarity === r ? styles.chipActive : ''}`}
-                style={r !== 'all' && rarity === r ? { borderColor: r === '5' ? 'var(--color-gold)' : '#8b7bc8', color: r === '5' ? 'var(--color-gold)' : '#8b7bc8', background: r === '5' ? 'rgba(200,168,90,0.1)' : 'rgba(139,123,200,0.1)' } : {}}
-              >
-                {r === 'all' ? t(UI.filter_all) : `${r}★`}
-              </button>
-            ))}
+          {/* Weapon chips */}
+          <div className={styles.filterGroup}>
+            <span className={styles.filterLabel}>{t(UI.filter_weapon)}</span>
+            <div className={styles.chips}>
+              {WEAPON_TYPES.map(wt => (
+                <button
+                  key={wt}
+                  id={`filter-weapon-${wt}`}
+                  onClick={() => setWeapon(wt)}
+                  aria-pressed={weaponType === wt}
+                  className={`${styles.chip} ${weaponType === wt ? styles.chipActive : ''}`}
+                >
+                  {wt === 'all' ? t(UI.filter_all_f) : t(WEAPON_LABELS[wt] ?? UI.filter_all)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Rarity chips */}
+          <div className={styles.filterGroup}>
+            <span className={styles.filterLabel}>{t(UI.filter_rarity)}</span>
+            <div className={styles.chips}>
+              {RARITIES.map(r => (
+                <button
+                  key={r}
+                  id={`filter-rarity-${r}`}
+                  onClick={() => setRarity(r)}
+                  aria-pressed={rarity === r}
+                  className={`${styles.chip} ${rarity === r ? styles.chipActive : ''}`}
+                  style={r !== 'all' && rarity === r ? { borderColor: r === '5' ? 'var(--color-gold)' : '#8b7bc8', color: r === '5' ? 'var(--color-gold)' : '#8b7bc8', background: r === '5' ? 'rgba(200,168,90,0.1)' : 'rgba(139,123,200,0.1)' } : {}}
+                >
+                  {r === 'all' ? t(UI.filter_all) : `${r}★`}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -184,11 +215,9 @@ export default function CharactersClient({ characters }: Props) {
                 href={`/characters/${c.slug}`}
                 id={`character-card-${c.slug}`}
                 className={styles.card}
-                style={{ '--el': elColor } as React.CSSProperties}
+                style={{ '--el': elColor, '--rarity-color': is5Star ? 'var(--color-gold)' : '#8b7bc8' } as React.CSSProperties}
                 aria-label={`${name} — ${c.element} ${c.weaponType}`}
               >
-                {/* Rarity bar */}
-                <div className={styles.rarityBar} style={{ background: is5Star ? 'var(--color-gold)' : '#8b7bc8' }} />
 
                 {/* Portrait */}
                 <div className={styles.portrait}>

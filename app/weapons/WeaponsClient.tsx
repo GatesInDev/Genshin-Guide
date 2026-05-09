@@ -33,9 +33,27 @@ interface Weapon {
   thumbnail?: string
 }
 
-interface Props { weapons: Weapon[] }
+interface CharInfo { slug: string; name: string; thumbnail?: string; element?: string }
 
-export default function WeaponsClient({ weapons }: Props) {
+interface Props {
+  weapons: Weapon[]
+  charactersByWeapon?: Record<string, CharInfo[]>
+}
+
+function renderPassive(text: string | undefined | null, nameClass: string): React.ReactNode {
+  if (!text) return null
+  const i = text.indexOf(':')
+  if (i === -1) return text
+  return (
+    <>
+      <span className={nameClass}>{text.slice(0, i).trim()}</span>
+      {': '}
+      {text.slice(i + 1).trim()}
+    </>
+  )
+}
+
+export default function WeaponsClient({ weapons, charactersByWeapon }: Props) {
   const { lang, t } = useLanguage()
   const [search,  setSearch]  = useState('')
 
@@ -136,9 +154,11 @@ export default function WeaponsClient({ weapons }: Props) {
                 key={w.slug}
                 href={`/weapons/${w.slug}`}
                 className={`${styles.weaponCard} glass-card`}
-                style={{ '--rarity-color': rarityColor } as React.CSSProperties}
+                style={{
+                  '--rarity-color': rarityColor,
+                  background: `linear-gradient(${rarityColor} 3px, transparent 0), var(--color-surface)`,
+                } as React.CSSProperties}
               >
-                <div className={styles.weaponRarityBar} />
                 <div className={styles.weaponTop}>
                   {w.thumbnail ? (
                     <Image src={w.thumbnail} alt={w.name} width={64} height={64} className={styles.weaponImg} />
@@ -174,7 +194,32 @@ export default function WeaponsClient({ weapons }: Props) {
                   </div>
                 )}
 
-                {w.passive && <p className={styles.weaponPassive}><RichText text={localize(w.passive, w.passivePt, w.passiveJa, w.passiveZh)} /></p>}
+                {w.passive && (
+                  <p className={styles.weaponPassive}>
+                    {renderPassive(localize(w.passive, w.passivePt, w.passiveJa, w.passiveZh), styles.passiveName)}
+                  </p>
+                )}
+
+                {(() => {
+                  const chars = charactersByWeapon?.[w.slug]
+                  if (!chars?.length) return null
+                  const visible = chars.slice(0, 3)
+                  const extra = chars.length - 3
+                  return (
+                    <div className={styles.charStrip}>
+                      {visible.map(c => (
+                        <div key={c.slug} className={styles.charThumb} title={c.name}>
+                          {c.thumbnail ? (
+                            <Image src={c.thumbnail} alt={c.name} width={26} height={26} className={styles.charThumbImg} />
+                          ) : (
+                            <span className={styles.charThumbFallback}>{c.name[0]}</span>
+                          )}
+                        </div>
+                      ))}
+                      {extra > 0 && <span className={styles.charMore}>+{extra}</span>}
+                    </div>
+                  )
+                })()}
               </Link>
             )
           })}

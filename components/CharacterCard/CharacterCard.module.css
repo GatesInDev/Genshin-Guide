@@ -1,43 +1,50 @@
 .card {
   position: relative;
+  isolation: isolate;
   border-radius: var(--radius-md);
-  overflow: hidden;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
-  /* hover-out: fast so mid-flight cards don't linger */
-  transition: border-color 110ms ease, transform 110ms ease, box-shadow 110ms ease;
+  box-shadow: var(--shadow-sm), inset 0 3px 0 0 var(--rarity-color, transparent);
+  transition: border-color 110ms ease, box-shadow 110ms ease;
   display: flex;
   flex-direction: column;
   aspect-ratio: 3 / 4;
   text-decoration: none;
-  will-change: transform;
-  transform: translateZ(0);
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: calc(var(--radius-md) + 2px);
+  padding: 3px;
+  background: conic-gradient(from var(--rainbow-angle), #ff3860, #ff6348, #ffd700, #2ed573, #54a0ff, #c77dff, #ff3860);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
 }
 
 .card:hover {
-  border-color: var(--color-border-hover);
-  transform: translateY(-2px) translateZ(0);
-  box-shadow: var(--shadow-lg);
-  /* hover-in: slightly slower for a polished feel */
-  transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out),
-              box-shadow 180ms var(--ease-out);
+  border-color: transparent;
+  box-shadow: var(--shadow-lg), inset 0 3px 0 0 var(--rarity-color, transparent);
+  transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
 }
 
-/* Rarity top strip */
-.rarityBar {
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 2px;
-  z-index: 2;
+.card:hover::after {
+  opacity: 1;
+  animation: rainbowSpin 3s linear infinite;
 }
+
 
 /* Image */
 .imageWrap {
   flex: 1;
-  /* clip-path instead of overflow:hidden — compositor-level clip avoids the
-     integer-pixel recalculation that causes the 1px snap on scale return */
-  clip-path: inset(0);
+  clip-path: inset(0 round var(--radius-md) var(--radius-md) 0 0);
   position: relative;
 }
 
@@ -51,8 +58,7 @@
 }
 
 .card:hover .image {
-  transform: scale(1.04) translateZ(0);
-  transition: transform 180ms var(--ease-out);
+  transform: scale(1.001) translateZ(0);
 }
 
 .imagePlaceholder {
@@ -119,6 +125,5 @@
 }
 
 @media (hover: none) {
-  .card:hover { transform: none; }
-  .card:hover .image { transform: scale(1.001) translateZ(0); }
+  .card:hover::after { opacity: 0; animation: none; }
 }

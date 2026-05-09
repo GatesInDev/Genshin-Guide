@@ -386,20 +386,6 @@ export function MenuIcon({ size = 20, className, style }: IconProps) {
   )
 }
 
-export function ConstellationIcon({ size = 20, className, style }: IconProps) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className={className} style={style} aria-hidden="true">
-      <polygon points="12,3 20.5,7.5 20.5,16.5 12,21 3.5,16.5 3.5,7.5" />
-      <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="3" r="1.2" fill="currentColor" stroke="none" />
-      <circle cx="20.5" cy="7.5" r="1.2" fill="currentColor" stroke="none" />
-      <circle cx="20.5" cy="16.5" r="1.2" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="21" r="1.2" fill="currentColor" stroke="none" />
-      <circle cx="3.5" cy="16.5" r="1.2" fill="currentColor" stroke="none" />
-      <circle cx="3.5" cy="7.5" r="1.2" fill="currentColor" stroke="none" />
-    </svg>
-  )
-}
 
 export function GithubIcon({ size = 20, className, style }: IconProps) {
   return (

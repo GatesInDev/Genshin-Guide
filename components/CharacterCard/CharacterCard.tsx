@@ -42,12 +42,9 @@ export default function CharacterCard({ character }: Props) {
       href={`/characters/${slug}`}
       id={`character-card-${slug}`}
       className={styles.card}
+      style={{ '--el': elColor, '--rarity-color': is5Star ? 'var(--color-gold)' : '#8b7bc8' } as React.CSSProperties}
       aria-label={`${name} — ${element} ${weaponType}`}
     >
-      <div
-        className={styles.rarityBar}
-        style={{ background: is5Star ? 'var(--color-gold)' : '#8b7bc8' }}
-      />
 
       <div className={styles.imageWrap}>
         {thumbnail ? (

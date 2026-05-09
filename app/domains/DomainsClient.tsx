@@ -154,7 +154,6 @@ export default function DomainsClient({ domains }: Props) {
                 className={styles.card}
                 style={{ '--accent': color } as React.CSSProperties}
               >
-                <div className={styles.accentBar} />
                 <div className={styles.cardHeader}>
                   <div className={styles.cardHeaderText}>
                     <h3 className={styles.domainName}>{localize(domain.name, domain.namePt, domain.nameJa, domain.nameZh)}</h3>

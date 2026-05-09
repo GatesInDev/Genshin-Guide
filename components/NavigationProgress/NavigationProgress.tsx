@@ -57,6 +57,7 @@ function Bar() {
   // Detect navigation start via link clicks
   useEffect(() => {
     function handleClick(e: MouseEvent) {
+      if (e.defaultPrevented) return
       const anchor = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]')
       if (!anchor) return
       const href = anchor.getAttribute('href') ?? ''
