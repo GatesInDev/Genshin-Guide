@@ -21,6 +21,67 @@ function m(en: string, pt: string, ja: string, zh: string): LangMap {
 // Sorted newest-first. Bump version here whenever you ship a notable update.
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.3',
+    date: '2026-05-09',
+    title: m('Gallery, Mobile Polish & Fixes', 'Galeria, Mobile e Correções', 'ギャラリー・モバイル改善', '画廊与移动端优化'),
+    changes: [
+      {
+        type: 'new',
+        text: m(
+          'Character overview now has an image gallery with a scrollable carousel, fullscreen lightbox, keyboard navigation, and download button.',
+          'A visão geral do personagem agora tem uma galeria de imagens com carrossel, lightbox em tela cheia, navegação por teclado e botão de download.',
+          'キャラクター概要にスクロール可能なカルーセル・フルスクリーンライトボックス・キーボードナビ・ダウンロードボタン付きのギャラリーを追加しました。',
+          '角色概览新增图片画廊，支持轮播滚动、全屏灯箱、键盘导航及下载功能。',
+        ),
+      },
+      {
+        type: 'new',
+        text: m(
+          'Promotional images can now be added to any character via the admin panel.',
+          'Imagens promocionais agora podem ser adicionadas a qualquer personagem pelo painel de administração.',
+          '管理パネルからキャラクターにプロモーション画像を追加できるようになりました。',
+          '现可通过管理面板为角色添加宣传图片。',
+        ),
+      },
+      {
+        type: 'improved',
+        text: m(
+          'Character filters on mobile now use dropdowns instead of scrollable chips, making it easier to select options.',
+          'Os filtros de personagens no mobile agora usam dropdowns em vez de chips roláveis, facilitando a seleção.',
+          'モバイルのキャラクターフィルターがスクロール可能なチップからドロップダウンに変わり、選択しやすくなりました。',
+          '移动端角色筛选改用下拉框替代可滚动标签，操作更便捷。',
+        ),
+      },
+      {
+        type: 'fixed',
+        text: m(
+          'Tapping an item chip on mobile now correctly shows the tooltip on first tap and navigates on second tap.',
+          'Tocar em um chip de item no mobile agora exibe o tooltip no primeiro toque e navega no segundo, corretamente.',
+          'モバイルでアイテムチップをタップしたとき、1回目でツールチップを表示し、2回目でページに移動するよう修正しました。',
+          '修复了移动端点击物品标签的交互：第一次点击显示提示框，第二次点击跳转页面。',
+        ),
+      },
+      {
+        type: 'fixed',
+        text: m(
+          'Page loading indicator no longer appears when opening a tooltip on mobile.',
+          'O indicador de carregamento de página não aparece mais ao abrir um tooltip no mobile.',
+          'モバイルでツールチップを開く際にページ読み込みインジケーターが表示されなくなりました。',
+          '修复了移动端打开提示框时出现页面加载指示器的问题。',
+        ),
+      },
+      {
+        type: 'fixed',
+        text: m(
+          'Rarity bar on character cards no longer overflows the rounded corners.',
+          'A barra de raridade nos cards de personagem não ultrapassa mais os cantos arredondados.',
+          'キャラクターカードのレアリティバーが角丸からはみ出さなくなりました。',
+          '修复了角色卡片稀有度色条溢出圆角的问题。',
+        ),
+      },
+    ],
+  },
+  {
     version: '1.2',
     date: '2026-05-03',
     title: m('Performance & Loading', 'Performance & Carregamento', 'パフォーマンス改善', '性能优化'),

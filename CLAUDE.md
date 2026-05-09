@@ -117,6 +117,17 @@ npm run build  # build de produção
 npm start      # servir build de produção
 ```
 
+## Changelog
+
+**Regra obrigatória:** sempre que uma sessão entregar mudanças notáveis para o usuário (novas funcionalidades, melhorias visíveis, correções importantes), adicionar um novo entry em `lib/changelog.ts` **antes de commitar**. O entry deve:
+
+- Ter versão incrementada em relação ao topo atual (`CHANGELOG[0].version`).
+- Usar a data real do dia (`YYYY-MM-DD`).
+- Incluir todos os tópicos relevantes com `type: 'new' | 'improved' | 'fixed'`.
+- Ter todas as 4 línguas preenchidas (`en`, `pt`, `ja`, `zh`) usando a função `m()`.
+
+O modal de onboarding (`ChangelogModal`) lê este arquivo e exibe automaticamente as novidades ao usuário na próxima visita.
+
 ## Padrões e Convenções
 
 - **Server Components** fazem fetch direto via Mongoose e serializam para JSON antes de passar ao cliente.
