@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { useLanguage } from '@/lib/LanguageContext'
 import { UI } from '@/lib/uiStrings'
 import type { LangMap } from '@/lib/uiStrings'
-import { SkullIcon, GemIcon } from '@/components/Icons/Icons'
+import { SkullIcon, GemIcon, ArrowRightIcon } from '@/components/Icons/Icons'
 import styles from './mob.module.css'
 
 const RARITY_COLORS: Record<number, string> = {
@@ -54,6 +54,7 @@ export default function MobDetailClient({ mob, items, hasTiers, weeklyPhaseItems
       <div className={`${styles.hero} ${isBoss ? styles.heroBoss : ''}`}>
         <div className="container">
           <Link href="/mobs" className={styles.backLink}>
+            <ArrowRightIcon size={14} style={{ transform: 'rotate(180deg)' }} />
             {t(UI.mob_back)}
           </Link>
           <div className={styles.heroInner}>
