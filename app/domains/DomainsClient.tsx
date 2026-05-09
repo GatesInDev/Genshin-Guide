@@ -88,26 +88,43 @@ export default function DomainsClient({ domains }: Props) {
           className="filter-search"
         />
 
-        <div className="filter-group">
-          <span className="filter-label">{t(UI.filter_type)}</span>
-          <div className="filter-chips">
-            {TYPE_OPTIONS.map(tp => {
-              const isActive = type === tp
-              const color = tp !== 'all' ? TYPE_COLOR[tp] : undefined
-              return (
-                <button
-                  key={tp}
-                  onClick={() => setType(tp)}
-                  aria-pressed={isActive}
-                  className={`filter-chip ${isActive ? 'filter-chip-active' : ''}`}
-                  style={tp !== 'all' && isActive && color ? {
-                    borderColor: color, color, background: `${color}20`,
-                  } : {}}
-                >
+        {/* Mobile dropdown */}
+        <div className="filter-mobile-selects">
+          <div className="filter-mobile-item">
+            <span className="filter-label">{t(UI.filter_type)}</span>
+            <select className="filter-mobile-select" value={type} onChange={e => setType(e.target.value)}>
+              {TYPE_OPTIONS.map(tp => (
+                <option key={tp} value={tp}>
                   {tp === 'all' ? t(UI.filter_all) : t(TYPE_FILTER_LABELS[tp] ?? UI.filter_all)}
-                </button>
-              )
-            })}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Desktop chips */}
+        <div className="filter-desktop-chips">
+          <div className="filter-group">
+            <span className="filter-label">{t(UI.filter_type)}</span>
+            <div className="filter-chips">
+              {TYPE_OPTIONS.map(tp => {
+                const isActive = type === tp
+                const color = tp !== 'all' ? TYPE_COLOR[tp] : undefined
+                return (
+                  <button
+                    key={tp}
+                    onClick={() => setType(tp)}
+                    aria-pressed={isActive}
+                    className={`filter-chip ${isActive ? 'filter-chip-active' : ''}`}
+                    style={tp !== 'all' && isActive && color ? {
+                      borderColor: color, color, background: `${color}20`,
+                    } : {}}
+                  >
+                    {tp === 'all' ? t(UI.filter_all) : t(TYPE_FILTER_LABELS[tp] ?? UI.filter_all)}
+                  </button>
+                )
+              })}
+            </div>
           </div>
         </div>
 

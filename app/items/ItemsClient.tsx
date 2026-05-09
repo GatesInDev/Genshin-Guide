@@ -109,60 +109,86 @@ export default function ItemsClient({ items, mobMap }: Props) {
           className="filter-search"
         />
 
-        {/* Type chips */}
-        <div className="filter-group">
-          <span className="filter-label">{lang === 'pt' ? 'Tipo' : 'Type'}</span>
-          <div className="filter-chips">
-            <button
-              onClick={() => setType('all')}
-              aria-pressed={typeFilter === 'all'}
-              className={`filter-chip ${typeFilter === 'all' ? 'filter-chip-active' : ''}`}
-            >
-              {lang === 'pt' ? 'Todos' : 'All'}
-            </button>
-            {ITEM_TYPES.map(tp => (
-              <button
-                key={tp}
-                onClick={() => setType(typeFilter === tp ? 'all' : tp)}
-                aria-pressed={typeFilter === tp}
-                className={`filter-chip ${typeFilter === tp ? 'filter-chip-active' : ''}`}
-              >
-                {lang === 'pt' ? CHIP_LABELS[tp].pt : CHIP_LABELS[tp].en}
-              </button>
-            ))}
+        {/* Mobile dropdowns */}
+        <div className="filter-mobile-selects">
+          <div className="filter-mobile-item">
+            <span className="filter-label">{lang === 'pt' ? 'Tipo' : 'Type'}</span>
+            <select className="filter-mobile-select" value={typeFilter} onChange={e => setType(e.target.value)}>
+              <option value="all">{lang === 'pt' ? 'Todos' : 'All'}</option>
+              {ITEM_TYPES.map(tp => (
+                <option key={tp} value={tp}>{lang === 'pt' ? CHIP_LABELS[tp].pt : CHIP_LABELS[tp].en}</option>
+              ))}
+            </select>
           </div>
+          {availableRarities.length > 1 && (
+            <div className="filter-mobile-item">
+              <span className="filter-label">{lang === 'pt' ? 'Raridade' : 'Rarity'}</span>
+              <select className="filter-mobile-select" value={rarityFilter} onChange={e => setRarity(e.target.value)}>
+                <option value="all">{lang === 'pt' ? 'Todos' : 'All'}</option>
+                {availableRarities.map(r => (
+                  <option key={r} value={String(r)}>{'★'.repeat(r)}</option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
 
-        {/* Rarity chips */}
-        {availableRarities.length > 1 && (
+        {/* Desktop chips — Type */}
+        <div className="filter-desktop-chips">
           <div className="filter-group">
-            <span className="filter-label">{lang === 'pt' ? 'Raridade' : 'Rarity'}</span>
+            <span className="filter-label">{lang === 'pt' ? 'Tipo' : 'Type'}</span>
             <div className="filter-chips">
               <button
-                onClick={() => setRarity('all')}
-                aria-pressed={rarityFilter === 'all'}
-                className={`filter-chip ${rarityFilter === 'all' ? 'filter-chip-active' : ''}`}
+                onClick={() => setType('all')}
+                aria-pressed={typeFilter === 'all'}
+                className={`filter-chip ${typeFilter === 'all' ? 'filter-chip-active' : ''}`}
               >
                 {lang === 'pt' ? 'Todos' : 'All'}
               </button>
-              {availableRarities.map(r => {
-                const color  = RARITY_COLORS[r] ?? '#888'
-                const active = rarityFilter === String(r)
-                return (
-                  <button
-                    key={r}
-                    onClick={() => setRarity(active ? 'all' : String(r))}
-                    aria-pressed={active}
-                    className={`filter-chip ${active ? 'filter-chip-active' : ''}`}
-                    style={active ? { borderColor: color, background: `${color}22`, color } : {}}
-                  >
-                    {'★'.repeat(r)}
-                  </button>
-                )
-              })}
+              {ITEM_TYPES.map(tp => (
+                <button
+                  key={tp}
+                  onClick={() => setType(typeFilter === tp ? 'all' : tp)}
+                  aria-pressed={typeFilter === tp}
+                  className={`filter-chip ${typeFilter === tp ? 'filter-chip-active' : ''}`}
+                >
+                  {lang === 'pt' ? CHIP_LABELS[tp].pt : CHIP_LABELS[tp].en}
+                </button>
+              ))}
             </div>
           </div>
-        )}
+
+          {/* Rarity chips */}
+          {availableRarities.length > 1 && (
+            <div className="filter-group">
+              <span className="filter-label">{lang === 'pt' ? 'Raridade' : 'Rarity'}</span>
+              <div className="filter-chips">
+                <button
+                  onClick={() => setRarity('all')}
+                  aria-pressed={rarityFilter === 'all'}
+                  className={`filter-chip ${rarityFilter === 'all' ? 'filter-chip-active' : ''}`}
+                >
+                  {lang === 'pt' ? 'Todos' : 'All'}
+                </button>
+                {availableRarities.map(r => {
+                  const color  = RARITY_COLORS[r] ?? '#888'
+                  const active = rarityFilter === String(r)
+                  return (
+                    <button
+                      key={r}
+                      onClick={() => setRarity(active ? 'all' : String(r))}
+                      aria-pressed={active}
+                      className={`filter-chip ${active ? 'filter-chip-active' : ''}`}
+                      style={active ? { borderColor: color, background: `${color}22`, color } : {}}
+                    >
+                      {'★'.repeat(r)}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* Count + reset */}
         <div className="filter-count-row">

@@ -74,19 +74,36 @@ export default function MobsClient({ mobs }: Props) {
           className="filter-search"
         />
 
-        <div className="filter-group">
-          <span className="filter-label">{t(UI.filter_type)}</span>
-          <div className="filter-chips">
-            {TYPE_OPTIONS.map(tp => (
-              <button
-                key={tp}
-                onClick={() => setType(tp)}
-                aria-pressed={type === tp}
-                className={`filter-chip ${type === tp ? 'filter-chip-active' : ''}`}
-              >
-                {tp === 'all' ? t(UI.filter_all) : t(FILTER_LABELS[tp] ?? UI.filter_all)}
-              </button>
-            ))}
+        {/* Mobile dropdown */}
+        <div className="filter-mobile-selects">
+          <div className="filter-mobile-item">
+            <span className="filter-label">{t(UI.filter_type)}</span>
+            <select className="filter-mobile-select" value={type} onChange={e => setType(e.target.value)}>
+              {TYPE_OPTIONS.map(tp => (
+                <option key={tp} value={tp}>
+                  {tp === 'all' ? t(UI.filter_all) : t(FILTER_LABELS[tp] ?? UI.filter_all)}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Desktop chips */}
+        <div className="filter-desktop-chips">
+          <div className="filter-group">
+            <span className="filter-label">{t(UI.filter_type)}</span>
+            <div className="filter-chips">
+              {TYPE_OPTIONS.map(tp => (
+                <button
+                  key={tp}
+                  onClick={() => setType(tp)}
+                  aria-pressed={type === tp}
+                  className={`filter-chip ${type === tp ? 'filter-chip-active' : ''}`}
+                >
+                  {tp === 'all' ? t(UI.filter_all) : t(FILTER_LABELS[tp] ?? UI.filter_all)}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 

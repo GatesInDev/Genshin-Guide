@@ -91,41 +91,66 @@ export default function WeaponsClient({ weapons, charactersByWeapon }: Props) {
           className="filter-search"
         />
 
-        <div className="filter-group">
-          <span className="filter-label">{t(UI.filter_type)}</span>
-          <div className="filter-chips">
-            {WEAPON_TYPES.map(wt => (
-              <button
-                key={wt}
-                onClick={() => setType(wt)}
-                aria-pressed={type === wt}
-                className={`filter-chip ${type === wt ? 'filter-chip-active' : ''}`}
-              >
-                {wt === 'all' ? t(UI.filter_all) : t(WEAPON_LABELS[wt] ?? UI.filter_all)}
-              </button>
-            ))}
+        {/* Mobile dropdowns */}
+        <div className="filter-mobile-selects">
+          <div className="filter-mobile-item">
+            <span className="filter-label">{t(UI.filter_type)}</span>
+            <select className="filter-mobile-select" value={type} onChange={e => setType(e.target.value)}>
+              {WEAPON_TYPES.map(wt => (
+                <option key={wt} value={wt}>
+                  {wt === 'all' ? t(UI.filter_all) : t(WEAPON_LABELS[wt] ?? UI.filter_all)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="filter-mobile-item">
+            <span className="filter-label">{t(UI.filter_rarity)}</span>
+            <select className="filter-mobile-select" value={rarity} onChange={e => setRarity(e.target.value)}>
+              {RARITIES.map(r => (
+                <option key={r} value={r}>{r === 'all' ? t(UI.filter_all) : `${r}★`}</option>
+              ))}
+            </select>
           </div>
         </div>
 
-        <div className="filter-group">
-          <span className="filter-label">{t(UI.filter_rarity)}</span>
-          <div className="filter-chips">
-            {RARITIES.map(r => {
-              const color = r === '5' ? 'var(--color-gold)' : r === '4' ? '#b8a9f0' : r === '3' ? '#6fb7e0' : undefined
-              return (
+        {/* Desktop chips */}
+        <div className="filter-desktop-chips">
+          <div className="filter-group">
+            <span className="filter-label">{t(UI.filter_type)}</span>
+            <div className="filter-chips">
+              {WEAPON_TYPES.map(wt => (
                 <button
-                  key={r}
-                  onClick={() => setRarity(r)}
-                  aria-pressed={rarity === r}
-                  className={`filter-chip ${rarity === r ? 'filter-chip-active' : ''}`}
-                  style={r !== 'all' && rarity === r && color ? {
-                    borderColor: color, color, background: `${color}20`,
-                  } : {}}
+                  key={wt}
+                  onClick={() => setType(wt)}
+                  aria-pressed={type === wt}
+                  className={`filter-chip ${type === wt ? 'filter-chip-active' : ''}`}
                 >
-                  {r === 'all' ? t(UI.filter_all) : `${r}★`}
+                  {wt === 'all' ? t(UI.filter_all) : t(WEAPON_LABELS[wt] ?? UI.filter_all)}
                 </button>
-              )
-            })}
+              ))}
+            </div>
+          </div>
+
+          <div className="filter-group">
+            <span className="filter-label">{t(UI.filter_rarity)}</span>
+            <div className="filter-chips">
+              {RARITIES.map(r => {
+                const color = r === '5' ? 'var(--color-gold)' : r === '4' ? '#b8a9f0' : r === '3' ? '#6fb7e0' : undefined
+                return (
+                  <button
+                    key={r}
+                    onClick={() => setRarity(r)}
+                    aria-pressed={rarity === r}
+                    className={`filter-chip ${rarity === r ? 'filter-chip-active' : ''}`}
+                    style={r !== 'all' && rarity === r && color ? {
+                      borderColor: color, color, background: `${color}20`,
+                    } : {}}
+                  >
+                    {r === 'all' ? t(UI.filter_all) : `${r}★`}
+                  </button>
+                )
+              })}
+            </div>
           </div>
         </div>
 

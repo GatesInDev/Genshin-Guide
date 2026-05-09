@@ -115,52 +115,75 @@ export default function ArtifactsClient({ artifacts }: Props) {
           className="filter-search"
         />
 
-        {/* Role filter */}
-        <div className="filter-group">
-          <span className="filter-label">{lang === 'pt' ? 'Tipo' : 'Role'}</span>
-          <div className="filter-chips">
-            {ROLES.map(r => (
-              <button
-                key={r.key}
-                onClick={() => setRole(r.key)}
-                aria-pressed={role === r.key}
-                className={`filter-chip ${role === r.key ? 'filter-chip-active' : ''}`}
-              >
-                {roleLabel(r)}
-              </button>
-            ))}
+        {/* Mobile dropdowns */}
+        <div className="filter-mobile-selects">
+          <div className="filter-mobile-item">
+            <span className="filter-label">{lang === 'pt' ? 'Tipo' : 'Role'}</span>
+            <select className="filter-mobile-select" value={role} onChange={e => setRole(e.target.value as RoleKey)}>
+              {ROLES.map(r => (
+                <option key={r.key} value={r.key}>{roleLabel(r)}</option>
+              ))}
+            </select>
+          </div>
+          <div className="filter-mobile-item">
+            <span className="filter-label">{lang === 'pt' ? 'Elemento' : 'Element'}</span>
+            <select className="filter-mobile-select" value={element} onChange={e => setElement(e.target.value)}>
+              <option value="all">{lang === 'pt' ? 'Todos' : 'All'}</option>
+              {ELEMENTS.map(el => (
+                <option key={el} value={el}>{el}</option>
+              ))}
+            </select>
           </div>
         </div>
 
-        {/* Element filter */}
-        <div className="filter-group">
-          <span className="filter-label">{lang === 'pt' ? 'Elemento' : 'Element'}</span>
-          <div className="filter-chips">
-            <button
-              onClick={() => setElement('all')}
-              aria-pressed={element === 'all'}
-              className={`filter-chip ${element === 'all' ? 'filter-chip-active' : ''}`}
-            >
-              {lang === 'pt' ? 'Todos' : 'All'}
-            </button>
-            {ELEMENTS.map(el => {
-              const active = element === el
-              return (
+        {/* Desktop chips — Role filter */}
+        <div className="filter-desktop-chips">
+          <div className="filter-group">
+            <span className="filter-label">{lang === 'pt' ? 'Tipo' : 'Role'}</span>
+            <div className="filter-chips">
+              {ROLES.map(r => (
                 <button
-                  key={el}
-                  onClick={() => setElement(active ? 'all' : el)}
-                  aria-pressed={active}
-                  className={`filter-chip ${active ? 'filter-chip-active' : ''}`}
-                  style={active ? {
-                    borderColor: ELEMENT_COLORS[el],
-                    background: `${ELEMENT_COLORS[el]}22`,
-                    color: ELEMENT_COLORS[el],
-                  } : {}}
+                  key={r.key}
+                  onClick={() => setRole(r.key)}
+                  aria-pressed={role === r.key}
+                  className={`filter-chip ${role === r.key ? 'filter-chip-active' : ''}`}
                 >
-                  {el}
+                  {roleLabel(r)}
                 </button>
-              )
-            })}
+              ))}
+            </div>
+          </div>
+
+          {/* Element filter */}
+          <div className="filter-group">
+            <span className="filter-label">{lang === 'pt' ? 'Elemento' : 'Element'}</span>
+            <div className="filter-chips">
+              <button
+                onClick={() => setElement('all')}
+                aria-pressed={element === 'all'}
+                className={`filter-chip ${element === 'all' ? 'filter-chip-active' : ''}`}
+              >
+                {lang === 'pt' ? 'Todos' : 'All'}
+              </button>
+              {ELEMENTS.map(el => {
+                const active = element === el
+                return (
+                  <button
+                    key={el}
+                    onClick={() => setElement(active ? 'all' : el)}
+                    aria-pressed={active}
+                    className={`filter-chip ${active ? 'filter-chip-active' : ''}`}
+                    style={active ? {
+                      borderColor: ELEMENT_COLORS[el],
+                      background: `${ELEMENT_COLORS[el]}22`,
+                      color: ELEMENT_COLORS[el],
+                    } : {}}
+                  >
+                    {el}
+                  </button>
+                )
+              })}
+            </div>
           </div>
         </div>
 
