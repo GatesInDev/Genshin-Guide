@@ -41,9 +41,39 @@ async function getData(slug: string) {
     .select('slug name thumbnail').lean()
 
   const escapedName = weapon.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const chars = await Character.find({
-    'builds.weapons': { $regex: escapedName, $options: 'i' }
-  }).select('slug name namePt nameJa nameZh thumbnail element rarity').lean()
+  const nameRe = { $regex: escapedName, $options: 'i' }
+
+  // Match characters that have the weapon in the top-3 slots of any build.
+  // Using positional dot-notation: 'builds.weapons.N' traverses all builds and
+  // checks index N of each build's weapons array.
+  const rawChars = await Character.find({
+    $or: [
+      { 'builds.weapons.0': nameRe },
+      { 'builds.weapons.1': nameRe },
+      { 'builds.weapons.2': nameRe },
+      // slug fallback in case builds stored slugs instead of display names
+      { 'builds.weapons.0': weapon.slug },
+      { 'builds.weapons.1': weapon.slug },
+      { 'builds.weapons.2': weapon.slug },
+    ],
+  }).select('slug name namePt nameJa nameZh thumbnail element rarity builds.weapons').lean()
+
+  // Sort ascending by the best (lowest) position the weapon appears across all builds
+  const re = new RegExp(escapedName, 'i')
+  const minPos = (ch: any): number => {
+    let min = 99
+    for (const build of (ch.builds ?? [])) {
+      for (let i = 0; i < Math.min((build.weapons ?? []).length, 3); i++) {
+        const w: string = build.weapons[i] ?? ''
+        if (re.test(w) || w === (weapon as any).slug) { min = Math.min(min, i); break }
+      }
+    }
+    return min
+  }
+  const sortedChars = (rawChars as any[]).sort((a, b) => minPos(a) - minPos(b))
+
+  // Strip builds before sending to client
+  const chars = sortedChars.map(({ builds: _b, ...rest }: any) => rest)
 
   const [translatedWeapon, translatedItems, translatedChars] = await Promise.all([
     withAllTranslations(weapon as any, 'weapon'),
