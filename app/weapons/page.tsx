@@ -65,12 +65,11 @@ async function getCharactersByWeapon(): Promise<Record<string, CharInfo[]>> {
       }
     }
 
-    // Sort each weapon's chars by bestPos, keep top 3
+    // Sort each weapon's chars by bestPos (BIS first), send all so client can show +N
     const map: Record<string, CharInfo[]> = {}
     for (const [wSlug, entries] of Object.entries(raw)) {
       map[wSlug] = entries
         .sort((a, b) => a.bestPos - b.bestPos)
-        .slice(0, 3)
         .map(e => e.info)
     }
     return map
