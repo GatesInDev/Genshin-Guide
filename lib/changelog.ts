@@ -21,6 +21,31 @@ function m(en: string, pt: string, ja: string, zh: string): LangMap {
 // Sorted newest-first. Bump version here whenever you ship a notable update.
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.4',
+    date: '2026-05-09',
+    title: m('Smoother Loading & Animations', 'Carregamento e Animações Fluidas', 'ローディング・アニメーション改善', '加载与动画优化'),
+    changes: [
+      {
+        type: 'improved',
+        text: m(
+          'Character card images now fade in smoothly from the element-colored background instead of popping in abruptly.',
+          'As imagens dos cards de personagem agora surgem suavemente do fundo colorido pelo elemento, sem aparecer abruptamente.',
+          'キャラクターカードの画像が突然表示される代わりに、元素カラーの背景からスムーズにフェードインするようになりました。',
+          '角色卡片图片现在从元素色背景平滑淡入，不再突兀闪现。',
+        ),
+      },
+      {
+        type: 'new',
+        text: m(
+          'Character cards animate in with a staggered entrance — each card slides up in sequence when the page loads or filters change.',
+          'Os cards de personagem agora surgem com uma animação escalonada — cada card desliza para cima em sequência ao carregar a página ou mudar os filtros.',
+          'キャラクターカードがページ読み込みやフィルター変更時に順番にスライドアップするスタッガーアニメーションで表示されるようになりました。',
+          '角色卡片在页面加载或筛选变更时，以错落有致的入场动画依次滑入。',
+        ),
+      },
+    ],
+  },
+  {
     version: '1.3',
     date: '2026-05-09',
     title: m('Gallery, Mobile Polish & Fixes', 'Galeria, Mobile e Correções', 'ギャラリー・モバイル改善', '画廊与移动端优化'),

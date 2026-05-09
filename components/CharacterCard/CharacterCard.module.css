@@ -10,6 +10,13 @@
   flex-direction: column;
   aspect-ratio: 3 / 4;
   text-decoration: none;
+  animation: cardEnter 300ms var(--ease-out, cubic-bezier(0.33,1,0.68,1)) both;
+  animation-delay: calc(var(--card-i, 0) * 20ms);
+}
+
+@keyframes cardEnter {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
 }
 
 .card::after {
@@ -62,9 +69,14 @@
   object-fit: cover;
   object-position: top center;
   transform: scale(1.001) translateZ(0);
-  transition: transform 110ms ease;
-  will-change: transform;
+  opacity: 0;
+  transition: opacity 350ms ease, transform 110ms ease;
+  will-change: transform, opacity;
   backface-visibility: hidden;
+}
+
+.imageLoaded {
+  opacity: 1;
 }
 
 .card:hover .image {

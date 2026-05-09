@@ -212,6 +212,13 @@
   text-decoration: none;
   transition: border-color 110ms ease, box-shadow 110ms ease;
   aspect-ratio: 3 / 4;
+  animation: cardEnter 300ms var(--ease-out, cubic-bezier(0.33,1,0.68,1)) both;
+  animation-delay: calc(var(--card-i, 0) * 20ms);
+}
+
+@keyframes cardEnter {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
 }
 
 .card::after {
@@ -265,9 +272,14 @@
   object-fit: cover;
   object-position: top center;
   transform: scale(1.001) translateZ(0);
-  transition: transform 110ms ease;
-  will-change: transform;
+  opacity: 0;
+  transition: opacity 350ms ease, transform 110ms ease;
+  will-change: transform, opacity;
   backface-visibility: hidden;
+}
+
+.portraitImgLoaded {
+  opacity: 1;
 }
 
 .card:hover .portraitImg {
@@ -323,6 +335,10 @@
   display: flex;
   align-items: center;
   gap: 1px;
+}
+
+@media (hover: none) {
+  .card:hover::after { opacity: 0; animation: none; }
 }
 
 /* Empty state */

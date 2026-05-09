@@ -54,6 +54,7 @@ export default function CharacterCard({ character }: Props) {
             fill
             sizes="(max-width: 768px) 140px, 200px"
             className={styles.image}
+            onLoad={(e) => (e.currentTarget as HTMLImageElement).classList.add(styles.imageLoaded)}
           />
         ) : (
           <div

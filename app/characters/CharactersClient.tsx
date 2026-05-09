@@ -202,8 +202,8 @@ export default function CharactersClient({ characters }: Props) {
           <p>{t(UI.filter_try_adjust)}</p>
         </div>
       ) : (
-        <div className={styles.grid}>
-          {filtered.map(c => {
+        <div key={`${element}|${weaponType}|${rarity}`} className={styles.grid}>
+          {filtered.map((c, index) => {
             const name = displayName(c)
             const elColor = ELEMENT_COLORS[c.element] ?? '#888'
             const is5Star = c.rarity === 5
@@ -215,7 +215,7 @@ export default function CharactersClient({ characters }: Props) {
                 href={`/characters/${c.slug}`}
                 id={`character-card-${c.slug}`}
                 className={styles.card}
-                style={{ '--el': elColor, '--rarity-color': is5Star ? 'var(--color-gold)' : '#8b7bc8' } as React.CSSProperties}
+                style={{ '--el': elColor, '--rarity-color': is5Star ? 'var(--color-gold)' : '#8b7bc8', '--card-i': Math.min(index, 24) } as React.CSSProperties}
                 aria-label={`${name} — ${c.element} ${c.weaponType}`}
               >
 
@@ -228,6 +228,7 @@ export default function CharactersClient({ characters }: Props) {
                       fill
                       sizes="160px"
                       className={styles.portraitImg}
+                      onLoad={(e) => (e.currentTarget as HTMLImageElement).classList.add(styles.portraitImgLoaded)}
                     />
                   ) : (
                     <div className={styles.portraitPlaceholder} style={{ background: `${elColor}20` }}>
