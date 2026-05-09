@@ -5,18 +5,10 @@ import Artifact from '@/lib/models/Artifact'
 import Character from '@/lib/models/Character'
 import Domain from '@/lib/models/Domain'
 import { withAllTranslations, withAllTranslationsBatch } from '@/lib/i18n'
-import { getCachedArtifactSlugs } from '@/lib/cachedQueries'
 import ArtifactDetailClient from './ArtifactDetailClient'
 
 
 interface Props { params: Promise<{ slug: string }> }
-
-export const dynamicParams = false
-
-export async function generateStaticParams() {
-  const slugs = await getCachedArtifactSlugs()
-  return slugs.map((slug) => ({ slug }))
-}
 
 async function getData(slug: string) {
   await connectDB()

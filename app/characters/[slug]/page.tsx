@@ -10,7 +10,6 @@ import {
   getCachedAllItems,
   getCachedAllMobs,
   getCachedAllCharactersMini,
-  getCachedCharacterSlugs,
 } from '@/lib/cachedQueries'
 import CharacterPageClient from './CharacterPageClient'
 
@@ -24,13 +23,6 @@ const getCharacter = cache(async (slug: string) => {
   const translated = await withAllTranslations(raw as any, 'character')
   return JSON.parse(JSON.stringify(translated))
 })
-
-export const dynamicParams = false
-
-export async function generateStaticParams() {
-  const slugs = await getCachedCharacterSlugs()
-  return slugs.map((slug) => ({ slug }))
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
