@@ -5,10 +5,18 @@ import Item from '@/lib/models/Item'
 import Mob from '@/lib/models/Mob'
 import Domain from '@/lib/models/Domain'
 import { withAllTranslations, withAllTranslationsBatch } from '@/lib/i18n'
+import { getCachedItemSlugs } from '@/lib/cachedQueries'
 import ItemDetailClient from './ItemDetailClient'
 
 
 interface Props { params: Promise<{ slug: string }> }
+
+export const dynamicParams = false
+
+export async function generateStaticParams() {
+  const slugs = await getCachedItemSlugs()
+  return slugs.map((slug) => ({ slug }))
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
