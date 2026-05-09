@@ -31,23 +31,47 @@ async function getWeapons() {
 async function getCharactersByWeapon(): Promise<Record<string, CharInfo[]>> {
   try {
     await connectDB()
+
+    // Build name → slug lookup from the weapons collection
+    const allWeapons = await Weapon.find({}).select('slug name').lean() as any[]
+    const nameToSlug = new Map<string, string>()
+    for (const w of allWeapons) nameToSlug.set(w.name.toLowerCase(), w.slug)
+
     const chars = await Character.find({})
       .select('slug name thumbnail element builds.weapons')
       .lean() as any[]
 
-    const map: Record<string, CharInfo[]> = {}
+    // map[weaponSlug] = [ { charInfo, bestPos } ] sorted by bestPos asc
+    const raw: Record<string, { info: CharInfo; bestPos: number }[]> = {}
+
     for (const char of chars) {
-      const seen = new Set<string>()
+      // Track the best (lowest) position this char recommends each weapon
+      const bestPos = new Map<string, number>()
       for (const build of (char.builds ?? [])) {
-        for (const wSlug of (build.weapons ?? [])) {
-          if (typeof wSlug === 'string') seen.add(wSlug)
+        const weapons: string[] = build.weapons ?? []
+        for (let i = 0; i < Math.min(weapons.length, 3); i++) {
+          const wName = weapons[i]
+          if (!wName) continue
+          const wSlug = nameToSlug.get(wName.toLowerCase())
+          if (!wSlug) continue
+          const prev = bestPos.get(wSlug) ?? 99
+          if (i < prev) bestPos.set(wSlug, i)
         }
       }
       const info: CharInfo = { slug: char.slug, name: char.name, thumbnail: char.thumbnail, element: char.element }
-      for (const wSlug of seen) {
-        if (!map[wSlug]) map[wSlug] = []
-        map[wSlug].push(info)
+      for (const [wSlug, pos] of bestPos) {
+        if (!raw[wSlug]) raw[wSlug] = []
+        raw[wSlug].push({ info, bestPos: pos })
       }
+    }
+
+    // Sort each weapon's chars by bestPos, keep top 3
+    const map: Record<string, CharInfo[]> = {}
+    for (const [wSlug, entries] of Object.entries(raw)) {
+      map[wSlug] = entries
+        .sort((a, b) => a.bestPos - b.bestPos)
+        .slice(0, 3)
+        .map(e => e.info)
     }
     return map
   } catch { return {} }
