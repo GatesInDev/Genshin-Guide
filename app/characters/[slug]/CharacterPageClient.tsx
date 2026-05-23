@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { Fragment, useState, useRef, useEffect } from 'react'
+import { Fragment, useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { useLanguage } from '@/lib/LanguageContext'
 import { UI } from '@/lib/uiStrings'
@@ -10,9 +10,11 @@ import type { LangMap } from '@/lib/uiStrings'
 import ItemChip, { ItemData } from '@/components/ItemChip/ItemChip'
 import ReactMarkdown from 'react-markdown'
 import { RichText, richMdComponents } from '@/lib/richText'
-import { StarIcon, ArrowRightIcon, CharacterIcon, TierListIcon, SparkleIcon, GemIcon, WeaponIcon, XIcon, ChevronLeftIcon, ChevronRightIcon } from '@/components/Icons/Icons'
-import { Hexagon, Download } from 'lucide-react'
+import { StarIcon, ArrowRightIcon, CharacterIcon, TierListIcon, SparkleIcon, GemIcon, WeaponIcon, XIcon, ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon, HexagonIcon, DownloadIcon, ArrowUpIcon, ExternalLinkIcon } from '@/components/Icons/Icons'
+import { useSearchParams, useRouter } from 'next/navigation'
 import styles from './character.module.css'
+import listStyles from '../characters.module.css'
+import kqmLogo from '../../media/kqm-favicon-no-flower.webp'
 
 const ELEMENT_COLORS: Record<string, string> = {
   Pyro: '#ef7a40', Hydro: '#31a2f4', Anemo: '#4ec99a',
@@ -46,7 +48,7 @@ interface BuildData {
 interface TalentLocale { name: string; description: string }
 
 interface TalentData {
-  type?: string; name?: string; icon?: string; description?: string
+  type?: string; name?: string; icon?: string; videoUrl?: string; description?: string
   table?: { label: string; values: string[] }[]
 }
 
@@ -68,11 +70,20 @@ interface PhaseGroup {
   materials: { itemSlug?: string; name: string; quantity: number }[]
 }
 
+interface TravelerVariant {
+  element: string
+  talents?: TalentData[]
+  builds?: BuildData[]
+  talentMaterials?: MaterialRef[]
+  talentLevelCosts?: PhaseGroup[]
+}
+
 interface CharacterData {
   slug: string; name: string; namePt?: string; nameJa?: string; nameZh?: string
   element: string; weaponType: string; rarity: number
   region?: string; regionPt?: string; regionJa?: string; regionZh?: string
   thumbnail?: string; splashArt?: string; galleryImages?: string[]
+  thumbnailAlt?: string; splashArtAlt?: string
   description?: string; descriptionPt?: string; descriptionJa?: string; descriptionZh?: string
   constellation?: string; constellationPt?: string; ascensionStat?: string
   birthday?: string
@@ -87,6 +98,11 @@ interface CharacterData {
   ascensionPhases?: PhaseGroup[]
   talentLevelCosts?: PhaseGroup[]
   builds?: BuildData[]; talents?: TalentData[]
+  buildGuide?: {
+    content?: string; contentPt?: string; contentJa?: string; contentZh?: string
+    source?: string; sourceUrl?: string; authors?: string[]
+  }
+  variants?: TravelerVariant[]
 }
 
 interface TeamChar {
@@ -104,7 +120,8 @@ interface Props {
   allChars?: TeamChar[]
 }
 
-type TabKey = 'overview' | 'stats' | 'talentos' | 'constelacoes' | 'materiais' | 'builds'
+type TabKey = 'overview' | 'stats' | 'talentos' | 'constelacoes' | 'materiais' | 'builds' | 'evolve'
+const VALID_TABS: TabKey[] = ['overview', 'stats', 'talentos', 'constelacoes', 'materiais', 'builds', 'evolve']
 
 const HEX_POS = [
   { left: '50%', top: '11%' },
@@ -132,15 +149,58 @@ function downloadMedia(url: string, filename: string) {
 
 export default function CharacterPageClient({ ch, weapons, artifacts, materials, mobs = [], allChars = [] }: Props) {
   const { lang, t } = useLanguage()
-  const [tab, setTab] = useState<TabKey>('overview')
+  const searchParams = useSearchParams()
+
+  const getTabFromParams = useCallback(() => {
+    const raw = searchParams.get('tab')
+    return VALID_TABS.includes(raw as TabKey) ? raw as TabKey : 'overview'
+  }, [searchParams])
+
+  const [tab, setTab] = useState<TabKey>(getTabFromParams)
+
+  useEffect(() => { setTab(getTabFromParams()) }, [getTabFromParams])
   const [selectedCons, setSelectedCons] = useState(0)
   const [selectedBuild, setSelectedBuild] = useState(0)
+  const [evolveAscFrom, setEvolveAscFrom] = useState(0)
+  const [evolveAscTo, setEvolveAscTo] = useState(() => Math.min(6, ch.ascensionPhases?.length ?? 6))
+  const [evolveSkillFroms, setEvolveSkillFroms] = useState<number[]>([1, 1, 1])
+  const [evolveSkillTos, setEvolveSkillTos] = useState<number[]>([10, 10, 10])
+  const [evolveSkillEnabled, setEvolveSkillEnabled] = useState<boolean[]>([true, true, true])
   const [lightbox, setLightbox] = useState<number | null>(null)
   const [galleryMounted, setGalleryMounted] = useState(false)
+  const [guideOpen, setGuideOpen] = useState(false)
+  const [guideEverOpened, setGuideEverOpened] = useState(false)
+  const [guideLoaded, setGuideLoaded] = useState(false)
   const contentRef = useRef<HTMLDivElement>(null)
   const galleryTrackRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => { setGalleryMounted(true) }, [])
+  useEffect(() => { if (tab !== 'builds') setGuideOpen(false) }, [tab])
+
+  const router = useRouter()
+
+  const [activeElement, setActiveElementState] = useState<string>(() => {
+    const param = searchParams.get('element')
+    return param ?? (ch.variants?.[0]?.element.toLowerCase() ?? 'anemo')
+  })
+
+  const [activeGender, setActiveGenderState] = useState<'male' | 'female'>(() => {
+    return searchParams.get('gender') === 'female' ? 'female' : 'male'
+  })
+
+  function setElement(el: string) {
+    setActiveElementState(el)
+    const params = new URLSearchParams(searchParams.toString())
+    params.set('element', el)
+    router.replace(`?${params.toString()}`, { scroll: false })
+  }
+
+  function setGender(g: 'male' | 'female') {
+    setActiveGenderState(g)
+    const params = new URLSearchParams(searchParams.toString())
+    params.set('gender', g)
+    router.replace(`?${params.toString()}`, { scroll: false })
+  }
 
   useEffect(() => {
     if (lightbox === null) return
@@ -194,7 +254,24 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
     rarity: moraMat.rarity ?? 1,
     description: moraMat.description,
   } : undefined
-  const elColor = ELEMENT_COLORS[ch.element] ?? '#888'
+  const isTraveler = ch.slug === 'traveler'
+  const activeVariant = isTraveler
+    ? (ch.variants?.find(v => v.element.toLowerCase() === activeElement) ?? ch.variants?.[0])
+    : undefined
+  const effectiveTalents      = isTraveler ? (activeVariant?.talents      ?? []) : (ch.talents      ?? [])
+  const effectiveBuilds       = isTraveler ? (activeVariant?.builds       ?? []) : (ch.builds       ?? [])
+  const effectiveTalentMats   = isTraveler ? (activeVariant?.talentMaterials  ?? []) : (ch.talentMaterials  ?? [])
+  const effectiveTalentCosts  = isTraveler ? (activeVariant?.talentLevelCosts ?? []) : (ch.talentLevelCosts ?? [])
+  const combatTalents = effectiveTalents.filter(t => t.type !== 'Passive')
+  const displayElement   = isTraveler ? (activeVariant?.element ?? ch.element) : ch.element
+  const displayThumbnail = isTraveler
+    ? (activeGender === 'female' ? (ch.thumbnailAlt ?? ch.thumbnail) : ch.thumbnail)
+    : ch.thumbnail
+  const displaySplash    = isTraveler
+    ? (activeGender === 'female' ? (ch.splashArtAlt ?? ch.splashArt) : ch.splashArt)
+    : ch.splashArt
+
+  const elColor = ELEMENT_COLORS[displayElement] ?? '#888'
   const is5Star = ch.rarity === 5
 
   const splashBlurDataUrl = `data:image/svg+xml;base64,${btoa(
@@ -222,6 +299,7 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
   }
 
   function localeTalent(i: number): TalentLocale | undefined {
+    if (isTraveler) return undefined
     const arr = lang === 'pt' ? ch.talentsPt : lang === 'ja' ? ch.talentsJa : lang === 'zh' ? ch.talentsZh : undefined
     return arr?.[i]
   }
@@ -481,6 +559,32 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
 
   const CHAR_PHASE_LABELS = ['20+', '40+', '50+', '60+', '70+', '80+']
 
+  const EVOLVE_ASC_LABELS = [
+    t({ en: 'Start (Lv. 1)',   pt: 'Início (Nv. 1)',   ja: '初期（Lv.1）',        zh: '初始（1级）'  }),
+    t({ en: 'Ph. 1 (Lv. 40)', pt: 'Fase 1 (Nv. 40)', ja: 'フェーズ1（Lv.40）',   zh: '阶段1（40级）' }),
+    t({ en: 'Ph. 2 (Lv. 50)', pt: 'Fase 2 (Nv. 50)', ja: 'フェーズ2（Lv.50）',   zh: '阶段2（50级）' }),
+    t({ en: 'Ph. 3 (Lv. 60)', pt: 'Fase 3 (Nv. 60)', ja: 'フェーズ3（Lv.60）',   zh: '阶段3（60级）' }),
+    t({ en: 'Ph. 4 (Lv. 70)', pt: 'Fase 4 (Nv. 70)', ja: 'フェーズ4（Lv.70）',   zh: '阶段4（70级）' }),
+    t({ en: 'Ph. 5 (Lv. 80)', pt: 'Fase 5 (Nv. 80)', ja: 'フェーズ5（Lv.80）',   zh: '阶段5（80级）' }),
+    t({ en: 'Ph. 6 (Lv. 90)', pt: 'Fase 6 (Nv. 90)', ja: 'フェーズ6（Lv.90）',   zh: '阶段6（90级）' }),
+  ]
+
+  const evolveCost = (() => {
+    const sections: PhaseGroup[] = []
+    if (ch.ascensionPhases && evolveAscTo > evolveAscFrom) {
+      sections.push(...ch.ascensionPhases.slice(evolveAscFrom, evolveAscTo))
+    }
+    combatTalents.forEach((_, i) => {
+      if (!(evolveSkillEnabled[i] ?? true)) return
+      const from = evolveSkillFroms[i] ?? 1
+      const to   = evolveSkillTos[i]  ?? 1
+      if (effectiveTalentCosts.length > 0 && to > from) {
+        sections.push(...effectiveTalentCosts.slice(from - 1, to - 1))
+      }
+    })
+    return buildTotal(sections)
+  })()
+
   const mergedStatsRows = (() => {
     if (!ch.statTable?.length) return null
     const levelRow = ch.statTable.find(r => r.label === 'Level') ?? ch.statTable[0]
@@ -500,13 +604,16 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
     })
   })()
 
+  const hasEvolveData = (ch.ascensionPhases?.length ?? 0) > 0 || effectiveTalentCosts.length > 0
+
   const tabs: { key: TabKey; label: LangMap }[] = [
     { key: 'overview',    label: UI.char_tab_overview      },
     { key: 'stats',       label: UI.char_tab_stats         },
     { key: 'talentos',    label: UI.char_tab_talents       },
     ...(ch.constellations?.length ? [{ key: 'constelacoes' as TabKey, label: UI.char_tab_constellations }] : []),
     { key: 'materiais',   label: UI.char_tab_materials     },
-    ...(ch.builds?.length ? [{ key: 'builds' as TabKey,    label: UI.char_tab_builds }] : []),
+    ...(effectiveBuilds.length ? [{ key: 'builds' as TabKey, label: UI.char_tab_builds }] : []),
+    ...(hasEvolveData ? [{ key: 'evolve' as TabKey, label: UI.char_tab_evolve }] : []),
   ]
 
   const MOBILE_LABELS: Record<TabKey, LangMap> = {
@@ -516,20 +623,22 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
     constelacoes: { en: 'Cons.',   pt: 'Cons.',   ja: '命座',   zh: '命座'  },
     materiais:    { en: 'Mats.',   pt: 'Mats.',   ja: '素材',   zh: '素材'  },
     builds:       { en: 'Builds',  pt: 'Builds',  ja: 'ビルド', zh: '配装'  },
+    evolve:       { en: 'Evolve',  pt: 'Evoluir', ja: '育成',   zh: '培养'  },
   }
 
   const TAB_ICONS: Record<TabKey, React.ReactNode> = {
-    overview:     <CharacterIcon      className={styles.tabIcon} />,
-    stats:        <TierListIcon       className={styles.tabIcon} />,
-    talentos:     <SparkleIcon        className={styles.tabIcon} />,
-    constelacoes: <Hexagon            className={styles.tabIcon} strokeWidth={1.75} />,
-    materiais:    <GemIcon            className={styles.tabIcon} />,
-    builds:       <WeaponIcon         className={styles.tabIcon} />,
+    overview:     <CharacterIcon className={styles.tabIcon} />,
+    stats:        <TierListIcon  className={styles.tabIcon} />,
+    talentos:     <SparkleIcon   className={styles.tabIcon} />,
+    constelacoes: <HexagonIcon   className={styles.tabIcon} strokeWidth={1.75} />,
+    materiais:    <GemIcon       className={styles.tabIcon} />,
+    builds:       <WeaponIcon    className={styles.tabIcon} />,
+    evolve:       <ArrowUpIcon   className={styles.tabIcon} />,
   }
 
   const galleryItems = [
-    ch.thumbnail ? { src: ch.thumbnail, label: t({ pt: 'Retrato', en: 'Portrait', ja: 'サムネイル', zh: '头像' }), file: `${ch.slug}-thumbnail`, wide: false } : null,
-    ch.splashArt  ? { src: ch.splashArt,  label: t({ pt: 'Arte Splash', en: 'Splash Art', ja: 'スプラッシュアート', zh: '立绘' }), file: `${ch.slug}-splash`, wide: true  } : null,
+    displayThumbnail ? { src: displayThumbnail, label: t({ pt: 'Retrato', en: 'Portrait', ja: 'サムネイル', zh: '头像' }), file: `${ch.slug}${isTraveler ? `-${activeGender}` : ''}-thumbnail`, wide: false } : null,
+    displaySplash    ? { src: displaySplash,    label: t({ pt: 'Arte Splash', en: 'Splash Art', ja: 'スプラッシュアート', zh: '立绘' }), file: `${ch.slug}${isTraveler ? `-${activeGender}` : ''}-splash`, wide: true } : null,
     ...(ch.galleryImages ?? []).filter(Boolean).map((src, i) => ({
       src,
       label: t({ pt: `Promo ${i + 1}`, en: `Promo ${i + 1}`, ja: `プロモ${i + 1}`, zh: `宣传图${i + 1}` }),
@@ -542,6 +651,221 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
     const track = galleryTrackRef.current
     if (!track) return
     track.scrollBy({ left: dir * track.clientWidth * 0.85, behavior: 'smooth' })
+  }
+
+  function resolveCraftEquiv(name: string, qty: number): string {
+    const localMat = (englishName: string) => {
+      const r = materials.find((m: any) => m.name === englishName)
+      return r ? entityName(r.name, r.namePt, r.nameJa, r.nameZh) : englishName
+    }
+
+    const GEM_TIERS = ['Sliver', 'Fragment', 'Chunk', 'Gemstone']
+    const gemMatch = name.match(/^(.+?)\s+(Sliver|Fragment|Chunk|Gemstone)$/)
+    if (gemMatch) {
+      const family = gemMatch[1]
+      const tierIdx = GEM_TIERS.indexOf(gemMatch[2])
+      const parts: string[] = []
+      for (let i = tierIdx - 1; i >= 0; i--) {
+        parts.push(`${qty * Math.pow(3, tierIdx - i)}× ${localMat(`${family} ${GEM_TIERS[i]}`)}`)
+      }
+      return parts.join(' · ')
+    }
+
+    const BOOK_PREFIXES = ['Teachings of', 'Guide to', 'Philosophies of']
+    const bookMatch = name.match(/^(Teachings of|Guide to|Philosophies of)\s+(.+)$/)
+    if (bookMatch) {
+      const series = bookMatch[2]
+      const tierIdx = BOOK_PREFIXES.indexOf(bookMatch[1])
+      const parts: string[] = []
+      for (let i = tierIdx - 1; i >= 0; i--) {
+        parts.push(`${qty * Math.pow(3, tierIdx - i)}× ${localMat(`${BOOK_PREFIXES[i]} ${series}`)}`)
+      }
+      return parts.join(' · ')
+    }
+
+    return ''
+  }
+
+  function generatePDF() {
+    if (evolveCost.mora === 0 && evolveCost.mats.length === 0) return
+
+    const origin = window.location.origin
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    const imgTag = (thumb: string | undefined) =>
+      thumb ? `<img src="${origin}${esc(thumb)}" width="22" height="22" class="mat-img" alt="" />` : '<span class="mat-img-placeholder"></span>'
+
+    const upgradeLines: string[] = []
+    if (evolveAscTo > evolveAscFrom) {
+      upgradeLines.push(`${esc(t(UI.char_asc_mats))}: ${esc(EVOLVE_ASC_LABELS[evolveAscFrom])} → ${esc(EVOLVE_ASC_LABELS[evolveAscTo])}`)
+    }
+    combatTalents.forEach((tal, i) => {
+      if (!(evolveSkillEnabled[i] ?? true)) return
+      const from = evolveSkillFroms[i] ?? 1
+      const to   = evolveSkillTos[i]  ?? 10
+      if (to <= from) return
+      const talName = (isTraveler ? undefined : localeTalent(i))?.name ?? tal.name ?? `Skill ${i + 1}`
+      upgradeLines.push(`${esc(talName)}: Lv. ${from} → Lv. ${to}`)
+    })
+
+    const matRows: string[] = []
+    if (evolveCost.mora > 0) {
+      matRows.push(`
+        <tr class="mora-row">
+          <td class="mat-name">${imgTag(moraMat?.thumbnail)}Mora</td>
+          <td class="num">${evolveCost.mora.toLocaleString()}</td>
+          <td></td>
+          <td class="check"></td>
+          <td class="check"></td>
+        </tr>`)
+    }
+    evolveCost.mats.forEach(mat => {
+      const resolved = materials.find((m: any) => m.slug === mat.itemSlug || m.name === mat.name)
+      const dispName = resolved
+        ? entityName(resolved.name, resolved.namePt, resolved.nameJa, resolved.nameZh)
+        : mat.name
+      const equiv = resolveCraftEquiv(mat.name, mat.quantity)
+      matRows.push(`
+        <tr${equiv ? ' class="craft-row"' : ''}>
+          <td class="mat-name">${imgTag(resolved?.thumbnail)}${esc(dispName)}</td>
+          <td class="num">${mat.quantity}</td>
+          <td class="equiv">${equiv ? esc(equiv) : ''}</td>
+          <td class="check"></td>
+          <td class="check"></td>
+        </tr>`)
+    })
+
+    const sectionLabel = (k: string) => esc(t({
+      en: k === 'upgrades' ? 'Upgrades Selected'       : 'Materials Checklist',
+      pt: k === 'upgrades' ? 'Upgrades Selecionados'   : 'Checklist de Materiais',
+      ja: k === 'upgrades' ? '育成内容'                : '素材チェックリスト',
+      zh: k === 'upgrades' ? '选择的培养内容'          : '素材清单',
+    }))
+
+    const thMat  = esc(t(UI.char_materials))
+    const thQty  = esc(t({ en: 'Required', pt: 'Necessário', ja: '必要数', zh: '所需' }))
+    const thEquiv= esc(t({ en: 'Lower-tier equivalents (craftable)', pt: 'Equivalentes craftáveis', ja: '下位素材換算', zh: '低阶换算' }))
+    const thHave = esc(t({ en: 'Have', pt: 'Tenho', ja: '所持', zh: '已有' }))
+    const thNeed = esc(t({ en: 'Still Need', pt: 'Falta', ja: '不足', zh: '还需' }))
+    const craftNote = esc(t({
+      en: '* 3 lower-tier materials of the same type can be crafted into 1 higher-tier at the Crafting Bench.',
+      pt: '* 3 materiais de tier inferior do mesmo tipo podem ser combinados em 1 tier superior na Bancada de Síntese.',
+      ja: '* 同種の低ランク素材3個を調合台で高ランク素材1個に変換できます。',
+      zh: '* 相同类型低品质素材×3 可在合成台合成为高品质×1。',
+    }))
+
+    const html = `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8" />
+<title>${esc(localName)} — Evolve Checklist</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    font-size: 11pt;
+    color: #111;
+    background: #fff;
+    padding: 18mm 15mm 14mm;
+  }
+  .accent-bar { height: 5px; background: ${elColor}; border-radius: 2px; margin-bottom: 14px; }
+  h1 { font-size: 22pt; font-weight: 800; color: #000; line-height: 1.1; margin-bottom: 4px; }
+  .subtitle { font-size: 10pt; color: #666; margin-bottom: 22px; letter-spacing: 0.04em; }
+
+  .section { margin-top: 18px; }
+  .section-title {
+    font-size: 7.5pt; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.12em; color: ${elColor};
+    border-bottom: 2px solid ${elColor};
+    padding-bottom: 4px; margin-bottom: 10px;
+  }
+  .upgrades { list-style: none; padding: 0; }
+  .upgrades li {
+    font-size: 10pt; line-height: 1.9; padding-left: 14px; position: relative; color: #222;
+  }
+  .upgrades li::before { content: '•'; position: absolute; left: 0; color: ${elColor}; font-weight: 700; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 10pt; }
+  thead th {
+    background: #f2f2f2; color: #555;
+    font-size: 8pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em;
+    padding: 7px 9px; text-align: left;
+    border: 1px solid #ccc;
+  }
+  tbody td { padding: 7px 9px; border: 1px solid #ddd; vertical-align: middle; }
+  tbody tr:nth-child(even) td { background: #fafafa; }
+  tbody tr.mora-row td { color: #9a7820; font-weight: 600; }
+  tbody tr.craft-row td { background: #fffbf0 !important; }
+
+  td.num { text-align: right; font-variant-numeric: tabular-nums; width: 72px; white-space: nowrap; }
+  td.equiv { font-size: 8.5pt; color: #7a6020; line-height: 1.5; }
+  td.check { width: 64px; text-align: center; color: #bbb; }
+  td.check::after { content: '___'; font-size: 9pt; letter-spacing: 3px; }
+  td.mat-name { display: flex; align-items: center; gap: 8px; }
+  .mat-img { width: 22px; height: 22px; object-fit: contain; border-radius: 3px; flex-shrink: 0; }
+  .mat-img-placeholder { width: 22px; height: 22px; flex-shrink: 0; display: inline-block; }
+
+  .footer {
+    margin-top: 18px; padding-top: 10px;
+    border-top: 1px solid #e0e0e0;
+    font-size: 8pt; color: #aaa; line-height: 1.6;
+  }
+
+  @media print {
+    @page { size: A4 portrait; margin: 14mm 12mm; }
+    body { padding: 0; }
+    .accent-bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    thead th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tbody tr.craft-row td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .mat-img { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+  <div class="accent-bar"></div>
+  <h1>${esc(localName)}</h1>
+  <div class="subtitle">${esc(displayElement)} &nbsp;·&nbsp; ${'★'.repeat(ch.rarity)}</div>
+
+  <div class="section">
+    <div class="section-title">${sectionLabel('upgrades')}</div>
+    <ul class="upgrades">
+      ${upgradeLines.map(l => `<li>${l}</li>`).join('\n      ')}
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">${sectionLabel('mats')}</div>
+    <table>
+      <thead>
+        <tr>
+          <th>${thMat}</th>
+          <th style="text-align:right">${thQty}</th>
+          <th>${thEquiv}</th>
+          <th style="text-align:center">${thHave}</th>
+          <th style="text-align:center">${thNeed}</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${matRows.join('\n        ')}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    <p>${craftNote}</p>
+    <p style="margin-top:4px">teyvat.vitoraltmann.dev</p>
+  </div>
+
+  <script>
+    window.onload = function() { window.print(); }
+  <\/script>
+</body>
+</html>`
+
+    const win = window.open('', '_blank', 'width=860,height=960,menubar=no,toolbar=no')
+    if (!win) return
+    win.document.open()
+    win.document.write(html)
+    win.document.close()
   }
 
   return (
@@ -558,10 +882,10 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
         <div className={styles.heroGradient} aria-hidden="true" />
         <div className={styles.heroBottomFade} aria-hidden="true" />
 
-        {ch.splashArt && (
+        {displaySplash && (
           <div className={styles.splashOverlay} aria-hidden="true">
             <Image
-              src={ch.splashArt}
+              src={displaySplash}
               alt=""
               fill
               sizes="(max-width: 768px) 100vw, 72vw"
@@ -582,7 +906,7 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
           <div className={styles.heroContent}>
             <div className={styles.topRow}>
               <span className={styles.elementChip} style={{ background: `${elColor}20`, color: elColor, border: `1px solid ${elColor}50` }}>
-                {ch.element}
+                {displayElement}
               </span>
               <span className={styles.rarityChip} style={{ color: is5Star ? 'var(--color-gold)' : '#8b7bc8' }}>
                 {Array.from({ length: ch.rarity }).map((_, i) => <StarIcon key={i} size={13} />)}
@@ -609,6 +933,41 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
                 </div>
               ))}
             </dl>
+
+            {/* Traveler element + gender picker */}
+            {isTraveler && (
+              <div className={styles.travelerPicker}>
+                <div className={listStyles.chips}>
+                  {ch.variants?.map(v => {
+                    const vElColor = ELEMENT_COLORS[v.element] ?? '#888'
+                    const isActive = activeElement === v.element.toLowerCase()
+                    return (
+                      <button
+                        key={v.element}
+                        className={`${listStyles.chip} ${isActive ? listStyles.chipActive : ''}`}
+                        style={isActive ? { background: `color-mix(in srgb, ${vElColor} 15%, var(--color-surface-2))`, borderColor: `color-mix(in srgb, ${vElColor} 50%, var(--color-border))`, color: vElColor } : {}}
+                        onClick={() => setElement(v.element.toLowerCase())}
+                        aria-pressed={isActive}
+                      >
+                        {v.element}
+                      </button>
+                    )
+                  })}
+                </div>
+                <div className={listStyles.chips}>
+                  {(['male', 'female'] as const).map(g => (
+                    <button
+                      key={g}
+                      className={`${listStyles.chip} ${activeGender === g ? listStyles.chipActive : ''}`}
+                      onClick={() => setGender(g)}
+                      aria-pressed={activeGender === g}
+                    >
+                      {g === 'male' ? 'Aether' : 'Lumine'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -807,7 +1166,7 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
                     <span className={styles.lightboxCount}>{lightbox + 1} / {galleryItems.length}</span>
                   </div>
                   <button className={styles.lightboxDlBtn} onClick={() => downloadMedia(galleryItems[lightbox].src, galleryItems[lightbox].file)}>
-                    <Download size={14} strokeWidth={2.5} />
+                    <DownloadIcon size={14} strokeWidth={2.5} />
                     {t({ pt: 'Baixar', en: 'Download', ja: 'DL', zh: '下载' })}
                   </button>
                 </div>
@@ -821,7 +1180,7 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
 
       {/* ══════════ STATS TAB ══════════ */}
       {tab === 'stats' && (
-        <div className="container" style={{ paddingTop: 'var(--space-10)', paddingBottom: 'var(--space-16)' }}>
+        <div className="container" style={{ paddingTop: 'var(--space-10)', paddingBottom: 'var(--space-16)', '--el': elColor } as React.CSSProperties}>
           <h2 className={styles.sectionTitle} style={{ marginBottom: 'var(--space-6)' }}>{t(UI.char_asc_stats)}</h2>
 
           {mergedStatsRows ? (() => {
@@ -834,8 +1193,8 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
                   <thead>
                     <tr>
                       <th className={styles.mergedLevelCol}>{t(UI.char_level)}</th>
-                      {statLabels.map(lbl => (
-                        <th key={lbl} className={styles.mergedStatCol}>{lbl}</th>
+                      {statLabels.map((lbl, idx) => (
+                        <th key={idx} className={styles.mergedStatCol}>{lbl}</th>
                       ))}
                       {hasAscCols && <th className={styles.mergedMoraCol}>Mora</th>}
                       {hasAscCols && <th className={styles.mergedMatsCol}>{t(UI.char_materials)}</th>}
@@ -887,7 +1246,7 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
                         </td>
                         <td className={styles.mergedMatsCol}>
                           <div className={styles.mergedChipRow}>
-                            {ascTotal.mats.map((mat, j) => resolveChip(mat, j))}
+                            {ascTotal.mats.map((mat, j) => resolveChip(mat, j, true))}
                           </div>
                         </td>
                       </tr>
@@ -903,12 +1262,12 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
       )}
 
       {/* ══════════ TALENTS TAB ══════════ */}
-      {tab === 'talentos' && (ch.talents?.length ?? 0) > 0 && (
+      {tab === 'talentos' && effectiveTalents.length > 0 && (
         <section className="container" style={{ paddingTop: 'var(--space-10)', paddingBottom: 'var(--space-16)' }} aria-labelledby="talents-h">
           <h2 id="talents-h" className={styles.sectionTitle}>{t(UI.char_tab_talents)}</h2>
 
           <div className={styles.talentsGrid}>
-            {ch.talents!.map((talent, i) => {
+            {effectiveTalents.map((talent, i) => {
               const loc = localeTalent(i)
               const localName = loc?.name ?? talent.name ?? ''
               const localDesc = loc?.description || talent.description || ''
@@ -927,6 +1286,17 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
                       <h3 className={styles.talentName}>{localName}</h3>
                     </div>
                   </div>
+                  {talent.videoUrl && (
+                    <video
+                      src={talent.videoUrl}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      className={styles.talentVideo}
+                      aria-label={localName}
+                    />
+                  )}
                   {localDesc && (
                     <div className={`${styles.talentDesc} selectable`}>
                       <ReactMarkdown components={richMdComponents}>{localDesc}</ReactMarkdown>
@@ -934,7 +1304,10 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
                   )}
                   {(talent.table?.length ?? 0) > 0 && (
                     <details className={styles.talentTableWrap}>
-                      <summary className={styles.talentTableSummary}>{t(UI.char_view_skill)}</summary>
+                      <summary className={styles.talentTableSummary}>
+                        <ChevronDownIcon size={13} className={styles.summaryChevron} strokeWidth={2.5} />
+                        {t(UI.char_view_skill)}
+                      </summary>
                       <div className={styles.talentTableInner}>
                         <table className={styles.talentTable}>
                           <thead>
@@ -966,30 +1339,15 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
         </section>
       )}
 
-      {tab === 'talentos' && !(ch.talents?.length) && (
+      {tab === 'talentos' && effectiveTalents.length === 0 && (
         <div className="container" style={{ paddingTop: 'var(--space-10)', paddingBottom: 'var(--space-16)' }}>
           <p style={{ color: 'var(--text-muted)' }}>{t(UI.char_no_talents)}</p>
         </div>
       )}
 
-      {/* ── Talent level costs (shown at bottom of Talents tab) ── */}
-      {tab === 'talentos' && (ch.talentLevelCosts?.length ?? 0) > 0 && (
-        <section className="container" style={{ paddingTop: 'var(--space-4)', paddingBottom: 'var(--space-16)' }}>
-          <h2 className={styles.sectionTitle} style={{ marginBottom: 'var(--space-2)' }}>
-            {t(UI.char_talent_costs)}
-          </h2>
-          <p className={styles.sectionSub}>{t(UI.char_mats_per_lvl)}</p>
-          {renderMatTable(
-            ch.talentLevelCosts!,
-            e => t(`Nv. ${e.level}`, `Lv. ${e.level}`),
-            t(UI.char_total_lv10),
-          )}
-        </section>
-      )}
-
       {/* ══════════ MATERIALS TAB ══════════ */}
       {tab === 'materiais' && (
-        <div className="container" style={{ paddingTop: 'var(--space-10)', paddingBottom: 'var(--space-16)' }}>
+        <div className="container" style={{ paddingTop: 'var(--space-10)', paddingBottom: 'var(--space-16)', '--el': elColor } as React.CSSProperties}>
 
           {/* ── Ascension Materials ── */}
           <section aria-labelledby="asc-mats-h">
@@ -1011,19 +1369,19 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
           </section>
 
           {/* ── Talent Materials ── */}
-          {((ch.talentLevelCosts?.length ?? 0) > 0 || (ch.talentMaterials?.length ?? 0) > 0) && (
+          {(effectiveTalentCosts.length > 0 || effectiveTalentMats.length > 0) && (
             <section aria-labelledby="tal-mats-h" style={{ marginTop: 'var(--space-10)' }}>
               <h2 id="tal-mats-h" className={styles.sectionTitle}>{t(UI.char_talent_mats)}</h2>
               <p className={styles.sectionSub}>{t(UI.char_cost_per_lvl)}</p>
-              {(ch.talentLevelCosts?.length ?? 0) > 0 ? (
+              {effectiveTalentCosts.length > 0 ? (
                 renderMatTable(
-                  ch.talentLevelCosts!,
+                  effectiveTalentCosts,
                   e => t(`Nv. ${e.level}`, `Lv. ${e.level}`),
                   t(UI.char_total_lv10),
                 )
               ) : (
                 <div className={styles.weaponList}>
-                  {ch.talentMaterials!.map((mat, i) => resolveChip(mat, i))}
+                  {effectiveTalentMats.map((mat, i) => resolveChip(mat, i))}
                 </div>
               )}
             </section>
@@ -1126,8 +1484,8 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
       )}
 
       {/* ══════════ BUILDS TAB ══════════ */}
-      {tab === 'builds' && (ch.builds?.length ?? 0) > 0 && (() => {
-        const builds = ch.builds!
+      {tab === 'builds' && effectiveBuilds.length > 0 && (() => {
+        const builds = effectiveBuilds
         const build = builds[selectedBuild] ?? builds[0]
 
         function resolveArtifact(aName: string): ItemData | undefined {
@@ -1341,17 +1699,318 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
               {/* Notes — collapsible */}
               {(build.notesPt ?? build.notes) && (
                 <details className={styles.buildNotesWrap}>
-                  <summary className={styles.buildNotesSummary}>{t('Notas', 'Notes')}</summary>
+                  <summary className={styles.buildNotesSummary}>
+                    <ChevronDownIcon size={13} className={styles.summaryChevron} strokeWidth={2.5} />
+                    {t('Notas', 'Notes')}
+                  </summary>
                   <p className={`${styles.buildNote} selectable`}>{t(build.notesPt, build.notes)}</p>
                 </details>
               )}
 
             </div>{/* end buildPanel */}
+
           </section>
         )
       })()}
 
+      {/* ══════════ EVOLVE TAB ══════════ */}
+      {tab === 'evolve' && (
+        <div className="container" style={{ paddingTop: 'var(--space-10)', paddingBottom: 'var(--space-16)' }}>
+          <h2 className={styles.sectionTitle}>{t(UI.char_tab_evolve)}</h2>
+          <p className={styles.sectionSub}>{t(UI.evolve_subtitle)}</p>
+
+          <div className={styles.evolveLayout}>
+            {/* ── Selection ── */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+
+              {/* Ascension */}
+              {(ch.ascensionPhases?.length ?? 0) > 0 && (
+                <div className={styles.evolveBlock}>
+                  <p className={styles.blockLabel}>{t(UI.char_asc_mats)}</p>
+                  <div className={styles.evolveRange}>
+                    <select
+                      className={styles.evolveSel}
+                      value={evolveAscFrom}
+                      onChange={e => {
+                        const v = Number(e.target.value)
+                        setEvolveAscFrom(v)
+                        if (evolveAscTo <= v) setEvolveAscTo(v + 1)
+                      }}
+                    >
+                      {Array.from({ length: ch.ascensionPhases!.length }, (_, i) => (
+                        <option key={i} value={i}>{EVOLVE_ASC_LABELS[i]}</option>
+                      ))}
+                    </select>
+                    <ArrowRightIcon size={13} style={{ flexShrink: 0, opacity: 0.45 }} />
+                    <select
+                      className={styles.evolveSel}
+                      value={evolveAscTo}
+                      onChange={e => setEvolveAscTo(Number(e.target.value))}
+                    >
+                      {Array.from({ length: ch.ascensionPhases!.length - evolveAscFrom }, (_, i) => {
+                        const v = evolveAscFrom + i + 1
+                        return <option key={v} value={v}>{EVOLVE_ASC_LABELS[v]}</option>
+                      })}
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {/* Skills */}
+              {effectiveTalentCosts.length > 0 && combatTalents.length > 0 && (
+                <div className={styles.evolveBlock}>
+                  <p className={styles.blockLabel}>{t(UI.evolve_skills)}</p>
+                  <div className={styles.evolveSkillList}>
+                    {combatTalents.map((tal, i) => {
+                      const talName = (isTraveler ? undefined : localeTalent(i))?.name ?? tal.name ?? `Skill ${i + 1}`
+                      const from    = evolveSkillFroms[i]   ?? 1
+                      const to      = evolveSkillTos[i]     ?? 10
+                      const enabled = evolveSkillEnabled[i] ?? true
+                      return (
+                        <div key={i} className={`${styles.evolveSkillRow} ${!enabled ? styles.evolveSkillDisabled : ''}`}>
+                          <button
+                            className={`${styles.evolveSkillToggle} ${enabled ? styles.evolveSkillToggleOn : ''}`}
+                            onClick={() => setEvolveSkillEnabled(prev => { const n = [...prev]; n[i] = !n[i]; return n })}
+                            aria-label={enabled ? 'Disable skill' : 'Enable skill'}
+                            aria-pressed={enabled}
+                          >
+                            <span className={styles.evolveToggleDot} />
+                          </button>
+                          {tal.icon && (
+                            <div className={styles.evolveSkillIcon}>
+                              <Image src={tal.icon} alt={talName} fill sizes="28px" style={{ objectFit: 'contain', padding: '2px' }} />
+                            </div>
+                          )}
+                          <span className={styles.evolveSkillName}>{talName}</span>
+                          <div className={`${styles.evolveRange} ${!enabled ? styles.evolveRangeDisabled : ''}`}>
+                            <select
+                              className={styles.evolveSel}
+                              value={from}
+                              disabled={!enabled}
+                              onChange={e => {
+                                const v = Number(e.target.value)
+                                setEvolveSkillFroms(prev => { const n = [...prev]; n[i] = v; return n })
+                                if (to <= v) setEvolveSkillTos(prev => { const n = [...prev]; n[i] = v + 1; return n })
+                              }}
+                            >
+                              {Array.from({ length: 9 }, (_, j) => (
+                                <option key={j + 1} value={j + 1}>Lv. {j + 1}</option>
+                              ))}
+                            </select>
+                            <ArrowRightIcon size={12} style={{ flexShrink: 0, opacity: 0.45 }} />
+                            <select
+                              className={styles.evolveSel}
+                              value={to}
+                              disabled={!enabled}
+                              onChange={e => setEvolveSkillTos(prev => { const n = [...prev]; n[i] = Number(e.target.value); return n })}
+                            >
+                              {Array.from({ length: 10 - from }, (_, j) => {
+                                const v = from + j + 1
+                                return <option key={v} value={v}>Lv. {v}</option>
+                              })}
+                            </select>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* ── Summary ── */}
+            <div className={styles.evolveSummary}>
+              <div className={styles.evolveSummaryHead}>
+                <p className={styles.blockLabel}>{t(UI.evolve_total)}</p>
+                {(evolveCost.mora > 0 || evolveCost.mats.length > 0) && (
+                  <button className={styles.evolvePrintBtn} onClick={() => generatePDF()}>
+                    <DownloadIcon size={13} />
+                    {t(UI.evolve_print)}
+                  </button>
+                )}
+              </div>
+
+              {evolveCost.mora === 0 && evolveCost.mats.length === 0 ? (
+                <p className={styles.evolveEmpty}>{t(UI.evolve_nothing)}</p>
+              ) : (
+                <>
+                  {evolveCost.mora > 0 && (
+                    <div className={styles.evolveMatRow}>
+                      <ItemChip name="Mora" index={0} item={moraItemData} inlineMode qty={evolveCost.mora.toLocaleString()} />
+                    </div>
+                  )}
+                  {evolveCost.mats.length > 0 && (
+                    <div className={styles.evolveMatChips}>
+                      {evolveCost.mats.map((mat, j) => resolveChip(mat, j))}
+                    </div>
+                  )}
+                  {evolveCost.mats.length > 0 && (
+                    <p className={styles.evolveCraftTip}>{t(UI.evolve_craft_tip)}</p>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* ── Print-only checklist ── */}
+          <div className={styles.evolvePrint}>
+            <p className={styles.evolvePrintTitle}>{localName} — {t(UI.evolve_print)}</p>
+            <p className={styles.evolvePrintMeta}>{displayElement} · {'★'.repeat(ch.rarity)}</p>
+
+            <div className={styles.evolvePrintSection}>
+              <p className={styles.evolvePrintSectionTitle}>{t({ en: 'Upgrades Selected', pt: 'Upgrades Selecionados', ja: '育成内容', zh: '选择的培养内容' })}</p>
+              <ul className={styles.evolvePrintList}>
+                {evolveAscTo > evolveAscFrom && (
+                  <li>{t(UI.char_asc_mats)}: {EVOLVE_ASC_LABELS[evolveAscFrom]} → {EVOLVE_ASC_LABELS[evolveAscTo]}</li>
+                )}
+                {combatTalents.map((tal, i) => {
+                  if (!(evolveSkillEnabled[i] ?? true)) return null
+                  const from = evolveSkillFroms[i] ?? 1
+                  const to   = evolveSkillTos[i]  ?? 10
+                  if (to <= from) return null
+                  const talName = (isTraveler ? undefined : localeTalent(i))?.name ?? tal.name ?? `Skill ${i + 1}`
+                  return <li key={i}>{talName}: Lv. {from} → Lv. {to}</li>
+                })}
+              </ul>
+            </div>
+
+            {(evolveCost.mora > 0 || evolveCost.mats.length > 0) && (
+              <div className={styles.evolvePrintSection}>
+                <p className={styles.evolvePrintSectionTitle}>{t(UI.evolve_total)}</p>
+                <table className={styles.evolvePrintTable}>
+                  <thead>
+                    <tr>
+                      <th>{t(UI.char_materials)}</th>
+                      <th>{t({ en: 'Required', pt: 'Necessário', ja: '必要数', zh: '所需' })}</th>
+                      <th>{t({ en: 'In Stock', pt: 'Tenho', ja: '所持数', zh: '已有' })}</th>
+                      <th>{t({ en: 'Still Need', pt: 'Falta', ja: '不足分', zh: '还需' })}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {evolveCost.mora > 0 && (
+                      <tr>
+                        <td>Mora</td>
+                        <td>{evolveCost.mora.toLocaleString()}</td>
+                        <td />
+                        <td />
+                      </tr>
+                    )}
+                    {evolveCost.mats.map((mat, j) => {
+                      const resolved = materials.find((m: any) => m.slug === mat.itemSlug || m.name === mat.name)
+                      const name = resolved
+                        ? entityName(resolved.name, resolved.namePt, resolved.nameJa, resolved.nameZh)
+                        : mat.name
+                      return (
+                        <tr key={j}>
+                          <td>{name}</td>
+                          <td>{mat.quantity}</td>
+                          <td />
+                          <td />
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       </div>{/* end tabPanel */}
+
+      {/* ══════════ KQM GUIDE SIDE TAB + DRAWER ══════════ */}
+      {ch.buildGuide?.sourceUrl && (
+        <>
+          {/* Fixed side tab — visible only on builds tab */}
+          <button
+            className={`${styles.kqmSideTab} ${tab === 'builds' ? styles.kqmSideTabVisible : ''} ${guideOpen ? styles.kqmSideTabOpen : ''}`}
+            style={{ '--el': elColor } as React.CSSProperties}
+            onClick={() => {
+              if (!guideOpen) setGuideEverOpened(true)
+              setGuideOpen(o => !o)
+            }}
+            aria-label={guideOpen ? 'Fechar guia' : 'Abrir guia KQM'}
+          >
+            {guideOpen
+              ? <XIcon size={15} strokeWidth={2.5} />
+              : <>
+                  <Image src={kqmLogo} alt="KQM" width={26} height={26} className={styles.kqmSideLogo} />
+                  <span className={styles.kqmSideLabel}>Guide</span>
+                  <ChevronLeftIcon size={11} strokeWidth={2.5} />
+                </>
+            }
+          </button>
+
+          {/* Drawer + backdrop (portal so it escapes any overflow:hidden) */}
+          {galleryMounted && createPortal(
+            <>
+              {/* Backdrop */}
+              <div
+                className={`${styles.guideBackdrop} ${guideOpen ? styles.guideBackdropOpen : ''}`}
+                onClick={() => setGuideOpen(false)}
+              />
+
+              {/* Panel */}
+              <div
+                className={`${styles.guideDrawer} ${guideOpen ? styles.guideDrawerOpen : ''}`}
+                style={{ '--el': elColor } as React.CSSProperties}
+              >
+                {/* Header */}
+                <div className={styles.guideDrawerHead}>
+                  <div className={styles.guideDrawerTitle}>
+                    <Image src={kqmLogo} alt="KQM" width={20} height={20} className={styles.kqmDrawerLogo} />
+                    <span>{ch.buildGuide!.source ?? 'Guide'}</span>
+                    {(ch.buildGuide!.authors?.length ?? 0) > 0 && (
+                      <span className={styles.guideDrawerAuthors}>
+                        — {ch.buildGuide!.authors!.join(', ')}
+                      </span>
+                    )}
+                  </div>
+                  <div className={styles.guideDrawerActions}>
+                    <a
+                      href={ch.buildGuide!.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.guideDrawerExtLink}
+                    >
+                      <ExternalLinkIcon size={12} strokeWidth={2} />
+                      {t({ en: 'Open tab', pt: 'Abrir aba', ja: '新しいタブ', zh: '新标签页' })}
+                    </a>
+                    <button
+                      className={styles.guideDrawerClose}
+                      onClick={() => setGuideOpen(false)}
+                      aria-label="Fechar"
+                    >
+                      <XIcon size={15} strokeWidth={2.5} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* iframe body — only injected after first open */}
+                <div className={styles.guideDrawerBody}>
+                  {!guideLoaded && (
+                    <div className={styles.guideDrawerLoading}>
+                      <span>{t({ en: 'Loading guide…', pt: 'Carregando guia…', ja: 'ガイドを読込中…', zh: '加载攻略中…' })}</span>
+                    </div>
+                  )}
+                  {guideEverOpened && (
+                    <iframe
+                      src={ch.buildGuide!.sourceUrl}
+                      className={`${styles.guideDrawerFrame} ${guideLoaded ? styles.guideDrawerFrameLoaded : ''}`}
+                      onLoad={() => setGuideLoaded(true)}
+                      sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
+                      title={`${ch.name} — ${ch.buildGuide!.source ?? 'Guide'}`}
+                    />
+                  )}
+                </div>
+              </div>
+            </>,
+            document.body
+          )}
+        </>
+      )}
+
     </div>
   )
 }

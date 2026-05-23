@@ -87,14 +87,14 @@
 
   /* Layout */
   --max-width:     1280px;
-  --navbar-height: 64px;
+  --navbar-height: 76px;   /* 64px bar + 12px island top offset */
   --bottom-nav-height: 0px;
 }
 
-/* Reduce navbar + enable bottom nav on mobile */
-@media (max-width: 768px) {
+/* Reduce navbar + enable bottom nav on tablet and mobile */
+@media (max-width: 1024px) {
   :root {
-    --navbar-height: 56px;
+    --navbar-height: 68px;   /* 56px bar + 12px island top offset */
     --bottom-nav-height: calc(56px + env(safe-area-inset-bottom, 0px));
   }
 }
@@ -110,6 +110,7 @@
   user-select: none;
   -webkit-user-select: none;
 }
+
 
 html {
   scroll-behavior: smooth;
@@ -130,7 +131,7 @@ body {
 }
 
 /* Bottom nav clearance — only when global nav is visible */
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   body:not(.has-char-detail) {
     padding-bottom: var(--bottom-nav-height);
   }
@@ -819,4 +820,65 @@ h1, h2, h3, h4, h5, h6 {
 @media (hover: none) {
   .card:hover::after    { display: none; }
   .glass-card:hover::after { display: none; }
+}
+
+/* ========================
+   CUSTOM CURSOR
+   Must be last — overrides cursor: pointer in CSS modules via !important.
+   Uses html + inherit pattern so children of interactive elements
+   automatically inherit the right cursor instead of getting the
+   default cursor from the * rule.
+======================== */
+@media (pointer: fine) {
+  /* 1. Default cursor on root — inherited by all elements */
+  html {
+    cursor: url('/cursors/dark-cursor.svg') 3 1, auto !important;
+    cursor: image-set(url('/cursors/dark-cursor.svg') 1x, url('/cursors/dark-cursor@2x.svg') 2x) 3 1, auto !important;
+  }
+
+  /* 2. All elements inherit from their parent unless overridden below */
+  *, *::before, *::after {
+    cursor: inherit !important;
+  }
+
+  /* 3. Interactive elements + ALL their descendants get the interaction cursor.
+        Children use inherit, so setting it on the parent is enough — but we
+        also list `el *` explicitly to beat same-specificity !important in modules. */
+  a,                                  a *,
+  button:not([disabled]),             button:not([disabled]) *,
+  [role="button"],                    [role="button"] *,
+  [role="tab"],                       [role="tab"] *,
+  [role="menuitem"],                  [role="menuitem"] *,
+  [role="option"],                    [role="option"] *,
+  [role="switch"],                    [role="switch"] *,
+  [role="checkbox"],                  [role="checkbox"] *,
+  input[type="button"],
+  input[type="submit"],
+  input[type="checkbox"],
+  input[type="radio"],
+  select,
+  label[for],
+  summary,
+  [tabindex]:not([tabindex="-1"]),    [tabindex]:not([tabindex="-1"]) * {
+    cursor: url('/cursors/dark-cursor-interaction.svg') 3 1, pointer !important;
+    cursor: image-set(url('/cursors/dark-cursor-interaction.svg') 1x, url('/cursors/dark-cursor-interaction@2x.svg') 2x) 3 1, pointer !important;
+  }
+
+  /* 4. Text inputs + selectable text areas */
+  input[type="text"],     input[type="text"] *,
+  input[type="search"],   input[type="search"] *,
+  input[type="email"],    input[type="email"] *,
+  input[type="password"], input[type="password"] *,
+  input[type="number"],   input[type="number"] *,
+  textarea,               textarea *,
+  .selectable,            .selectable * {
+    cursor: url('/cursors/dark-cursor.svg') 3 1, text !important;
+    cursor: image-set(url('/cursors/dark-cursor.svg') 1x, url('/cursors/dark-cursor@2x.svg') 2x) 3 1, text !important;
+  }
+
+  /* 5. Disabled elements */
+  button[disabled], input[disabled], select[disabled],
+  [aria-disabled="true"] {
+    cursor: not-allowed !important;
+  }
 }

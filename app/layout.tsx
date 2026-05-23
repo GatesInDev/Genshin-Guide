@@ -6,7 +6,11 @@ import Footer from '@/components/Footer/Footer'
 import NavigationProgress from '@/components/NavigationProgress/NavigationProgress'
 import { LanguageProvider } from '@/lib/LanguageContext'
 import { SettingsProvider } from '@/lib/SettingsContext'
+import { ConsentProvider } from '@/lib/ConsentContext'
 import ChangelogModal from '@/components/ChangelogModal/ChangelogModal'
+import ConsentBanner from '@/components/ConsentBanner/ConsentBanner'
+import AnalyticsLoader from '@/components/AnalyticsLoader'
+import ContextMenu from '@/components/ContextMenu/ContextMenu'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -55,15 +59,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={inter.variable} data-scroll-behavior="smooth">
       <body>
-        <LanguageProvider>
-          <SettingsProvider>
-            <NavigationProgress />
-            <Navbar />
-            <main style={{ paddingTop: 'var(--navbar-height)' }}>{children}</main>
-            <Footer />
-            <ChangelogModal />
-          </SettingsProvider>
-        </LanguageProvider>
+        <ConsentProvider>
+          <LanguageProvider>
+            <SettingsProvider>
+              <NavigationProgress />
+              <Navbar />
+              <main>{children}</main>
+              <Footer />
+              <ChangelogModal />
+              <ConsentBanner />
+              <AnalyticsLoader />
+              <ContextMenu />
+            </SettingsProvider>
+          </LanguageProvider>
+        </ConsentProvider>
       </body>
     </html>
   )

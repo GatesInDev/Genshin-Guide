@@ -6,8 +6,8 @@ import Image from 'next/image'
 import { useLanguage } from '@/lib/LanguageContext'
 import { UI } from '@/lib/uiStrings'
 import type { LangMap } from '@/lib/uiStrings'
-import { CRAFT_STATION_LABELS } from '@/lib/constants'
-import { GemIcon, FlaskIcon, HammerIcon, BoxIcon, SparkleIcon, MoraIcon } from '@/components/Icons/Icons'
+import { GemIcon, FlaskIcon, HammerIcon, BoxIcon, SparkleIcon, MoraIcon, ArrowRightIcon } from '@/components/Icons/Icons'
+import ItemChip, { type ItemData } from '@/components/ItemChip/ItemChip'
 import styles from './item.module.css'
 
 const RARITY_COLORS: Record<number, string> = {
@@ -21,6 +21,14 @@ const MOB_TYPE_LABEL: Record<string, LangMap> = {
   common: UI.mob_common,
   other:  UI.mob_other,
 }
+
+const STATION_LABELS: Record<string, LangMap> = {
+  crafting_bench:         UI.craft_bench,
+  forge:                  UI.craft_forge,
+  strongbox:              UI.craft_strongbox,
+  parametric_transformer: UI.craft_transformer,
+}
+
 
 const STATION_ICON_COMPONENTS: Record<string, React.ComponentType<{ size?: number }>> = {
   crafting_bench:         FlaskIcon,
@@ -58,14 +66,17 @@ export default function ItemDetailClient({ item, mobs, domains, craftItems }: Pr
   const domainMap = Object.fromEntries(domains.map((d: any) => [d.slug, d]))
   const itemMap   = Object.fromEntries(craftItems.map((i: any) => [i.slug, i]))
 
-  const hasObtain = (item.droppedBy?.length > 0) || domains.length > 0 || item.source
+  const hasObtain = (item.droppedBy?.length > 0) || domains.length > 0
   const hasCraft  = item.craftRecipes?.length > 0
 
   return (
     <div className={styles.page}>
       <div className={styles.header} style={{ '--rarity-color': rarityColor } as React.CSSProperties}>
         <div className="container">
-          <Link href="/items" className={styles.back}>{t(UI.item_back)}</Link>
+          <Link href="/items" className={styles.back}>
+            <ArrowRightIcon size={14} style={{ transform: 'rotate(180deg)' }} />
+            {t(UI.item_back)}
+          </Link>
 
           <div className={styles.hero}>
             {item.thumbnail ? (
@@ -88,7 +99,7 @@ export default function ItemDetailClient({ item, mobs, domains, craftItems }: Pr
         </div>
       </div>
 
-      <div className="container section">
+      <div className="container section" style={{ paddingTop: 'var(--space-6)' }}>
 
         {item.description && (
           <section className={styles.section}>
@@ -100,11 +111,6 @@ export default function ItemDetailClient({ item, mobs, domains, craftItems }: Pr
 
         {hasObtain && (
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>{t(UI.item_how_obtain)}</h2>
-            <div className="divider-gold" style={{ margin: 'var(--space-3) 0 var(--space-5)' }} />
-
-            {item.source && <p className={styles.sourceText}>{item.source}</p>}
-
             {item.droppedBy?.length > 0 && (
               <div className={styles.obtainGroup}>
                 <h3 className={styles.obtainLabel}>{t(UI.item_dropped_by)}</h3>
@@ -189,7 +195,7 @@ export default function ItemDetailClient({ item, mobs, domains, craftItems }: Pr
                       {(() => { const IC = STATION_ICON_COMPONENTS[recipe.station] ?? HammerIcon; return <IC size={16} /> })()}
                     </span>
                     <span className={styles.stationName}>
-                      {CRAFT_STATION_LABELS[recipe.station] ?? recipe.station}
+                      {STATION_LABELS[recipe.station] ? t(STATION_LABELS[recipe.station]) : recipe.station}
                     </span>
                     {(recipe.outputQuantity ?? 1) > 1 && (
                       <span className={styles.outputBadge}>×{recipe.outputQuantity}</span>
@@ -202,16 +208,28 @@ export default function ItemDetailClient({ item, mobs, domains, craftItems }: Pr
                       <div className={styles.inputChips}>
                         {recipe.inputs.map((inp: any, ii: number) => {
                           const ingItem = itemMap[inp.itemSlug]
+                          const itemData: ItemData | undefined = ingItem ? {
+                            kind:           'item',
+                            slug:           ingItem.slug,
+                            name:           ingItem.name,
+                            namePt:         ingItem.namePt,
+                            nameJa:         ingItem.nameJa,
+                            nameZh:         ingItem.nameZh,
+                            rarity:         ingItem.rarity,
+                            thumbnail:      ingItem.thumbnail,
+                            description:    ingItem.description,
+                            descriptionPt:  ingItem.descriptionPt,
+                            descriptionJa:  ingItem.descriptionJa,
+                            descriptionZh:  ingItem.descriptionZh,
+                          } : undefined
                           return (
-                            <Link key={ii} href={`/items/${inp.itemSlug}`} className={styles.inputChip}>
-                              {ingItem?.thumbnail && (
-                                <Image src={ingItem.thumbnail} alt={ingItem.name} width={28} height={28} className={styles.inputThumb} />
-                              )}
-                              <div>
-                                <span className={styles.inputName}>{ingItem?.name ?? inp.itemSlug}</span>
-                                <span className={styles.inputQty}>×{inp.quantity}</span>
-                              </div>
-                            </Link>
+                            <ItemChip
+                              key={ii}
+                              index={ii}
+                              name={ingItem?.name ?? inp.itemSlug}
+                              qty={String(inp.quantity)}
+                              item={itemData}
+                            />
                           )
                         })}
                       </div>
@@ -221,7 +239,14 @@ export default function ItemDetailClient({ item, mobs, domains, craftItems }: Pr
                   {(recipe.moraCost > 0 || recipe.craftingTime > 0) && (
                     <div className={styles.recipeMeta}>
                       {recipe.moraCost > 0 && (
-                        <span className={styles.metaTag}><MoraIcon size={14} /> {recipe.moraCost.toLocaleString()} Mora</span>
+                        <Link
+                          href="/items/mora"
+                          className={styles.moraLink}
+                          title={lang === 'pt' ? 'Ver item Mora' : 'View Mora item'}
+                        >
+                          <MoraIcon size={14} />
+                          {recipe.moraCost.toLocaleString()} Mora
+                        </Link>
                       )}
                       {recipe.craftingTime > 0 && (
                         <span className={styles.metaTag}>{formatMinutes(recipe.craftingTime)}</span>

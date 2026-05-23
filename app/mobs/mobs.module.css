@@ -40,6 +40,10 @@
   box-shadow: var(--shadow-md);
 }
 
+@keyframes rainbowSpin {
+  to { --rainbow-angle: 360deg; }
+}
+
 .mobCard:hover::after {
   opacity: 1;
   animation: rainbowSpin 3s linear infinite;
@@ -50,7 +54,7 @@
   border-color: rgba(239,122,64,0.25);
   padding: var(--space-5);
 }
-.mobCardBoss:hover { border-color: rgba(239,122,64,0.45); }
+.mobCardBoss:hover { border-color: transparent; }
 
 .cardTop {
   display: flex;

@@ -6,27 +6,39 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "sync": "tsx scripts/sync.ts",
     "seed": "tsx scripts/seed.ts",
     "download-images": "tsx scripts/download-images.ts",
-    "import-builds": "tsx scripts/import-builds.ts"
+    "import-builds": "tsx scripts/import-builds.ts",
+    "download-skill-videos": "tsx scripts/download-skill-videos.ts",
+    "optimize-images": "tsx scripts/optimize-images.ts",
+    "optimize-videos": "tsx scripts/optimize-videos.ts",
+    "scrape-kqm": "tsx scripts/scrape-kqm.ts"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "lucide-react": "^1.14.0",
     "mongoose": "^9.4.1",
     "next": "16.2.2",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "react-markdown": "^10.1.0"
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
     "@types/mongoose": "^5.11.96",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/turndown": "^5.0.6",
+    "cheerio": "^1.2.0",
     "dotenv": "^17.4.2",
+    "ffmpeg-static": "^5.3.0",
     "genshin-db": "^5.2.10",
     "sharp": "^0.34.5",
     "tsx": "^4.21.0",
+    "turndown": "^7.2.4",
+    "turndown-plugin-gfm": "^1.0.2",
     "typescript": "^5"
   }
 }

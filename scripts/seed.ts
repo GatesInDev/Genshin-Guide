@@ -37,7 +37,7 @@ function parseBirthday(bday: string | undefined): string | undefined {
 function slugify(s: string): string {
   return s
     .toLowerCase()
-    .replace(/['']/g, '')
+    .replace(/['‘’]/g, '')  // strip straight + curly apostrophes before splitting
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '')
 }
@@ -66,10 +66,9 @@ function itemTypeMap(typeText: string | undefined): string {
   if (t.includes('local specialty'))           return 'local'
   if (t.includes('character talent material')) return 'book'
   if (t.includes('character ascension'))       return 'gem'
+  if (t.includes('character level-up'))        return 'boss'   // boss-specific drops (e.g. Hurricane Seed)
   if (t.includes('weapon ascension'))          return 'other'
-  if (t.includes('character and weapon enhancement') || t.includes('character level-up')) return 'common'
-  if (t.includes('weapon enhancement'))        return 'other'
-  if (t.includes('boss') || typeText === 'Material') return 'boss'
+  if (t.includes('character and weapon enhancement') || t.includes('weapon enhancement')) return 'common'
   return 'other'
 }
 
@@ -555,97 +554,180 @@ function talentType(key: string): 'Normal' | 'Skill' | 'Burst' | 'Passive' {
   return 'Passive'
 }
 
+/** Shared helper: build ascension phase data from a character's cost object */
+function buildAscensionData(c: any) {
+  const ascMats: { itemSlug: string; name: string; quantity: number }[] = []
+  const ascensionPhases: { phase: number; mora: number; materials: { itemSlug: string; name: string; quantity: number }[] }[] = []
+  for (let phase = 1; phase <= 6; phase++) {
+    const costs: any[] = c.costs?.[`ascend${phase}`] ?? []
+    const mora = (costs.find((co: any) => co.name === 'Mora')?.count ?? 0) as number
+    const phaseMats: { itemSlug: string; name: string; quantity: number }[] = []
+    for (const cost of costs) {
+      if (cost.name === 'Mora') continue
+      phaseMats.push({ itemSlug: nameToSlug(cost.name), name: cost.name, quantity: cost.count ?? 0 })
+      const existing = ascMats.find(m => m.name === cost.name)
+      if (existing) existing.quantity += cost.count ?? 0
+      else ascMats.push({ itemSlug: nameToSlug(cost.name), name: cost.name, quantity: cost.count ?? 0 })
+    }
+    if (phaseMats.length > 0 || mora > 0) ascensionPhases.push({ phase, mora, materials: phaseMats })
+  }
+  return { ascMats, ascensionPhases }
+}
+
+/** Shared helper: build talent level cost data from a talent object */
+function buildTalentCosts(talentData: any) {
+  const talMats: { itemSlug: string; name: string; quantity: number }[] = []
+  const talentLevelCosts: { level: number; mora: number; materials: { itemSlug: string; name: string; quantity: number }[] }[] = []
+  if (talentData?.costs) {
+    for (let lvl = 2; lvl <= 10; lvl++) {
+      const costs: any[] = talentData.costs[`lvl${lvl}`] ?? []
+      const mora = (costs.find((co: any) => co.name === 'Mora')?.count ?? 0) as number
+      const lvlMats: { itemSlug: string; name: string; quantity: number }[] = []
+      for (const cost of costs) {
+        if (!cost?.name || cost.name === 'Mora') continue
+        lvlMats.push({ itemSlug: nameToSlug(cost.name), name: cost.name, quantity: cost.count ?? 0 })
+        const qty = (cost.count ?? 0) * 3
+        const existing = talMats.find(m => m.name === cost.name)
+        if (existing) existing.quantity += qty
+        else talMats.push({ itemSlug: nameToSlug(cost.name), name: cost.name, quantity: qty })
+      }
+      if (lvlMats.length > 0 || mora > 0) talentLevelCosts.push({ level: lvl, mora, materials: lvlMats })
+    }
+  }
+  return { talMats, talentLevelCosts }
+}
+
+/** Shared helper: build talent array from a talent data object */
+function buildTalents(talentData: any) {
+  const talentImages = talentData?.images ?? {}
+  const talents: { name: string; type: string; description?: string; icon?: string; table?: { label: string; values: string[] }[] }[] = []
+  if (talentData) {
+    for (const key of ['combat1', 'combat2', 'combat3', 'passive1', 'passive2', 'passive3']) {
+      const slot: any = talentData[key]
+      if (!slot?.name) continue
+      const iconFile = talentImages[`filename_${key}`]
+      talents.push({
+        name:        slot.name,
+        type:        talentType(key),
+        description: slot.description ?? undefined,
+        icon:        iconFile ? enkaUrl(iconFile) : undefined,
+        table:       key.startsWith('combat') ? resolveTalentTable(slot.attributes) : [],
+      })
+    }
+  }
+  return talents
+}
+
+const TRAVELER_ELEMENTS = ['Anemo', 'Geo', 'Electro', 'Dendro', 'Hydro', 'Pyro'] as const
+
+async function seedTraveler(aether: any, lumine: any) {
+  const thumbnail    = aether.images?.filename_icon ? enkaUrl(aether.images.filename_icon) : undefined
+  const thumbnailAlt = lumine?.images?.filename_icon ? enkaUrl(lumine.images.filename_icon) : undefined
+  const splashArt    = aether.images?.portrait ?? (aether.images?.filename_gachaSplash ? enkaUrl(aether.images.filename_gachaSplash) : undefined)
+  const splashArtAlt = lumine?.images?.portrait ?? (lumine?.images?.filename_gachaSplash ? enkaUrl(lumine.images.filename_gachaSplash) : undefined)
+
+  const baseStats: any = aether.stats?.(1, 0) ?? {}
+  const maxStats:  any = aether.stats?.(90, 6) ?? {}
+  const statTable = buildStatTable(aether)
+  const { ascMats, ascensionPhases } = buildAscensionData(aether)
+
+  // Constellations from Aether (Traveler resonances are shared across elements in genshin-db)
+  const consData: any = (db.constellations as any)('Aether')
+  const constellations: { name: string; description?: string; icon?: string }[] = []
+  for (let ci = 1; ci <= 6; ci++) {
+    const slot = consData?.[`c${ci}`]
+    const iconFile = consData?.images?.[`filename_c${ci}`]
+    if (slot?.name) constellations.push({ name: slot.name, description: slot.description ?? undefined, icon: iconFile ? enkaUrl(iconFile) : undefined })
+  }
+  const constellationBg = consData?.images?.filename_constellation ? enkaUrl(consData.images.filename_constellation) : undefined
+
+  // Build one variant per available element
+  const variants: { element: string; talents: any[]; builds: any[]; talentMaterials: any[]; talentLevelCosts: any[] }[] = []
+  for (const element of TRAVELER_ELEMENTS) {
+    const talentData: any = (db.talents as any)(`Traveler (${element})`)
+    if (!talentData) continue
+    const talents = buildTalents(talentData)
+    const { talMats, talentLevelCosts } = buildTalentCosts(talentData)
+    variants.push({ element, talents, builds: [], talentMaterials: talMats, talentLevelCosts })
+  }
+
+  await Character.findOneAndUpdate(
+    { slug: 'traveler' },
+    {
+      $setOnInsert: { slug: 'traveler', thumbnail, splashArt, thumbnailAlt, splashArtAlt },
+      $set: {
+        name:           'Traveler',
+        element:        'Anemo',
+        weaponType:     'Sword',
+        rarity:         5,
+        region:         aether.region ?? 'Mondstadt',
+        description:    aether.description ?? undefined,
+        constellation:  aether.constellation ?? undefined,
+        ascensionStat:  aether.substatText ?? undefined,
+        baseHp:   baseStats.hp      ? Math.round(baseStats.hp)      : undefined,
+        baseAtk:  baseStats.attack  ? Math.round(baseStats.attack)  : undefined,
+        baseDef:  baseStats.defense ? Math.round(baseStats.defense) : undefined,
+        maxHp:    maxStats.hp       ? Math.round(maxStats.hp)       : undefined,
+        maxAtk:   maxStats.attack   ? Math.round(maxStats.attack)   : undefined,
+        maxDef:   maxStats.defense  ? Math.round(maxStats.defense)  : undefined,
+        statTable,
+        variants,
+        constellations: constellations.length > 0 ? constellations : undefined,
+        constellationBg,
+        ascensionMaterials: ascMats,
+        ascensionPhases,
+        // Clear flat fields — variant-specific data lives in variants[]
+        talents:          [],
+        builds:           [],
+        talentMaterials:  [],
+        talentLevelCosts: [],
+        birthday:         parseBirthday(aether.birthday),
+      },
+    },
+    { upsert: true, new: true }
+  )
+  console.log(`  Traveler seeded with ${variants.length} element variants`)
+}
+
 async function seedCharacters() {
   console.log('\n=== Seeding Characters ===')
   const names: string[] = (db.characters as any)('names', { matchCategories: true }) ?? []
+  const lumineData: any = (db.characters as any)('Lumine')
 
   let upserted = 0
   for (const name of names) {
     const c: any = (db.characters as any)(name)
     if (!c) continue
 
-    const slug = nameToSlug(name)
-    const thumbnail = c.images?.filename_icon
-      ? enkaUrl(c.images.filename_icon)
-      : undefined
-    // Prefer the Fandom wiki full-body portrait (transparent background, better for page hero).
-    // Fall back to the gacha splash from enka if portrait is unavailable.
-    const splashArt = c.images?.portrait
-      ?? (c.images?.filename_gachaSplash ? enkaUrl(c.images.filename_gachaSplash) : undefined)
+    // Lumine is merged into the Traveler document
+    if (name === 'Lumine') continue
 
-    // ── Stats ──────────────────────────────────────────────
+    // Aether → unified Traveler document with element variants
+    if (name === 'Aether') {
+      await seedTraveler(c, lumineData)
+      upserted++
+      continue
+    }
+
+    const slug = nameToSlug(name)
+    const thumbnail = c.images?.filename_icon ? enkaUrl(c.images.filename_icon) : undefined
+    const splashArt = c.images?.portrait ?? (c.images?.filename_gachaSplash ? enkaUrl(c.images.filename_gachaSplash) : undefined)
+
     const baseStats: any = c.stats?.(1, 0) ?? {}
     const maxStats:  any = c.stats?.(90, 6) ?? {}
     const statTable = buildStatTable(c)
+    const { ascMats, ascensionPhases } = buildAscensionData(c)
 
-    // ── Ascension materials (totals + per-phase) ──────────────
-    const ascMats: { itemSlug: string; name: string; quantity: number }[] = []
-    const ascensionPhases: { phase: number; mora: number; materials: { itemSlug: string; name: string; quantity: number }[] }[] = []
-
-    for (let phase = 1; phase <= 6; phase++) {
-      const costs: any[] = c.costs?.[`ascend${phase}`] ?? []
-      const mora = (costs.find((co: any) => co.name === 'Mora')?.count ?? 0) as number
-      const phaseMats: { itemSlug: string; name: string; quantity: number }[] = []
-      for (const cost of costs) {
-        if (cost.name === 'Mora') continue
-        phaseMats.push({ itemSlug: nameToSlug(cost.name), name: cost.name, quantity: cost.count ?? 0 })
-        const existing = ascMats.find(m => m.name === cost.name)
-        if (existing) existing.quantity += cost.count ?? 0
-        else ascMats.push({ itemSlug: nameToSlug(cost.name), name: cost.name, quantity: cost.count ?? 0 })
-      }
-      if (phaseMats.length > 0 || mora > 0) ascensionPhases.push({ phase, mora, materials: phaseMats })
-    }
-
-    // ── Talent materials (totals ×3 + per-level for 1 talent) ─
-    const talMats: { itemSlug: string; name: string; quantity: number }[] = []
-    const talentLevelCosts: { level: number; mora: number; materials: { itemSlug: string; name: string; quantity: number }[] }[] = []
     const talentData: any = (db.talents as any)(name)
-    if (talentData?.costs) {
-      for (let lvl = 2; lvl <= 10; lvl++) {
-        const costs: any[] = talentData.costs[`lvl${lvl}`] ?? []
-        const mora = (costs.find((co: any) => co.name === 'Mora')?.count ?? 0) as number
-        const lvlMats: { itemSlug: string; name: string; quantity: number }[] = []
-        for (const cost of costs) {
-          if (!cost?.name || cost.name === 'Mora') continue
-          lvlMats.push({ itemSlug: nameToSlug(cost.name), name: cost.name, quantity: cost.count ?? 0 })
-          const qty = (cost.count ?? 0) * 3  // ×3 for 3 combat talents (aggregated)
-          const existing = talMats.find(m => m.name === cost.name)
-          if (existing) existing.quantity += qty
-          else talMats.push({ itemSlug: nameToSlug(cost.name), name: cost.name, quantity: qty })
-        }
-        if (lvlMats.length > 0 || mora > 0) talentLevelCosts.push({ level: lvl, mora, materials: lvlMats })
-      }
-    }
+    const talents = buildTalents(talentData)
+    const { talMats, talentLevelCosts } = buildTalentCosts(talentData)
 
-    // ── Talents array (with icons) ────────────────────────
-    const talentImages = talentData?.images ?? {}
-    const talents: { name: string; type: string; description?: string; icon?: string; table?: { label: string; values: string[] }[] }[] = []
-    if (talentData) {
-      for (const key of ['combat1', 'combat2', 'combat3', 'passive1', 'passive2', 'passive3']) {
-        const slot: any = talentData[key]
-        if (!slot?.name) continue
-        const iconFile = talentImages[`filename_${key}`]
-        talents.push({
-          name:        slot.name,
-          type:        talentType(key),
-          description: slot.description ?? undefined,
-          icon:        iconFile ? enkaUrl(iconFile) : undefined,
-          table:       key.startsWith('combat') ? resolveTalentTable(slot.attributes) : [],
-        })
-      }
-    }
-
-    // ── Constellations ────────────────────────────────────
     const consData: any = (db.constellations as any)(name)
     const constellations: { name: string; description?: string; icon?: string }[] = []
     for (let ci = 1; ci <= 6; ci++) {
       const slot = consData?.[`c${ci}`]
       const iconFile = consData?.images?.[`filename_c${ci}`]
-      if (slot?.name) constellations.push({
-        name:        slot.name,
-        description: slot.description ?? undefined,
-        icon:        iconFile ? enkaUrl(iconFile) : undefined,
-      })
+      if (slot?.name) constellations.push({ name: slot.name, description: slot.description ?? undefined, icon: iconFile ? enkaUrl(iconFile) : undefined })
     }
     const consBgFile = consData?.images?.filename_constellation
     const constellationBg = consBgFile ? enkaUrl(consBgFile) : undefined
@@ -1433,19 +1515,35 @@ const BUILDS_DATA: Record<string, {
 
 async function seedBuilds() {
   console.log('\n=== Seeding Curated Builds ===')
-  let updated = 0
+  const forceBuilds = process.argv.includes('--force-builds')
+  let updated = 0, skipped = 0
 
   for (const [slug, builds] of Object.entries(BUILDS_DATA)) {
+    // Safe by default: only write if the character has no builds yet.
+    // Pass --force-builds to overwrite (e.g. after editing BUILDS_DATA).
+    const filter = forceBuilds
+      ? { slug }
+      : { slug, 'builds.0': { $exists: false } }
+
     const result = await Character.findOneAndUpdate(
-      { slug },
+      filter,
       { $set: { builds } },
       { new: false }
     )
-    if (result) updated++
-    else console.log(`  WARN: character "${slug}" not found — skipping builds`)
+    if (result) {
+      updated++
+    } else {
+      const exists = await Character.exists({ slug })
+      if (exists) skipped++
+      else console.log(`  WARN: character "${slug}" not found — skipping`)
+    }
   }
 
-  console.log(`  Updated builds for ${updated} characters`)
+  if (skipped > 0) {
+    console.log(`  Updated ${updated} characters, skipped ${skipped} (already have builds — use --force-builds to overwrite)`)
+  } else {
+    console.log(`  Updated builds for ${updated} characters`)
+  }
 }
 
 // ── Phase 11: JA / ZH Translations ───────────────────────────────

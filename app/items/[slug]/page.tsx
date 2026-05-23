@@ -11,11 +11,16 @@ import ItemDetailClient from './ItemDetailClient'
 
 interface Props { params: Promise<{ slug: string }> }
 
-export const dynamicParams = false
+export const dynamicParams = true
 
 export async function generateStaticParams() {
-  const slugs = await getCachedItemSlugs()
-  return slugs.map((slug) => ({ slug }))
+  try {
+    const slugs = await getCachedItemSlugs()
+    return slugs.map((slug) => ({ slug }))
+  } catch {
+    console.warn('[generateStaticParams] items: could not reach MongoDB — pages will render on demand')
+    return []
+  }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -60,7 +65,7 @@ export default async function ItemDetailPage({ params }: Props) {
   const [rawMobs, rawDomains, rawCraftItems] = await Promise.all([
     mobSlugs.length ? Mob.find({ slug: { $in: mobSlugs } }).lean() : Promise.resolve([]),
     domainQuery,
-    craftSlugs.length ? Item.find({ slug: { $in: craftSlugs } }).select('slug name thumbnail').lean() : Promise.resolve([]),
+    craftSlugs.length ? Item.find({ slug: { $in: craftSlugs } }).select('slug name thumbnail rarity type description').lean() : Promise.resolve([]),
   ])
 
   const translatedMobs       = await withAllTranslationsBatch(rawMobs as any[], 'mob')

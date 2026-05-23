@@ -239,9 +239,14 @@
 }
 
 .card:hover {
-  border-color: var(--color-border-hover);
+  border-color: transparent;
   box-shadow: 0 8px 24px rgba(0,0,0,0.3);
   transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  z-index: 1; /* lifts card's stacking context so tooltip shows above siblings */
+}
+
+@keyframes rainbowSpin {
+  to { --rainbow-angle: 360deg; }
 }
 
 .card:hover::after {
@@ -339,6 +344,266 @@
 
 @media (hover: none) {
   .card:hover::after { opacity: 0; animation: none; }
+}
+
+/* ─── Skill preview tooltip ─── */
+
+@keyframes tooltipIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(6px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0);   }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.skillTooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 240px;
+  background: var(--color-surface-3, #1a1a1f);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 4px 20px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 10;
+  animation: tooltipIn 160ms cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+.skillTooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--color-border);
+}
+
+/* ── Tooltip header ── */
+.tooltipHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--el, #888) 8%, var(--color-surface-3)) 0%, var(--color-surface-3) 100%);
+}
+
+.tooltipHeaderThumb {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1.5px solid color-mix(in srgb, var(--el, var(--color-border)) 50%, var(--color-border));
+}
+
+.tooltipHeaderThumbImg {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.tooltipHeaderInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.tooltipHeaderName {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+  margin-bottom: 3px;
+}
+
+.tooltipHeaderMeta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.tooltipHeaderEl {
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.tooltipHeaderWeapon {
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  color: var(--text-secondary);
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.14);
+}
+
+.tooltipHeaderTier {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid;
+  line-height: 1.4;
+}
+
+.tooltipHeaderStars {
+  font-size: 0.6rem;
+  letter-spacing: -0.5px;
+  margin-top: 2px;
+  line-height: 1;
+}
+
+/* ── Stacked video cross-fade ── */
+.videoStack {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: rgba(0,0,0,0.4);
+}
+
+.videoSlide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+
+.videoSlideActive {
+  opacity: 1;
+}
+
+.tooltipVideo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tooltipIconWrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.tooltipInfo {
+  padding: var(--space-2) var(--space-3) var(--space-2);
+}
+
+.tooltipType {
+  display: inline-block;
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid;
+  margin-bottom: var(--space-1);
+}
+
+.talentNormal { color: rgba(255,255,255,0.45); background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); }
+.talentSkill  { color: #4ec99a; background: rgba(78,201,154,0.10); border-color: rgba(78,201,154,0.22); }
+.talentBurst  { color: var(--color-accent); background: var(--color-accent-dim); border-color: rgba(200,168,90,0.25); }
+
+.tooltipName {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tooltipDots {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  padding-bottom: var(--space-2);
+}
+
+.tooltipDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  transition: background 200ms ease, transform 200ms ease;
+}
+
+.tooltipDotActive {
+  background: var(--el, var(--color-accent));
+  transform: scale(1.4);
+}
+
+/* ── Skills list ── */
+.skillList {
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-2) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.skillRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  opacity: 0.55;
+  transition: opacity 150ms ease;
+}
+
+.skillRowActive {
+  opacity: 1;
+}
+
+.skillTag {
+  font-size: 0.52rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 1px 5px;
+  border-radius: var(--radius-full);
+  border: 1px solid;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-width: 42px;
+  text-align: center;
+}
+
+.skillRowName {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Hide tooltip on touch-only devices */
+@media (hover: none) {
+  .skillTooltip { display: none; }
 }
 
 /* Empty state */

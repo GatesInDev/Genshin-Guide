@@ -24,8 +24,14 @@ export const UI = {
   nav_calendar:   m('Calendar',   'Calendário',  'カレンダー',    '日历'),
   nav_about:      m('About',      'Sobre',       '概要',          '关于'),
   nav_settings:   m('Settings',   'Config.',     '設定',          '设置'),
+  nav_more:       m('More',       'Mais',        'もっと',        '更多'),
   nav_open_menu:  m('Open menu',  'Abrir menu',  'メニューを開く', '打开菜单'),
   nav_close_menu: m('Close menu', 'Fechar menu', 'メニューを閉じる', '关闭菜单'),
+
+  // ─── Talent type labels ───────────────────────────────────────────
+  talent_normal: m('Normal', 'Normal',  '通常攻撃', '普通攻击'),
+  talent_skill:  m('Skill',  'Skill',   '元素スキル', '元素战技'),
+  talent_burst:  m('Burst',  'Burst',   '元素爆発', '元素爆发'),
 
   home_subtitle:        m('Complete guide for Genshin Impact',  'Guia completo para Genshin Impact',   'Genshin Impact 完全ガイド',        '原神完整攻略'),
   home_desc_characters: m('Builds, talents & ascension',        'Builds, talentos & ascensão',         'ビルド・天賦・突破',                '配装·天赋·突破'),
@@ -155,6 +161,13 @@ export const UI = {
   item_domains:      m('Domains',      'Domínios',     '秘境',       '秘境'),
   item_crafting:     m('Crafting',     'Síntese',      '合成',        '合成'),
   item_ingredients:  m('Ingredients',  'Ingredientes', '素材',        '材料'),
+  item_view:         m('View item',    'Ver item',     'アイテムを見る', '查看物品'),
+
+  // ─── Craft stations ───────────────────────────────────────────────
+  craft_bench:       m('Crafting Bench',         'Bancada de Alquimia',          '調合台',                '合成台'),
+  craft_forge:       m('Forge',                  'Forja',                        '鍛冶台',                '锻造台'),
+  craft_strongbox:   m('Strongbox',              'Caixa de Conversão',           '変換装置',              '兑换装置'),
+  craft_transformer: m('Parametric Transformer', 'Transformador Paramétrico',    'パラメトリック変換器',   '参量质变仪'),
 
   // ─── Enemies list ─────────────────────────────────────────────────
   enemies_search:    m('Search enemies…',   'Buscar inimigos…',           '敵を検索…',          '搜索敌人…'),
@@ -242,6 +255,8 @@ export const UI = {
   char_cost_per_lvl:  m('Cost per level (per individual skill)','Custo por nível (por habilidade individual)','レベルごとのコスト（個別スキル）','每级费用（单个技能）'),
   char_rec_builds:    m('Recommended Builds','Builds Recomendadas','おすすめビルド','推荐配装'),
   char_builds_sub:    m('Ordered by priority — best first','Ordenadas por prioridade — melhor primeiro','優先度順（最良を先頭に）','按优先级排序（最佳在前）'),
+  build_guide_title:  m('In-depth Guide','Guia Aprofundado','詳細ガイド','深度攻略'),
+  build_guide_by:     m('Theorycrafted by','Theorycraftado por','TC by','TC by'),
   char_artifacts:     m('Artifacts',     'Artefatos',     '聖遺物',             '圣遗物'),
   char_weapons_pri:   m('Weapons (priority)','Armas (prioridade)','武器（優先度順）','武器（优先级）'),
   char_main_stats:       m('Main Stats',       'Stats Principais',      'メインステータス',  '主属性'),
@@ -256,6 +271,13 @@ export const UI = {
   char_atk:           m('ATK',           'ATQ',           '攻撃',              'ATK'),
   char_def:           m('DEF',           'DEF',           '防御',              'DEF'),
   char_total_lv10:    m('Total Lv.10',   'Total Nv.10',   '合計Lv.10',         '合计10级'),
+  char_tab_evolve:    m('Evolve',        'Evoluir',       '育成',               '培养'),
+  evolve_subtitle:    m('Select what you want to upgrade and calculate the total material cost.','Selecione o que deseja evoluir e calcule o custo total de materiais.','育成内容を選択して素材の合計コストを計算。','选择要培养的内容，计算所需素材总量。'),
+  evolve_skills:      m('Talent Levels', 'Níveis de Talento', '天賦レベル',      '天赋等级'),
+  evolve_total:       m('Total Cost',    'Custo Total',       '合計コスト',      '总费用'),
+  evolve_print:       m('Export PDF','Exportar PDF','PDFエクスポート','导出PDF'),
+  evolve_nothing:     m('Select an upgrade range above to see the total cost.','Selecione um intervalo de evolução para ver o custo total.','育成範囲を選択してコストを確認してください。','请选择培养范围以查看总费用。'),
+  evolve_craft_tip:   m('Tip: 3× lower-tier materials of the same type can be crafted into 1× higher-tier at the Crafting Bench.','Dica: 3× materiais de tier inferior do mesmo tipo podem ser combinados em 1× tier superior na Bancada de Síntese.','ヒント：同種の低ランク素材3個は調合台で高ランク素材1個に変換できます。','提示：同类型低品质素材可3:1合成为高品质素材。'),
 
   // ─── Weapon detail ────────────────────────────────────────────────
   weapon_back:       m('Weapons',        'Armas',         '武器',              '武器'),

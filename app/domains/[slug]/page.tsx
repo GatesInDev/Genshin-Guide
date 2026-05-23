@@ -11,11 +11,16 @@ import DomainDetailClient from './DomainDetailClient'
 
 interface Props { params: Promise<{ slug: string }> }
 
-export const dynamicParams = false
+export const dynamicParams = true
 
 export async function generateStaticParams() {
-  const slugs = await getCachedDomainSlugs()
-  return slugs.map((slug) => ({ slug }))
+  try {
+    const slugs = await getCachedDomainSlugs()
+    return slugs.map((slug) => ({ slug }))
+  } catch {
+    console.warn('[generateStaticParams] domains: could not reach MongoDB — pages will render on demand')
+    return []
+  }
 }
 
 const TYPE_COLOR: Record<string, string> = {

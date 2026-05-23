@@ -6,7 +6,6 @@ import Image from 'next/image'
 import { useLanguage } from '@/lib/LanguageContext'
 import { UI } from '@/lib/uiStrings'
 import type { LangMap } from '@/lib/uiStrings'
-import MobChip from '@/components/MobChip/MobChip'
 import { GemIcon } from '@/components/Icons/Icons'
 import styles from './items.module.css'
 
@@ -39,7 +38,7 @@ const CHIP_LABELS: Record<string, { en: string; pt: string }> = {
   other:  { en: 'Weapon Mats',pt: 'Armas'   },
 }
 
-const MOBS_MAX = 4
+const MOBS_VISIBLE = 3
 
 interface MobInfo   { slug: string; name: string; thumbnail?: string; type?: string }
 interface DropEntry { mobSlug: string; dropRate: string }
@@ -218,18 +217,16 @@ export default function ItemsClient({ items, mobMap }: Props) {
               <div className="page-card-grid">
                 {list.map(item => {
                   const rarityColor  = RARITY_COLORS[item.rarity ?? 3] ?? '#888'
-                  const visibleDrops = item.droppedBy?.slice(0, MOBS_MAX) ?? []
-                  const moreCount    = Math.max(0, (item.droppedBy?.length ?? 0) - MOBS_MAX)
+                  const visibleDrops = item.droppedBy?.slice(0, MOBS_VISIBLE) ?? []
+                  const moreCount    = Math.max(0, (item.droppedBy?.length ?? 0) - MOBS_VISIBLE)
 
                   return (
                     <Link
                       key={item.slug}
                       href={`/items/${item.slug}`}
-                      className={`${styles.itemCard} glass-card`}
+                      className={styles.itemCard}
                       style={{ '--rarity-color': rarityColor, textDecoration: 'none' } as React.CSSProperties}
                     >
-                      <div className={styles.itemRarityBar} />
-
                       <div className={styles.itemTop}>
                         {item.thumbnail ? (
                           <Image src={item.thumbnail} alt={displayName(item)} width={56} height={56} className={styles.itemImg} />
@@ -255,22 +252,29 @@ export default function ItemsClient({ items, mobMap }: Props) {
                       {visibleDrops.length > 0 && (
                         <div className={styles.itemDrops}>
                           <p className={styles.itemDropsTitle}>{t(UI.items_dropped_by)}</p>
-                          <div className={styles.itemDropsList}>
+                          <div className={styles.mobStrip}>
                             {visibleDrops.map((drop, idx) => {
                               const mob = mobMap[drop.mobSlug]
+                              const mobName = mob?.name ?? drop.mobSlug
+                                .split('-').map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(' ')
                               return (
-                                <MobChip
-                                  key={idx}
-                                  slug={drop.mobSlug}
-                                  name={mob?.name ?? drop.mobSlug.split('-').map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(' ')}
-                                  thumbnail={mob?.thumbnail}
-                                  type={mob?.type}
-                                  dropRate={drop.dropRate}
-                                />
+                                <div key={idx} className={styles.mobThumb} title={mobName}>
+                                  {mob?.thumbnail ? (
+                                    <Image
+                                      src={mob.thumbnail}
+                                      alt={mobName}
+                                      width={26}
+                                      height={26}
+                                      className={styles.mobThumbImg}
+                                    />
+                                  ) : (
+                                    <span className={styles.mobThumbFallback}>{mobName[0]}</span>
+                                  )}
+                                </div>
                               )
                             })}
                             {moreCount > 0 && (
-                              <span className={styles.moreCount}>+{moreCount} {t(UI.chip_more)}</span>
+                              <span className={styles.mobMore}>+{moreCount}</span>
                             )}
                           </div>
                         </div>

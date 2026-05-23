@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useLanguage } from '@/lib/LanguageContext'
 import { UI } from '@/lib/uiStrings'
 import { ArrowRightIcon, ArtifactIcon } from '@/components/Icons/Icons'
+import CharSkillChip from '@/components/CharSkillChip/CharSkillChip'
 import { RichText } from '@/lib/richText'
 import styles from './artifact.module.css'
 
@@ -14,7 +15,8 @@ interface ArtifactData {
   set2Bonus?: string; set2BonusPt?: string; set2BonusJa?: string; set2BonusZh?: string
   set4Bonus?: string; set4BonusPt?: string; set4BonusJa?: string; set4BonusZh?: string
 }
-interface UserData { slug: string; name: string; namePt?: string; nameJa?: string; nameZh?: string; thumbnail?: string }
+type TalentPreview = { type: string; name: string; icon?: string; videoUrl?: string }
+interface UserData { slug: string; name: string; namePt?: string; nameJa?: string; nameZh?: string; thumbnail?: string; element?: string; rarity?: number; weaponType?: string; tier?: string; talents?: TalentPreview[] }
 interface DomainData { slug: string; name: string; thumbnail?: string; region?: string }
 
 interface Props {
@@ -114,12 +116,17 @@ export default function ArtifactDetailClient({ artifact, users, domains }: Props
           <p className={styles.sectionSub}>{t(UI.artifact_rec_sub)}</p>
           <div className={styles.charGrid}>
             {users.map((ch) => (
-              <Link key={ch.slug} href={`/characters/${ch.slug}`} className={styles.charChip}>
-                {ch.thumbnail && (
-                  <Image src={ch.thumbnail} alt={ch.name} width={40} height={40} className={styles.charThumb} />
-                )}
-                <span className={styles.charName}>{localize(ch.name, ch.namePt, ch.nameJa, ch.nameZh)}</span>
-              </Link>
+              <CharSkillChip
+                key={ch.slug}
+                slug={ch.slug}
+                displayName={localize(ch.name, ch.namePt, ch.nameJa, ch.nameZh) ?? ch.name}
+                thumbnail={ch.thumbnail}
+                element={ch.element}
+                rarity={ch.rarity}
+                weaponType={ch.weaponType}
+                tier={ch.tier}
+                talents={ch.talents}
+              />
             ))}
           </div>
         </div>

@@ -10,11 +10,16 @@ import MobDetailClient from './MobDetailClient'
 
 interface Props { params: Promise<{ slug: string }> }
 
-export const dynamicParams = false
+export const dynamicParams = true
 
 export async function generateStaticParams() {
-  const slugs = await getCachedMobSlugs()
-  return slugs.map((slug) => ({ slug }))
+  try {
+    const slugs = await getCachedMobSlugs()
+    return slugs.map((slug) => ({ slug }))
+  } catch {
+    console.warn('[generateStaticParams] mobs: could not reach MongoDB — pages will render on demand')
+    return []
+  }
 }
 
 async function getData(slug: string) {

@@ -25,6 +25,7 @@ const PILL_ITEMS: NavItem[] = [
   { href: '/characters', label: UI.nav_characters, Icon: CharacterIcon },
   { href: '/weapons',    label: UI.nav_weapons,    Icon: WeaponIcon    },
   { href: '/artifacts',  label: UI.nav_artifacts,  Icon: ArtifactIcon  },
+  { href: '/items',      label: UI.nav_items,      Icon: GemIcon       },
   { href: '/domains',    label: UI.nav_domains,    Icon: DomainIcon    },
   { href: '/mobs',       label: UI.nav_enemies,    Icon: SkullIcon     },
   { href: '/tier-list',  label: UI.nav_tierlist,   Icon: TierListIcon  },
@@ -35,7 +36,7 @@ const BOTTOM_NAV_ITEMS: NavItem[] = [
   { href: '/',           label: UI.nav_home,       Icon: HomeIcon      },
   { href: '/characters', label: UI.nav_characters, Icon: CharacterIcon },
   { href: '/weapons',    label: UI.nav_weapons,    Icon: WeaponIcon    },
-  { href: '/tier-list',  label: UI.nav_tierlist,   Icon: TierListIcon  },
+  { href: '/artifacts',  label: UI.nav_artifacts,  Icon: ArtifactIcon  },
 ]
 
 const DRAWER_ITEMS: NavItem[] = [
@@ -269,9 +270,7 @@ export default function Navbar() {
               aria-expanded={drawerOpen}
             >
               <MenuIcon size={22} />
-              <span className={styles.bottomNavLabel}>
-                {({ en: 'More', pt: 'Mais', ja: 'もっと', zh: '更多' } as Record<string, string>)[lang] ?? 'More'}
-              </span>
+              <span className={styles.bottomNavLabel}>{t(UI.nav_more)}</span>
             </button>
           </div>
         </nav>

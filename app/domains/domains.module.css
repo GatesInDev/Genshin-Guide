@@ -39,6 +39,10 @@
   box-shadow: var(--shadow-md);
 }
 
+@keyframes rainbowSpin {
+  to { --rainbow-angle: 360deg; }
+}
+
 .card:hover::after {
   opacity: 1;
   animation: rainbowSpin 3s linear infinite;

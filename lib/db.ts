@@ -30,7 +30,18 @@ export async function connectDB(): Promise<mongoose.Connection> {
   if (cached.conn) return cached.conn
 
   if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI).then((m) => m.connection)
+    cached.promise = mongoose
+      .connect(MONGODB_URI, {
+        serverSelectionTimeoutMS: 5_000,
+        connectTimeoutMS: 5_000,
+        socketTimeoutMS: 30_000,
+      })
+      .then((m) => m.connection)
+      .catch((err) => {
+        // Clear so the next call gets a fresh attempt instead of the cached rejection
+        cached.promise = null
+        throw err
+      })
   }
 
   cached.conn = await cached.promise

@@ -24,14 +24,20 @@ const STATIC: MetadataRoute.Sitemap = [
 ]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [chars, weapons, items, artifacts, mobs, domains] = await Promise.all([
-    getCachedCharacterSlugs(),
-    getCachedWeaponSlugs(),
-    getCachedItemSlugs(),
-    getCachedArtifactSlugs(),
-    getCachedMobSlugs(),
-    getCachedDomainSlugs(),
-  ])
+  let chars: string[] = [], weapons: string[] = [], items: string[] = [],
+      artifacts: string[] = [], mobs: string[] = [], domains: string[] = []
+  try {
+    ;[chars, weapons, items, artifacts, mobs, domains] = await Promise.all([
+      getCachedCharacterSlugs(),
+      getCachedWeaponSlugs(),
+      getCachedItemSlugs(),
+      getCachedArtifactSlugs(),
+      getCachedMobSlugs(),
+      getCachedDomainSlugs(),
+    ])
+  } catch {
+    console.warn('[sitemap] could not reach MongoDB — returning static-only sitemap')
+  }
 
   const entries = (prefix: string, slugs: string[], priority: number): MetadataRoute.Sitemap =>
     slugs.map(slug => ({

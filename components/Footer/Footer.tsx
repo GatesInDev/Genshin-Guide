@@ -1,13 +1,16 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { useLanguage } from '@/lib/LanguageContext'
 import { UI } from '@/lib/uiStrings'
+import PrivacyModal from '@/components/PrivacyModal/PrivacyModal'
 import styles from './Footer.module.css'
 
 export default function Footer() {
   const year = new Date().getFullYear()
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
+  const [privacyOpen, setPrivacyOpen] = useState(false)
 
   return (
     <footer className={styles.footer}>
@@ -46,6 +49,11 @@ export default function Footer() {
                 Ko-fi
               </a>
             </li>
+            <li>
+              <button className={styles.privacyBtn} onClick={() => setPrivacyOpen(true)}>
+                {lang === 'pt' ? 'Privacidade' : 'Privacy'}
+              </button>
+            </li>
           </ul>
         </div>
       </div>
@@ -54,6 +62,8 @@ export default function Footer() {
         <p>© {year} Teyvat Archive. {t(UI.footer_madeby)} GatesInDev &amp; Stouwlnia.</p>
         <p className={styles.disclaimer}>{t(UI.footer_disclaimer)}</p>
       </div>
+
+      {privacyOpen && <PrivacyModal onClose={() => setPrivacyOpen(false)} />}
     </footer>
   )
 }

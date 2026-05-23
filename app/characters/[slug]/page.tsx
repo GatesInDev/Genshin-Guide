@@ -1,6 +1,6 @@
 ﻿import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
-import { cache } from 'react'
+import { notFound, redirect } from 'next/navigation'
+import { cache, Suspense } from 'react'
 import { connectDB } from '@/lib/db'
 import Character from '@/lib/models/Character'
 import { withAllTranslations } from '@/lib/i18n'
@@ -17,11 +17,20 @@ import CharacterPageClient from './CharacterPageClient'
 
 interface Props { params: Promise<{ slug: string }> }
 
-export const dynamicParams = false
+export const dynamicParams = true
 
 export async function generateStaticParams() {
-  const slugs = await getCachedCharacterSlugs()
-  return slugs.map((slug) => ({ slug }))
+  try {
+    const slugs = await getCachedCharacterSlugs()
+    return [
+      ...slugs.map((slug) => ({ slug })),
+      { slug: 'aether' },
+      { slug: 'lumine' },
+    ]
+  } catch {
+    console.warn('[generateStaticParams] characters: could not reach MongoDB — pages will render on demand')
+    return [{ slug: 'aether' }, { slug: 'lumine' }]
+  }
 }
 
 const getCharacter = cache(async (slug: string) => {
@@ -58,8 +67,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
+const TRAVELER_ALIASES = new Set(['aether', 'lumine'])
+
 export default async function CharacterDetailPage({ params }: Props) {
   const { slug } = await params
+
+  if (TRAVELER_ALIASES.has(slug)) redirect('/characters/traveler')
 
   const [ch, weapons, artifacts, materials, mobs, allChars] = await Promise.all([
     getCharacter(slug),
@@ -73,13 +86,15 @@ export default async function CharacterDetailPage({ params }: Props) {
   if (!ch) notFound()
 
   return (
-    <CharacterPageClient
-      ch={ch}
-      weapons={weapons}
-      artifacts={artifacts}
-      materials={materials}
-      mobs={mobs}
-      allChars={allChars}
-    />
+    <Suspense fallback={null}>
+      <CharacterPageClient
+        ch={ch}
+        weapons={weapons}
+        artifacts={artifacts}
+        materials={materials}
+        mobs={mobs}
+        allChars={allChars}
+      />
+    </Suspense>
   )
 }

@@ -12,11 +12,16 @@ import WeaponPageClient from './WeaponPageClient'
 
 interface Props { params: Promise<{ slug: string }> }
 
-export const dynamicParams = false
+export const dynamicParams = true
 
 export async function generateStaticParams() {
-  const slugs = await getCachedWeaponSlugs()
-  return slugs.map((slug) => ({ slug }))
+  try {
+    const slugs = await getCachedWeaponSlugs()
+    return slugs.map((slug) => ({ slug }))
+  } catch {
+    console.warn('[generateStaticParams] weapons: could not reach MongoDB — pages will render on demand')
+    return []
+  }
 }
 
 async function getData(slug: string) {
@@ -56,7 +61,7 @@ async function getData(slug: string) {
       { 'builds.weapons.1': weapon.slug },
       { 'builds.weapons.2': weapon.slug },
     ],
-  }).select('slug name namePt nameJa nameZh thumbnail element rarity builds.weapons').lean()
+  }).select('slug name namePt nameJa nameZh thumbnail element rarity weaponType tier builds.weapons talents.type talents.name talents.icon talents.videoUrl').lean()
 
   // Sort ascending by the best (lowest) position the weapon appears across all builds
   const re = new RegExp(escapedName, 'i')

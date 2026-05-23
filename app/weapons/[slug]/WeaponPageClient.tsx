@@ -7,6 +7,7 @@ import { UI } from '@/lib/uiStrings'
 import type { LangMap } from '@/lib/uiStrings'
 import ItemChip, { type ItemData } from '@/components/ItemChip/ItemChip'
 import { StarIcon, ArrowRightIcon, GemIcon } from '@/components/Icons/Icons'
+import CharSkillChip from '@/components/CharSkillChip/CharSkillChip'
 import { RichText } from '@/lib/richText'
 import styles from './weapon.module.css'
 
@@ -48,7 +49,8 @@ interface ItemInfo {
   droppedBy?: { mobSlug: string; dropRate: string }[]
 }
 interface MobInfo { slug: string; name: string; namePt?: string; nameJa?: string; nameZh?: string; thumbnail?: string }
-interface CharInfo { slug: string; name: string; namePt?: string; nameJa?: string; nameZh?: string; thumbnail?: string; element?: string; rarity?: number }
+type TalentPreview = { type: string; name: string; icon?: string; videoUrl?: string }
+interface CharInfo { slug: string; name: string; namePt?: string; nameJa?: string; nameZh?: string; thumbnail?: string; element?: string; rarity?: number; weaponType?: string; tier?: string; talents?: TalentPreview[] }
 
 interface Props { weapon: WeaponData; items: ItemInfo[]; mobs: MobInfo[]; characters?: CharInfo[] }
 
@@ -193,14 +195,17 @@ export default function WeaponPageClient({ weapon, items, mobs, characters = [] 
             <h2 className={styles.sectionTitle}>{t(UI.weapon_used_by)}</h2>
             <div className={styles.charGrid}>
               {characters.map(ch => (
-                <Link key={ch.slug} href={`/characters/${ch.slug}`} className={styles.charChip}>
-                  {ch.thumbnail && (
-                    <Image src={ch.thumbnail} alt={ch.name} width={40} height={40} className={styles.charThumb} />
-                  )}
-                  <span className={styles.charName}>
-                    {localize(ch.name, ch.namePt, ch.nameJa, ch.nameZh) ?? ch.name}
-                  </span>
-                </Link>
+                <CharSkillChip
+                  key={ch.slug}
+                  slug={ch.slug}
+                  displayName={localize(ch.name, ch.namePt, ch.nameJa, ch.nameZh) ?? ch.name}
+                  thumbnail={ch.thumbnail}
+                  element={ch.element}
+                  rarity={ch.rarity}
+                  weaponType={ch.weaponType}
+                  tier={ch.tier}
+                  talents={ch.talents}
+                />
               ))}
             </div>
           </section>

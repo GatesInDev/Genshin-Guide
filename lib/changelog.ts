@@ -21,6 +21,149 @@ function m(en: string, pt: string, ja: string, zh: string): LangMap {
 // Sorted newest-first. Bump version here whenever you ship a notable update.
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.9',
+    date: '2026-05-23',
+    title: m('Visual Polish', 'Polimento Visual', 'ビジュアル改善', '视觉优化'),
+    changes: [
+      {
+        type: 'improved',
+        text: m(
+          'Card hover on all list pages (characters, artifacts, items, enemies, domains) now shows a spinning rainbow border instead of a plain color highlight.',
+          'O hover dos cards em todas as telas de listagem (personagens, artefatos, itens, inimigos, domínios) agora exibe uma borda arco-íris girando ao invés de um destaque de cor simples.',
+          'キャラクター・聖遺物・アイテム・敵・秘境の一覧カードのホバー時に、単色ハイライトではなく虹色回転ボーダーを表示するようになりました。',
+          '所有列表页面（角色、圣遗物、材料、敌人、秘境）卡片悬停时，现已改为彩虹旋转边框，替代原来的单色高亮。',
+        ),
+      },
+      {
+        type: 'improved',
+        text: m(
+          'Character gallery hover no longer zooms the image; a subtle border glow and brightness shift now indicate interactivity.',
+          'O hover na galeria do personagem não faz mais zoom na imagem; um brilho de borda sutil e mudança de brilho indicam a interatividade.',
+          'キャラクターギャラリーのホバーで画像がズームされなくなり、ボーダーグローと明度変化でインタラクションを示すようになりました。',
+          '角色图库悬停不再缩放图片，改用微妙的边框光晕和亮度变化来提示可交互性。',
+        ),
+      },
+      {
+        type: 'improved',
+        text: m(
+          'Custom cursor is now rendered with double the pixel density on HiDPI displays, resulting in a sharper appearance without any change in visual size.',
+          'O cursor customizado agora é renderizado com o dobro da densidade de pixels em telas HiDPI, resultando em uma aparência mais nítida sem alterar o tamanho visual.',
+          'カスタムカーソルがHiDPIディスプレイで2倍のピクセル密度でレンダリングされ、視覚サイズを変えずにより鮮明に表示されるようになりました。',
+          '自定义光标现在在高分屏上以双倍像素密度渲染，在不改变视觉大小的情况下呈现更清晰的效果。',
+        ),
+      },
+    ],
+  },
+  {
+    version: '1.8',
+    date: '2026-05-23',
+    title: m('Build Guide Section', 'Seção de Guia de Build', 'ビルドガイドセクション', '配装攻略区'),
+    changes: [
+      {
+        type: 'new',
+        text: m(
+          'Builds tab now features an "In-depth Guide" section: rich Markdown content with headings, comparative tables and team composition explanations, sourced from Keqing Mains theorycrafters.',
+          'A aba de Builds agora exibe uma seção "Guia Aprofundado": conteúdo Markdown rico com títulos, tabelas comparativas e explicações de composições, com crédito aos theorycrafters do Keqing Mains.',
+          'ビルドタブに「詳細ガイド」セクションを追加。Keqing Mainsセオリークラフターが作成した見出し・比較表・編成解説を含む豊富なMarkdownコンテンツを表示。',
+          '配装标签页新增"深度攻略"区：支持Markdown格式的标题、对比表格和队伍配置说明，内容来源于Keqing Mains理论研究者。',
+        ),
+      },
+    ],
+  },
+  {
+    version: '1.7',
+    date: '2026-05-22',
+    title: m('Evolve Calculator', 'Calculadora de Evolução', '育成計算機', '培养计算器'),
+    changes: [
+      {
+        type: 'new',
+        text: m(
+          'New "Evolve" tab on character pages: select your target ascension phase and talent levels to instantly calculate the total Mora and material cost.',
+          'Nova aba "Evoluir" nas páginas de personagens: selecione a fase de ascensão e os níveis de talento desejados para calcular o custo total de Mora e materiais.',
+          'キャラクターページに「育成」タブを追加。突破フェーズと天賦レベルを選択すると、モラと素材の合計コストを即座に計算。',
+          '角色页面新增「培养」标签：选择目标突破阶段和天赋等级，即时计算摩拉和素材总费用。',
+        ),
+      },
+      {
+        type: 'new',
+        text: m(
+          'Per-skill toggle: enable or disable individual talents from the cost calculation — great for builds where you only want to upgrade 2 of 3 skills.',
+          'Toggle por skill: ative ou desative talentos individuais do cálculo de custo — ideal para builds que evoluem apenas 2 de 3 skills.',
+          'スキル別トグル：各天賦を個別にコスト計算に含めるか選択できます。2/3天賦だけ育てる場合に便利。',
+          '技能单独开关：可单独启用/禁用各天赋的费用计算，适合只升级2个天赋的配装方案。',
+        ),
+      },
+      {
+        type: 'new',
+        text: m(
+          '"Export PDF" generates a formatted A4 checklist with crafting chain equivalents — e.g., 14× Philosophies = 42× Guide = 126× Teachings.',
+          '"Exportar PDF" gera uma checklist A4 formatada com equivalências de crafting — ex: 14× Filosofias = 42× Guia = 126× Ensinamentos.',
+          '「PDFエクスポート」でA4フォーマットのチェックリストを生成。調合換算も表示（例：哲学×14＝導引×42＝教示×126）。',
+          '"导出PDF"生成格式化A4清单，含合成换算（例：14×哲学=42×指引=126×教导）。',
+        ),
+      },
+      {
+        type: 'new',
+        text: m(
+          'Data sync orchestrator (npm run sync) now runs seed → images → skill videos in sequence with per-phase skip flags and safe build protection.',
+          'Orquestrador de sincronização (npm run sync) agora executa seed → imagens → vídeos de skill em sequência com flags de skip por fase e proteção de builds.',
+          'データ同期オーケストレーター（npm run sync）がseed→画像→スキル動画を順番に実行。フェーズ別スキップフラグとビルド保護機能付き。',
+          '数据同步编排器（npm run sync）现按顺序执行seed→图像→技能视频，支持阶段跳过标志和安全构建保护。',
+        ),
+      },
+    ],
+  },
+  {
+    version: '1.6',
+    date: '2026-05-19',
+    title: m('Skill Preview Tooltips', 'Prévia de Skills em Tooltip', 'スキルプレビュートゥールチップ', '技能预览提示框'),
+    changes: [
+      {
+        type: 'new',
+        text: m(
+          'Character cards on the characters page now show an animated tooltip on hover that cycles through Normal, Skill, and Burst talent previews — including video clips where available.',
+          'Os cards de personagens agora exibem um tooltip animado ao passar o mouse, que alterna entre as prévias dos talentos Normal, Skill e Burst — incluindo vídeos quando disponíveis.',
+          'キャラクター一覧のカードにホバー時アニメーションツールチップを追加。通常攻撃・スキル・爆発の各才能プレビューを順に表示します（動画あり）。',
+          '角色卡片现在悬停时显示动画提示框，循环展示普攻、元素战技与元素爆发的预览（包含技能视频）。',
+        ),
+      },
+      {
+        type: 'improved',
+        text: m(
+          'Weapon and artifact detail pages now also show the cycling skill tooltip when hovering character chips in the "Used By" / "Recommended For" sections.',
+          'As páginas de armas e artefatos também exibem o tooltip de skills ao passar o mouse nos chips de personagens nas seções "Usado por" / "Recomendado para".',
+          '武器・聖遺物の詳細ページでも、「使用キャラ」セクションのキャラチップにスキルツールチップが表示されるようになりました。',
+          '武器和圣遗物详情页中，"使用角色"/"推荐角色"栏的角色卡片也新增了技能循环预览提示框。',
+        ),
+      },
+    ],
+  },
+  {
+    version: '1.5',
+    date: '2026-05-15',
+    title: m('LGPD Compliance & Mobile Filters', 'LGPD e Filtros Mobile', 'LGPD対応・モバイルフィルター', 'LGPD合规与移动端筛选'),
+    changes: [
+      {
+        type: 'new',
+        text: m(
+          'Added a privacy consent banner (LGPD/GDPR) explaining exactly what data is stored locally and why. No tracking cookies are used.',
+          'Adicionado banner de consentimento de privacidade (LGPD) explicando exatamente quais dados são armazenados localmente e por quê. Nenhum cookie de rastreamento é utilizado.',
+          'ローカルに保存されるデータとその理由を説明するプライバシー同意バナー（LGPD/GDPR）を追加しました。トラッキングクッキーは使用されません。',
+          '新增隐私同意横幅（LGPD/GDPR），详细说明本地存储的数据及其原因。不使用任何跟踪Cookie。',
+        ),
+      },
+      {
+        type: 'improved',
+        text: m(
+          'All filter pages (weapons, artifacts, items, enemies, domains) now show dropdown selects on mobile instead of overflowing chip rows.',
+          'Todas as páginas de filtro (armas, artefatos, itens, inimigos, domínios) agora exibem dropdowns no mobile em vez de linhas de chips.',
+          'すべてのフィルターページ（武器・聖遺物・アイテム・敵・秘境）のモバイル表示でチップ行の代わりにドロップダウンを使用するようになりました。',
+          '所有筛选页面（武器、圣遗物、道具、敌人、秘境）在移动端现在使用下拉选择框，替代溢出的标签行。',
+        ),
+      },
+    ],
+  },
+  {
     version: '1.4',
     date: '2026-05-09',
     title: m('Smoother Loading & Animations', 'Carregamento e Animações Fluidas', 'ローディング・アニメーション改善', '加载与动画优化'),

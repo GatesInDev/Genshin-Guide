@@ -10,6 +10,7 @@ export interface ITalent {
   type: 'Normal' | 'Skill' | 'Burst' | 'Passive'
   description?: string
   icon?: string
+  videoUrl?: string
   table?: { label: string; values: string[] }[]
 }
 
@@ -23,6 +24,24 @@ export interface ITeamMember {
   role: string        // e.g. "Main DPS", "Sub DPS", "Buffer", "Healer"
   options: string[]   // character slug suggestions for that role
   notes?: string
+}
+
+export interface IBuildGuide {
+  content?: string      // Markdown — English
+  contentPt?: string    // Markdown — Portuguese
+  contentJa?: string    // Markdown — Japanese
+  contentZh?: string    // Markdown — Chinese
+  source?: string       // e.g. "Keqing Mains"
+  sourceUrl?: string    // e.g. "https://keqingmains.com/..."
+  authors?: string[]    // theorycrafter names
+}
+
+export interface ITravelerVariant {
+  element: string
+  talents?: ITalent[]
+  builds?: IBuild[]
+  talentMaterials?: IMaterial[]
+  talentLevelCosts?: IPhaseGroup[]
 }
 
 export interface IBuild {
@@ -85,12 +104,17 @@ export interface ICharacter extends Document {
   constellations?: IConstellation[]
   constellationBg?: string
   builds?: IBuild[]
+  buildGuide?: IBuildGuide
   ascensionMaterials?: IMaterial[]
   talentMaterials?: IMaterial[]
   ascensionPhases?: IPhaseGroup[]
   talentLevelCosts?: IPhaseGroup[]
   tier?: string
   birthday?: string   // "M/D" format e.g. "7/15"
+  // Traveler-only
+  variants?: ITravelerVariant[]
+  thumbnailAlt?: string
+  splashArtAlt?: string
   createdAt: Date
   updatedAt: Date
 }
@@ -105,6 +129,7 @@ const TalentSchema = new Schema<ITalent>({
   type: { type: String, enum: ['Normal', 'Skill', 'Burst', 'Passive'] },
   description: String,
   icon: String,
+  videoUrl: String,
   table: [TalentTableRowSchema],
 }, { _id: false })
 
@@ -154,6 +179,24 @@ const PhaseGroupSchema = new Schema<IPhaseGroup>(
   { _id: false }
 )
 
+const BuildGuideSchema = new Schema<IBuildGuide>({
+  content:    String,
+  contentPt:  String,
+  contentJa:  String,
+  contentZh:  String,
+  source:     String,
+  sourceUrl:  String,
+  authors:    [String],
+}, { _id: false })
+
+const TravelerVariantSchema = new Schema<ITravelerVariant>({
+  element:          String,
+  talents:          [TalentSchema],
+  builds:           [BuildSchema],
+  talentMaterials:  [MaterialSchema],
+  talentLevelCosts: [PhaseGroupSchema],
+}, { _id: false })
+
 const CharacterSchema = new Schema<ICharacter>(
   {
     slug: { type: String, required: true, unique: true },
@@ -187,12 +230,16 @@ const CharacterSchema = new Schema<ICharacter>(
     constellations: [ConstellationSchema],
     constellationBg: String,
     builds: [BuildSchema],
+    buildGuide: BuildGuideSchema,
     ascensionMaterials: [MaterialSchema],
     talentMaterials: [MaterialSchema],
     ascensionPhases:  [PhaseGroupSchema],
     talentLevelCosts: [PhaseGroupSchema],
     tier: String,
     birthday: String,
+    variants:     [TravelerVariantSchema],
+    thumbnailAlt: String,
+    splashArtAlt: String,
   },
   { timestamps: true }
 )

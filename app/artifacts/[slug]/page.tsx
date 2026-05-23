@@ -11,11 +11,16 @@ import ArtifactDetailClient from './ArtifactDetailClient'
 
 interface Props { params: Promise<{ slug: string }> }
 
-export const dynamicParams = false
+export const dynamicParams = true
 
 export async function generateStaticParams() {
-  const slugs = await getCachedArtifactSlugs()
-  return slugs.map((slug) => ({ slug }))
+  try {
+    const slugs = await getCachedArtifactSlugs()
+    return slugs.map((slug) => ({ slug }))
+  } catch {
+    console.warn('[generateStaticParams] artifacts: could not reach MongoDB — pages will render on demand')
+    return []
+  }
 }
 
 async function getData(slug: string) {
@@ -24,7 +29,7 @@ async function getData(slug: string) {
   if (!artifact) return null
   const [rawUsers, domains] = await Promise.all([
     Character.find({ 'builds.artifacts': (artifact as any).name })
-      .select('slug name thumbnail element rarity').lean(),
+      .select('slug name namePt nameJa nameZh thumbnail element rarity weaponType tier talents.type talents.name talents.icon talents.videoUrl').lean(),
     Domain.find({ 'unlockLevels.drops.itemSlug': slug })
       .select('slug name thumbnail types region').lean(),
   ])
