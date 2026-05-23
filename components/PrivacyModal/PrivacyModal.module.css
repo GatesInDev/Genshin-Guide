@@ -1,0 +1,348 @@
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+@keyframes slideOut {
+  from { opacity: 1; transform: translateY(0)    scale(1);    }
+  to   { opacity: 0; transform: translateY(14px) scale(0.98); }
+}
+
+/* ── Backdrop ── */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 202;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.fadeIn  { animation: fadeIn  220ms var(--ease-out, ease) both; }
+.fadeOut { animation: fadeOut 230ms var(--ease-out, ease) both; }
+
+/* ── Centering wrapper ── */
+.wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 203;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  pointer-events: none;
+}
+
+/* ── Panel ── */
+.panel {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100vh - var(--space-8));
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl), 0 0 0 1px rgba(255,255,255,0.04);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.slideIn  { animation: slideIn  280ms var(--ease-out, ease) both; }
+.slideOut { animation: slideOut 230ms var(--ease-out, ease) both; }
+
+/* ── Header ── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.headerIcon {
+  width: 16px;
+  height: 16px;
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+.headerIcon svg { width: 100%; height: 100%; }
+
+.headerTitle {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.closeBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color var(--transition-fast), background var(--transition-fast);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.closeBtn:hover { color: var(--text-primary); background: var(--color-surface-2); }
+
+/* ── Body ── */
+.body {
+  overflow-y: auto;
+  flex: 1;
+  padding: var(--space-5) var(--space-6);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* ── Section ── */
+.section { display: flex; flex-direction: column; gap: var(--space-3); }
+
+.sectionTitle {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+/* ── Consent row ── */
+.row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.rowInfo { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+
+.rowLabel {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.rowDesc {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ── Always-on badge ── */
+.alwaysOn {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  border-radius: var(--radius-full);
+  background: rgba(78,201,154,0.12);
+  color: #4ec99a;
+  border: 1px solid rgba(78,201,154,0.25);
+  white-space: nowrap;
+  align-self: center;
+}
+
+/* ── Toggle switch ── */
+.toggleBtn {
+  flex-shrink: 0;
+  align-self: center;
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 11px;
+  border: none;
+  background: var(--color-border);
+  cursor: pointer;
+  transition: background 220ms ease;
+  padding: 0;
+}
+.toggleBtn::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  transition: transform 220ms ease;
+}
+.toggleOn {
+  background: var(--color-accent);
+}
+.toggleOn::after {
+  transform: translateX(16px);
+}
+
+/* ── Danger zone ── */
+.danger {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+}
+
+.dangerTitle {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(239,68,68,0.7);
+  margin-bottom: var(--space-3);
+}
+
+.deleteRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.deleteDesc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  flex: 1;
+}
+
+.btnDelete {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(239,68,68,0.4);
+  background: rgba(239,68,68,0.08);
+  color: #ef4444;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+  white-space: nowrap;
+}
+.btnDelete:hover { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.6); }
+
+.confirmRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.confirmLabel {
+  font-size: 0.75rem;
+  color: #ef4444;
+  flex: 1;
+}
+
+.btnConfirm {
+  padding: 5px 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: #ef4444;
+  color: #fff;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: opacity var(--transition-fast);
+}
+.btnConfirm:hover { opacity: 0.85; }
+
+.btnCancelDelete {
+  padding: 5px 10px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: color var(--transition-fast);
+}
+.btnCancelDelete:hover { color: var(--text-primary); }
+
+.deletedMsg {
+  font-size: 0.78rem;
+  color: #4ec99a;
+  padding: var(--space-2) 0;
+}
+
+/* ── Footer ── */
+.footer {
+  padding: var(--space-4) var(--space-6) var(--space-5);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.btnCancel {
+  padding: var(--space-2) var(--space-4);
+  font-size: 0.8rem;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+.btnCancel:hover { color: var(--text-primary); border-color: var(--color-border-hover); }
+
+.btnSave {
+  padding: var(--space-2) var(--space-5);
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(200,168,90,0.5);
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.btnSave:hover { background: var(--color-accent); color: #0d0d0d; }
+
+/* ── Mobile ── */
+@media (max-width: 540px) {
+  .wrap { align-items: flex-end; padding: 0; }
+  .panel {
+    max-width: 100%;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    max-height: 88vh;
+  }
+  .slideIn  { animation-name: slideInMobile; }
+  .slideOut { animation-name: slideOutMobile; }
+}
+
+@keyframes slideInMobile {
+  from { opacity: 0; transform: translateY(100%); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+@keyframes slideOutMobile {
+  from { opacity: 1; transform: translateY(0);    }
+  to   { opacity: 0; transform: translateY(100%); }
+}
