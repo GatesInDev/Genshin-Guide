@@ -1,4 +1,5 @@
-﻿import type { Metadata } from 'next'
+﻿import { publicData } from '@/lib/publicData'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { connectDB } from '@/lib/db'
 import Domain from '@/lib/models/Domain'
@@ -11,16 +12,11 @@ import DomainDetailClient from './DomainDetailClient'
 
 interface Props { params: Promise<{ slug: string }> }
 
-export const dynamicParams = true
+export const dynamicParams = false
 
 export async function generateStaticParams() {
-  try {
-    const slugs = await getCachedDomainSlugs()
-    return slugs.map((slug) => ({ slug }))
-  } catch {
-    console.warn('[generateStaticParams] domains: could not reach MongoDB — pages will render on demand')
-    return []
-  }
+  const slugs = await getCachedDomainSlugs()
+  return slugs.map((slug) => ({ slug }))
 }
 
 const TYPE_COLOR: Record<string, string> = {
@@ -68,8 +64,8 @@ async function getData(slug: string) {
     dropIndex[a.slug] = { slug: a.slug, name: a.name, namePt: a.namePt, nameJa: a.nameJa, nameZh: a.nameZh, thumbnail: a.thumbnail, kind: 'artifact' }
 
   return {
-    domain:    JSON.parse(JSON.stringify(translatedDomain)),
-    dropIndex: JSON.parse(JSON.stringify(dropIndex)),
+    domain:    publicData(translatedDomain),
+    dropIndex: publicData(dropIndex),
   }
 }
 
@@ -104,3 +100,4 @@ export default async function DomainDetailPage({ params }: Props) {
     />
   )
 }
+

@@ -1,4 +1,5 @@
-﻿import type { Metadata } from 'next'
+﻿import { publicData } from '@/lib/publicData'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { connectDB } from '@/lib/db'
 import Item from '@/lib/models/Item'
@@ -11,16 +12,11 @@ import ItemDetailClient from './ItemDetailClient'
 
 interface Props { params: Promise<{ slug: string }> }
 
-export const dynamicParams = true
+export const dynamicParams = false
 
 export async function generateStaticParams() {
-  try {
-    const slugs = await getCachedItemSlugs()
-    return slugs.map((slug) => ({ slug }))
-  } catch {
-    console.warn('[generateStaticParams] items: could not reach MongoDB — pages will render on demand')
-    return []
-  }
+  const slugs = await getCachedItemSlugs()
+  return slugs.map((slug) => ({ slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -53,7 +49,7 @@ export default async function ItemDetailPage({ params }: Props) {
   if (!rawItem) notFound()
 
   const translatedItem = await withAllTranslations(rawItem as any, 'item')
-  const item = JSON.parse(JSON.stringify(translatedItem))
+  const item = publicData(translatedItem)
 
   const mobSlugs   = (item.droppedBy ?? []).map((d: any) => d.mobSlug).filter(Boolean)
   const craftSlugs = (item.craftRecipes ?? []).flatMap((r: any) => r.inputs?.map((i: any) => i.itemSlug) ?? [])
@@ -74,9 +70,10 @@ export default async function ItemDetailPage({ params }: Props) {
   return (
     <ItemDetailClient
       item={item}
-      mobs={JSON.parse(JSON.stringify(translatedMobs))}
-      domains={JSON.parse(JSON.stringify(rawDomains))}
-      craftItems={JSON.parse(JSON.stringify(translatedCraftItems))}
+      mobs={publicData(translatedMobs)}
+      domains={publicData(rawDomains)}
+      craftItems={publicData(translatedCraftItems)}
     />
   )
 }
+

@@ -1,3 +1,4 @@
+import { publicData } from '@/lib/publicData'
 import { cache } from 'react'
 import { connectDB } from './db'
 import Weapon from './models/Weapon'
@@ -12,35 +13,35 @@ export const getCachedAllWeapons = cache(async () => {
   await connectDB()
   const raw = await Weapon.find({}).lean()
   const translated = await withAllTranslationsBatch(raw as any[], 'weapon')
-  return JSON.parse(JSON.stringify(translated)) as any[]
+  return publicData(translated) as any[]
 })
 
 export const getCachedAllArtifacts = cache(async () => {
   await connectDB()
   const raw = await Artifact.find({}).lean()
   const translated = await withAllTranslationsBatch(raw as any[], 'artifact')
-  return JSON.parse(JSON.stringify(translated)) as any[]
+  return publicData(translated) as any[]
 })
 
 export const getCachedAllItems = cache(async () => {
   await connectDB()
   const raw = await Item.find({}).lean()
   const translated = await withAllTranslationsBatch(raw as any[], 'item')
-  return JSON.parse(JSON.stringify(translated)) as any[]
+  return publicData(translated) as any[]
 })
 
 export const getCachedAllMobs = cache(async () => {
   await connectDB()
   const raw = await Mob.find({}).lean()
   const translated = await withAllTranslationsBatch(raw as any[], 'mob')
-  return JSON.parse(JSON.stringify(translated)) as any[]
+  return publicData(translated) as any[]
 })
 
 export const getCachedAllCharactersMini = cache(async () => {
   await connectDB()
   const raw = await Character.find({}, 'slug name namePt nameJa nameZh element thumbnail rarity').lean()
   const translated = await withAllTranslationsBatch(raw as any[], 'character')
-  return JSON.parse(JSON.stringify(translated)) as any[]
+  return publicData(translated) as any[]
 })
 
 export const getCachedCharacterSlugs = cache(async () => {
@@ -78,3 +79,4 @@ export const getCachedDomainSlugs = cache(async () => {
   const domains = await Domain.find({}, 'slug').lean()
   return (domains as any[]).map((d) => d.slug as string)
 })
+

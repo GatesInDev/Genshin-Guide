@@ -1,4 +1,5 @@
-﻿import type { Metadata } from 'next'
+﻿import { publicData } from '@/lib/publicData'
+import type { Metadata } from 'next'
 import { connectDB } from '@/lib/db'
 import Domain from '@/lib/models/Domain'
 import { withAllTranslationsBatch } from '@/lib/i18n'
@@ -19,13 +20,16 @@ async function getDomains() {
     await connectDB()
     const raw = await Domain.find({}).sort({ name: 1 }).lean()
     return raw as any[]
-  } catch { return [] }
+  } catch (error) {
+    if (process.env.PAGES_EXPORT) throw error
+    return []
+  }
 }
 
 export default async function DomainsPage() {
   const rawDomains = await getDomains()
   const withTranslations = await withAllTranslationsBatch(rawDomains, 'domain')
-  const domains = JSON.parse(JSON.stringify(withTranslations))
+  const domains = publicData(withTranslations)
 
   return (
     <div style={{ minHeight: '100vh' }}>
@@ -40,3 +44,4 @@ export default async function DomainsPage() {
     </div>
   )
 }
+

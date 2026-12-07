@@ -1,4 +1,5 @@
-﻿import type { Metadata } from 'next'
+﻿import { publicData } from '@/lib/publicData'
+import type { Metadata } from 'next'
 import { connectDB } from '@/lib/db'
 import Item from '@/lib/models/Item'
 import Mob from '@/lib/models/Mob'
@@ -26,10 +27,13 @@ async function getData() {
     const withTranslations = await withAllTranslationsBatch(rawItems as any[], 'item')
     const mobMap = Object.fromEntries(mobs.map((m: any) => [m.slug, m]))
     return {
-      items:  JSON.parse(JSON.stringify(withTranslations)),
-      mobMap: JSON.parse(JSON.stringify(mobMap)),
+      items:  publicData(withTranslations),
+      mobMap: publicData(mobMap),
     }
-  } catch { return { items: [], mobMap: {} } }
+  } catch (error) {
+    if (process.env.PAGES_EXPORT) throw error
+    return { items: [], mobMap: {} }
+  }
 }
 
 export default async function ItemsPage() {
@@ -48,3 +52,4 @@ export default async function ItemsPage() {
     </div>
   )
 }
+

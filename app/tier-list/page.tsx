@@ -1,4 +1,5 @@
-﻿import type { Metadata } from 'next'
+﻿import { publicData } from '@/lib/publicData'
+import type { Metadata } from 'next'
 import { connectDB } from '@/lib/db'
 import Character from '@/lib/models/Character'
 import TierListClient from './TierListClient'
@@ -19,10 +20,14 @@ async function getCharacters() {
       .select('slug name namePt element rarity thumbnail tier')
       .lean()
     return chars
-  } catch { return [] }
+  } catch (error) {
+    if (process.env.PAGES_EXPORT) throw error
+    return []
+  }
 }
 
 export default async function TierListPage() {
-  const characters = JSON.parse(JSON.stringify(await getCharacters()))
+  const characters = publicData(await getCharacters())
   return <TierListClient characters={characters} />
 }
+

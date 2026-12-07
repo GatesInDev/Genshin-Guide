@@ -1,4 +1,5 @@
-﻿import type { Metadata } from 'next'
+﻿import { publicData } from '@/lib/publicData'
+import type { Metadata } from 'next'
 import { connectDB } from '@/lib/db'
 import Character from '@/lib/models/Character'
 import { withAllTranslationsBatch } from '@/lib/i18n'
@@ -52,7 +53,8 @@ async function getAllCharacters() {
       .select('slug name element weaponType rarity tier thumbnail region talents.type talents.name talents.icon talents.videoUrl')
       .lean()
     return enrichTalentNames(characters as any[])
-  } catch {
+  } catch (error) {
+    if (process.env.PAGES_EXPORT) throw error
     return []
   }
 }
@@ -60,7 +62,7 @@ async function getAllCharacters() {
 export default async function CharactersPage() {
   const rawCharacters = await getAllCharacters()
   const withTranslations = await withAllTranslationsBatch(rawCharacters, 'character')
-  const characters = JSON.parse(JSON.stringify(withTranslations))
+  const characters = publicData(withTranslations)
 
   return (
     <div className={styles.page}>
@@ -75,3 +77,4 @@ export default async function CharactersPage() {
     </div>
   )
 }
+

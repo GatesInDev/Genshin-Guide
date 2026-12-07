@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:pages": "bash scripts/build-pages.sh",
     "start": "next start",
     "sync": "tsx scripts/sync.ts",
     "seed": "tsx scripts/seed.ts",
@@ -42,3 +43,4 @@
     "typescript": "^5"
   }
 }
+
