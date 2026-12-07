@@ -41,7 +41,11 @@ export const getCachedAllCharactersMini = cache(async () => {
   await connectDB()
   const raw = await Character.find({}, 'slug name namePt nameJa nameZh element thumbnail rarity').lean()
   const translated = await withAllTranslationsBatch(raw as any[], 'character')
-  return publicData(translated) as any[]
+  // A team chip only displays the portrait, element, rarity and localized name.
+  // Translation documents also contain entire talent and constellation descriptions.
+  const cards = translated.map(({ slug, name, namePt, nameJa, nameZh, element, thumbnail, rarity }) =>
+    ({ slug, name, namePt, nameJa, nameZh, element, thumbnail, rarity }))
+  return publicData(cards) as any[]
 })
 
 export const getCachedCharacterSlugs = cache(async () => {
