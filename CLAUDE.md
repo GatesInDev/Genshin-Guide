@@ -5,7 +5,7 @@
 ## Visão Geral
 Fan guide bilíngue (PT/EN) para Genshin Impact. Banco de dados de personagens, armas, artefatos, materiais, inimigos e domínios. Inclui builds, tier list e painel de admin para gestão de conteúdo.
 
-**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · MongoDB Atlas (Mongoose) · Vercel
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · MongoDB Atlas (Mongoose) · GitHub Pages
 
 ## Estrutura de Diretórios
 

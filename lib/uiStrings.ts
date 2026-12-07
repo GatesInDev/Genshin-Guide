@@ -346,10 +346,10 @@ export const UI = {
   ),
   about_remake:  m('The Remake',   'O Remake',   'リメイク',    '重制版'),
   about_remake_text: m(
-    'Years later, the project was completely rebuilt from scratch using modern technologies: Next.js 16, MongoDB Atlas and Vercel. The goal is to provide a complete multilingual guide with characters, builds, weapons, artifacts, and a tier list.',
-    'Anos depois, o projeto foi completamente refeito do zero usando tecnologias modernas: Next.js 16, MongoDB Atlas e Vercel. O objetivo é fornecer um guia completo e multilíngue com personagens, builds, armas, artefatos e tier list.',
-    '数年後、Next.js 16、MongoDB Atlas、Vercelなどのモダンな技術を使って完全に再構築されました。キャラクター、ビルド、武器、聖遺物、ティアリストを含む多言語対応の完全ガイドを提供することが目標です。',
-    '数年后，该项目使用Next.js 16、MongoDB Atlas和Vercel等现代技术完全重建。目标是提供包含角色、配装、武器、圣遗物和强度榜的完整多语言指南。',
+    'Years later, the project was completely rebuilt from scratch using modern technologies: Next.js 16, MongoDB Atlas and GitHub Pages. The goal is to provide a complete multilingual guide with characters, builds, weapons, artifacts, and a tier list.',
+    'Anos depois, o projeto foi completamente refeito do zero usando tecnologias modernas: Next.js 16, MongoDB Atlas e GitHub Pages. O objetivo é fornecer um guia completo e multilíngue com personagens, builds, armas, artefatos e tier list.',
+    '数年後、Next.js 16、MongoDB Atlas、GitHub Pagesなどのモダンな技術を使って完全に再構築されました。キャラクター、ビルド、武器、聖遺物、ティアリストを含む多言語対応の完全ガイドを提供することが目標です。',
+    '数年后，该项目使用Next.js 16、MongoDB Atlas和GitHub Pages等现代技术完全重建。目标是提供包含角色、配装、武器、圣遗物和强度榜的完整多语言指南。',
   ),
   about_support: m('Support the Project', 'Apoie o Projeto', 'プロジェクトを支援', '支持项目'),
   about_support_text: m(

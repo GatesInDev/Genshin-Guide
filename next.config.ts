@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
     experimental: { cpus: 2 },
   }),
   images: {
-    unoptimized: true, // images are already WebP; skip Vercel's paid optimization
+    unoptimized: true, // images are already WebP
   },
 }
 

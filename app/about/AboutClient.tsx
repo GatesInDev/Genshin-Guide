@@ -11,7 +11,7 @@ const TECH_STACK: { name: string; label: LangMap }[] = [
   { name: 'TypeScript',    label: UI.tech_static_typing   },
   { name: 'MongoDB Atlas', label: UI.tech_database        },
   { name: 'Mongoose',      label: UI.tech_mongodb_odm     },
-  { name: 'Vercel',        label: UI.tech_hosting         },
+  { name: 'GitHub Pages',        label: UI.tech_hosting         },
   { name: 'CSS Modules',   label: UI.tech_styling         },
 ]
 
