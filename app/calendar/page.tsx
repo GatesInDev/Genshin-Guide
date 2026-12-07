@@ -1,3 +1,4 @@
+import { publicData } from '@/lib/publicData'
 import type { Metadata } from 'next'
 import { connectDB } from '@/lib/db'
 import Domain from '@/lib/models/Domain'
@@ -49,9 +50,9 @@ async function getData() {
   )
 
   return {
-    domains:      JSON.parse(JSON.stringify(translatedDomains)),
-    birthdayChars: JSON.parse(JSON.stringify(translatedBirthdays)),
-    itemMap:      JSON.parse(JSON.stringify(itemMap)),
+    domains:      publicData(translatedDomains),
+    birthdayChars: publicData(translatedBirthdays),
+    itemMap:      publicData(itemMap),
   }
 }
 
@@ -59,3 +60,4 @@ export default async function CalendarPage() {
   const data = await getData()
   return <CalendarClient domains={data.domains} birthdayChars={data.birthdayChars} itemMap={data.itemMap} />
 }
+

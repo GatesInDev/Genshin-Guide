@@ -197,7 +197,7 @@ async function main() {
   await downloadStaticIcons()
 
   console.log('\n=== Done. All images are now in public/ ===')
-  console.log('Commit public/images/ and public/icons/ to deploy on Vercel.')
+  console.log('Commit public/images/ and public/icons/ to deploy on GitHub Pages.')
   await mongoose.disconnect()
 }
 

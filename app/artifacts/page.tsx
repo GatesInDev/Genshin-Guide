@@ -1,4 +1,5 @@
-﻿import type { Metadata } from 'next'
+﻿import { publicData } from '@/lib/publicData'
+import type { Metadata } from 'next'
 import { connectDB } from '@/lib/db'
 import Artifact from '@/lib/models/Artifact'
 import { withAllTranslationsBatch } from '@/lib/i18n'
@@ -19,13 +20,16 @@ async function getArtifacts() {
     await connectDB()
     const artifacts = await Artifact.find({}).sort({ name: 1 }).lean()
     return artifacts as any[]
-  } catch { return [] }
+  } catch (error) {
+    if (process.env.PAGES_EXPORT) throw error
+    return []
+  }
 }
 
 export default async function ArtifactsPage() {
   const rawArtifacts = await getArtifacts()
   const withTranslations = await withAllTranslationsBatch(rawArtifacts, 'artifact')
-  const artifacts = JSON.parse(JSON.stringify(withTranslations))
+  const artifacts = publicData(withTranslations)
 
   return (
     <div style={{ minHeight: '100vh' }}>
@@ -40,3 +44,4 @@ export default async function ArtifactsPage() {
     </div>
   )
 }
+

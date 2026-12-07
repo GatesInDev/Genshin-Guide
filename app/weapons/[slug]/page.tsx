@@ -1,4 +1,5 @@
-﻿import type { Metadata } from 'next'
+﻿import { publicData } from '@/lib/publicData'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { connectDB } from '@/lib/db'
 import Weapon from '@/lib/models/Weapon'
@@ -12,16 +13,11 @@ import WeaponPageClient from './WeaponPageClient'
 
 interface Props { params: Promise<{ slug: string }> }
 
-export const dynamicParams = true
+export const dynamicParams = false
 
 export async function generateStaticParams() {
-  try {
-    const slugs = await getCachedWeaponSlugs()
-    return slugs.map((slug) => ({ slug }))
-  } catch {
-    console.warn('[generateStaticParams] weapons: could not reach MongoDB — pages will render on demand')
-    return []
-  }
+  const slugs = await getCachedWeaponSlugs()
+  return slugs.map((slug) => ({ slug }))
 }
 
 async function getData(slug: string) {
@@ -87,10 +83,10 @@ async function getData(slug: string) {
   ])
 
   return {
-    weapon:     JSON.parse(JSON.stringify(translatedWeapon)),
-    items:      JSON.parse(JSON.stringify(translatedItems)),
-    mobs:       JSON.parse(JSON.stringify(mobs)),
-    characters: JSON.parse(JSON.stringify(translatedChars)),
+    weapon:     publicData(translatedWeapon),
+    items:      publicData(translatedItems),
+    mobs:       publicData(mobs),
+    characters: publicData(translatedChars),
   }
 }
 
@@ -129,3 +125,4 @@ export default async function WeaponDetailPage({ params }: Props) {
   if (!data) notFound()
   return <WeaponPageClient weapon={data.weapon} items={data.items} mobs={data.mobs} characters={data.characters} />
 }
+

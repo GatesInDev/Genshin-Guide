@@ -1,22 +1,18 @@
 'use client'
 
 import { useState } from 'react'
-import { useConsent, CONSENT_KEY } from '@/lib/ConsentContext'
 import { useLanguage } from '@/lib/LanguageContext'
 import { STORAGE_KEY as CHANGELOG_KEY } from '@/lib/changelog'
 import { XIcon } from '@/components/Icons/Icons'
 import styles from './PrivacyModal.module.css'
 
-const ALL_KEYS = ['genshin-lang', 'genshin-utc', CHANGELOG_KEY, CONSENT_KEY]
+const ALL_KEYS = ['genshin-lang', 'genshin-utc', CHANGELOG_KEY, 'teyvat-consent-v1']
 
 const T = {
   title:        { pt: 'Configurações de Privacidade', en: 'Privacy Settings'      },
   essential:    { pt: 'Dados essenciais',              en: 'Essential data'        },
   essentialDesc:{ pt: 'Sempre ativos — necessários para o funcionamento do site.',
                   en: 'Always active — required for the site to function.'          },
-  analytics:    { pt: 'Analytics',                     en: 'Analytics'             },
-  analyticsDesc:{ pt: 'Vercel Analytics: métricas anonimizadas de visitas e performance de páginas. Nenhum dado pessoal é coletado.',
-                  en: 'Vercel Analytics: anonymized page visit and performance metrics. No personal data is collected.' },
   alwaysOn:     { pt: 'Sempre ativo',                  en: 'Always on'             },
   dangerTitle:  { pt: 'Zona de exclusão',              en: 'Data deletion'         },
   dangerDesc:   { pt: 'Remove todos os dados armazenados localmente (idioma, fuso, histórico de atualizações e preferências de privacidade). A página será recarregada.',
@@ -33,9 +29,7 @@ const T = {
 interface Props { onClose: () => void }
 
 export default function PrivacyModal({ onClose }: Props) {
-  const { consent, acceptAll, acceptNecessary, resetConsent } = useConsent()
   const { lang } = useLanguage()
-  const [analyticsOn, setAnalyticsOn] = useState(consent.analytics)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleted, setDeleted] = useState(false)
   const [out, setOut] = useState(false)
@@ -47,16 +41,9 @@ export default function PrivacyModal({ onClose }: Props) {
     setTimeout(onClose, 230)
   }
 
-  function save() {
-    if (analyticsOn) acceptAll()
-    else acceptNecessary()
-    close()
-  }
-
   function handleDelete() {
     setDeleted(true)
     try { ALL_KEYS.forEach(k => localStorage.removeItem(k)) } catch {}
-    resetConsent()
     setTimeout(() => window.location.reload(), 1400)
   }
 
@@ -111,24 +98,6 @@ export default function PrivacyModal({ onClose }: Props) {
               </div>
             </div>
 
-            {/* Analytics */}
-            <div className={styles.section}>
-              <p className={styles.sectionTitle}>{g(T.analytics)}</p>
-              <div className={styles.row}>
-                <div className={styles.rowInfo}>
-                  <span className={styles.rowLabel}>{g(T.analytics)}</span>
-                  <span className={styles.rowDesc}>{g(T.analyticsDesc)}</span>
-                </div>
-                <button
-                  role="switch"
-                  aria-checked={analyticsOn}
-                  aria-label={g(T.analytics)}
-                  className={`${styles.toggleBtn} ${analyticsOn ? styles.toggleOn : ''}`}
-                  onClick={() => setAnalyticsOn(v => !v)}
-                />
-              </div>
-            </div>
-
             {/* Danger zone */}
             <div className={styles.danger}>
               <p className={styles.dangerTitle}>{g(T.dangerTitle)}</p>
@@ -156,11 +125,6 @@ export default function PrivacyModal({ onClose }: Props) {
 
           </div>
 
-          {/* Footer */}
-          <div className={styles.footer}>
-            <button className={styles.btnCancel} onClick={close}>{g(T.cancel)}</button>
-            <button className={styles.btnSave}   onClick={save}>{g(T.save)}</button>
-          </div>
 
         </div>
       </div>

@@ -1,4 +1,5 @@
-﻿import type { Metadata } from 'next'
+﻿import { publicData } from '@/lib/publicData'
+import type { Metadata } from 'next'
 import { connectDB } from '@/lib/db'
 import Weapon from '@/lib/models/Weapon'
 import Character from '@/lib/models/Character'
@@ -25,7 +26,10 @@ async function getWeapons() {
       .select('slug name type rarity baseAtk maxAtk subStat subStatValue passive thumbnail')
       .lean()
     return weapons as any[]
-  } catch { return [] }
+  } catch (error) {
+    if (process.env.PAGES_EXPORT) throw error
+    return []
+  }
 }
 
 async function getCharactersByWeapon(): Promise<Record<string, CharInfo[]>> {
@@ -73,14 +77,17 @@ async function getCharactersByWeapon(): Promise<Record<string, CharInfo[]>> {
         .map(e => e.info)
     }
     return map
-  } catch { return {} }
+  } catch (error) {
+    if (process.env.PAGES_EXPORT) throw error
+    return {}
+  }
 }
 
 export default async function WeaponsPage() {
   const [rawWeapons, charactersByWeapon] = await Promise.all([getWeapons(), getCharactersByWeapon()])
   const withTranslations = await withAllTranslationsBatch(rawWeapons, 'weapon')
-  const weapons = JSON.parse(JSON.stringify(withTranslations))
-  const charsMap = JSON.parse(JSON.stringify(charactersByWeapon))
+  const weapons = publicData(withTranslations)
+  const charsMap = publicData(charactersByWeapon)
 
   return (
     <div style={{ minHeight: '100vh' }}>
@@ -95,3 +102,4 @@ export default async function WeaponsPage() {
     </div>
   )
 }
+

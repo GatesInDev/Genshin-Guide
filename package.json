@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:pages": "bash scripts/build-pages.sh",
     "start": "next start",
     "sync": "tsx scripts/sync.ts",
     "seed": "tsx scripts/seed.ts",
@@ -16,7 +17,6 @@
     "scrape-kqm": "tsx scripts/scrape-kqm.ts"
   },
   "dependencies": {
-    "@vercel/analytics": "^2.0.1",
     "lucide-react": "^1.14.0",
     "mongoose": "^9.4.1",
     "next": "16.2.2",
@@ -42,3 +42,4 @@
     "typescript": "^5"
   }
 }
+

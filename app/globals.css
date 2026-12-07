@@ -832,8 +832,8 @@ h1, h2, h3, h4, h5, h6 {
 @media (pointer: fine) {
   /* 1. Default cursor on root — inherited by all elements */
   html {
-    cursor: url('/cursors/dark-cursor.svg') 3 1, auto !important;
-    cursor: image-set(url('/cursors/dark-cursor.svg') 1x, url('/cursors/dark-cursor@2x.svg') 2x) 3 1, auto !important;
+    cursor: url('../public/cursors/dark-cursor.svg') 3 1, auto !important;
+    cursor: image-set(url('../public/cursors/dark-cursor.svg') 1x, url('../public/cursors/dark-cursor@2x.svg') 2x) 3 1, auto !important;
   }
 
   /* 2. All elements inherit from their parent unless overridden below */
@@ -860,8 +860,8 @@ h1, h2, h3, h4, h5, h6 {
   label[for],
   summary,
   [tabindex]:not([tabindex="-1"]),    [tabindex]:not([tabindex="-1"]) * {
-    cursor: url('/cursors/dark-cursor-interaction.svg') 3 1, pointer !important;
-    cursor: image-set(url('/cursors/dark-cursor-interaction.svg') 1x, url('/cursors/dark-cursor-interaction@2x.svg') 2x) 3 1, pointer !important;
+    cursor: url('../public/cursors/dark-cursor-interaction.svg') 3 1, pointer !important;
+    cursor: image-set(url('../public/cursors/dark-cursor-interaction.svg') 1x, url('../public/cursors/dark-cursor-interaction@2x.svg') 2x) 3 1, pointer !important;
   }
 
   /* 4. Text inputs + selectable text areas */
@@ -872,8 +872,8 @@ h1, h2, h3, h4, h5, h6 {
   input[type="number"],   input[type="number"] *,
   textarea,               textarea *,
   .selectable,            .selectable * {
-    cursor: url('/cursors/dark-cursor.svg') 3 1, text !important;
-    cursor: image-set(url('/cursors/dark-cursor.svg') 1x, url('/cursors/dark-cursor@2x.svg') 2x) 3 1, text !important;
+    cursor: url('../public/cursors/dark-cursor.svg') 3 1, text !important;
+    cursor: image-set(url('../public/cursors/dark-cursor.svg') 1x, url('../public/cursors/dark-cursor@2x.svg') 2x) 3 1, text !important;
   }
 
   /* 5. Disabled elements */
@@ -882,3 +882,4 @@ h1, h2, h3, h4, h5, h6 {
     cursor: not-allowed !important;
   }
 }
+

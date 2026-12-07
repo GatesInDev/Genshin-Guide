@@ -8,6 +8,8 @@ import {
   getCachedDomainSlugs,
 } from '@/lib/cachedQueries'
 
+export const dynamic = 'force-static'
+
 const BASE = process.env.NEXTAUTH_URL ?? 'https://teyvat.vitoraltmann.dev'
 
 const STATIC: MetadataRoute.Sitemap = [
@@ -35,7 +37,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getCachedMobSlugs(),
       getCachedDomainSlugs(),
     ])
-  } catch {
+  } catch (error) {
+    if (process.env.PAGES_EXPORT) throw error
     console.warn('[sitemap] could not reach MongoDB — returning static-only sitemap')
   }
 
@@ -56,3 +59,4 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...entries('domains',    domains,  0.65),
   ]
 }
+

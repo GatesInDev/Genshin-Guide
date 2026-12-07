@@ -1,4 +1,5 @@
-﻿import type { Metadata } from 'next'
+﻿import { publicData } from '@/lib/publicData'
+import type { Metadata } from 'next'
 import { connectDB } from '@/lib/db'
 import Mob from '@/lib/models/Mob'
 import { withAllTranslationsBatch } from '@/lib/i18n'
@@ -19,13 +20,16 @@ async function getMobs() {
     await connectDB()
     const raw = await Mob.find({}).sort({ type: 1, name: 1 }).lean()
     return raw as any[]
-  } catch { return [] }
+  } catch (error) {
+    if (process.env.PAGES_EXPORT) throw error
+    return []
+  }
 }
 
 export default async function MobsPage() {
   const rawMobs = await getMobs()
   const withTranslations = await withAllTranslationsBatch(rawMobs, 'mob')
-  const mobs = JSON.parse(JSON.stringify(withTranslations))
+  const mobs = publicData(withTranslations)
 
   return (
     <div style={{ minHeight: '100vh' }}>
@@ -40,3 +44,4 @@ export default async function MobsPage() {
     </div>
   )
 }
+

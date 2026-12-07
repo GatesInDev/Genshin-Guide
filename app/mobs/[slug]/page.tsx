@@ -1,4 +1,5 @@
-﻿import type { Metadata } from 'next'
+﻿import { publicData } from '@/lib/publicData'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { connectDB } from '@/lib/db'
 import Mob from '@/lib/models/Mob'
@@ -10,16 +11,11 @@ import MobDetailClient from './MobDetailClient'
 
 interface Props { params: Promise<{ slug: string }> }
 
-export const dynamicParams = true
+export const dynamicParams = false
 
 export async function generateStaticParams() {
-  try {
-    const slugs = await getCachedMobSlugs()
-    return slugs.map((slug) => ({ slug }))
-  } catch {
-    console.warn('[generateStaticParams] mobs: could not reach MongoDB — pages will render on demand')
-    return []
-  }
+  const slugs = await getCachedMobSlugs()
+  return slugs.map((slug) => ({ slug }))
 }
 
 async function getData(slug: string) {
@@ -61,10 +57,10 @@ async function getData(slug: string) {
   ])
 
   return {
-    mob:              JSON.parse(JSON.stringify(translatedMob)),
-    items:            JSON.parse(JSON.stringify(translatedItems)),
+    mob:              publicData(translatedMob),
+    items:            publicData(translatedItems),
     hasTiers,
-    weeklyPhaseItems: JSON.parse(JSON.stringify(translatedPhaseItems)),
+    weeklyPhaseItems: publicData(translatedPhaseItems),
   }
 }
 
@@ -103,3 +99,4 @@ export default async function MobPage({ params }: Props) {
     />
   )
 }
+

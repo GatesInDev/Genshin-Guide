@@ -36,9 +36,6 @@ yarn-error.log*
 # Claude Code local config
 .claude/
 
-# vercel
-.vercel
-
 # typescript
 *.tsbuildinfo
 next-env.d.ts

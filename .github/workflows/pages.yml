@@ -1,0 +1,85 @@
+name: Teyvat Archive Pages
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    timeout-minutes: 90
+    services:
+      mongo:
+        image: mongo:8
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1})'"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/pages_build
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Refresh the game dataset within the supported version range
+        if: github.event_name != 'pull_request'
+        run: npm update genshin-db --ignore-scripts
+      - run: npm run seed
+      - name: Preserve existing editorial content
+        if: github.event_name != 'pull_request'
+        env:
+          CATALOG_SOURCE_URI: ${{ secrets.CATALOG_SOURCE_URI }}
+        run: node scripts/import-published-catalog.mjs
+      - name: Synchronize media and guide links
+        if: github.event_name != 'pull_request'
+        run: |
+          npm run sync -- --skip-seed
+          npm run scrape-kqm -- --all
+      - name: Resolve the public URL
+        id: pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+      - name: Export and check every public route
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ github.event_name == 'pull_request' && '/Genshin-Guide' || steps.pages.outputs.base_path }}
+          NEXTAUTH_URL: ${{ steps.pages.outputs.base_url || 'https://gatesindev.github.io/Genshin-Guide' }}
+        run: npm run build:pages
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: out
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: catalog
+    runs-on: ubuntu-latest
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: deploy
+        uses: actions/deploy-pages@v4

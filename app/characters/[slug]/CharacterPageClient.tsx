@@ -1,5 +1,6 @@
 'use client'
 
+import { cleanForLookup } from '@/lib/buildName'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Fragment, useState, useRef, useEffect, useCallback, useMemo } from 'react'
@@ -233,17 +234,6 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
   const weaponMap = new Map(weapons.map((w) => [w.name.toLowerCase(), w]))
   const artifactMap = new Map(artifacts.map((a) => [a.name.toLowerCase(), a]))
 
-  function cleanForLookup(name: string): string {
-    return name
-      .replace(/\s*\([^)]*\)/g, '')        // strip (any annotation)
-      .replace(/\s*\[[^\]]*\]/g, '')        // strip [any bracket]
-      .replace(/\s+\d+\s+stacks?\b/gi, '')  // "4 stacks"
-      .replace(/\s+r[1-5]\b/gi, '')         // "R1"–"R5"
-      .replace(/[✩★☆]+/g, '')              // star symbols
-      .replace(/\*+$/, '')
-      .trim()
-      .toLowerCase()
-  }
   const mobsMap = new Map(mobs.map((m) => [m.slug, m]))
   const charMap = new Map(allChars.map((c) => [c.name.toLowerCase(), c]))
 
@@ -2014,3 +2004,4 @@ export default function CharacterPageClient({ ch, weapons, artifacts, materials,
     </div>
   )
 }
+

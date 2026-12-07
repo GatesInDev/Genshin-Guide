@@ -1,4 +1,5 @@
-﻿import type { Metadata } from 'next'
+﻿import { publicData } from '@/lib/publicData'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { connectDB } from '@/lib/db'
 import Artifact from '@/lib/models/Artifact'
@@ -11,16 +12,11 @@ import ArtifactDetailClient from './ArtifactDetailClient'
 
 interface Props { params: Promise<{ slug: string }> }
 
-export const dynamicParams = true
+export const dynamicParams = false
 
 export async function generateStaticParams() {
-  try {
-    const slugs = await getCachedArtifactSlugs()
-    return slugs.map((slug) => ({ slug }))
-  } catch {
-    console.warn('[generateStaticParams] artifacts: could not reach MongoDB — pages will render on demand')
-    return []
-  }
+  const slugs = await getCachedArtifactSlugs()
+  return slugs.map((slug) => ({ slug }))
 }
 
 async function getData(slug: string) {
@@ -40,9 +36,9 @@ async function getData(slug: string) {
   ])
 
   return {
-    artifact: JSON.parse(JSON.stringify(translatedArtifact)),
-    users:    JSON.parse(JSON.stringify(translatedUsers)),
-    domains:  JSON.parse(JSON.stringify(domains)),
+    artifact: publicData(translatedArtifact),
+    users:    publicData(translatedUsers),
+    domains:  publicData(domains),
   }
 }
 
@@ -72,3 +68,4 @@ export default async function ArtifactDetailPage({ params }: Props) {
   if (!data) notFound()
   return <ArtifactDetailClient artifact={data.artifact} users={data.users} domains={data.domains} />
 }
+

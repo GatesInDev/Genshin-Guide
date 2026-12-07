@@ -213,7 +213,7 @@ export function ElementIcon({ element, size = 18, className, style }: { element:
 export function MoraIcon({ size = 16, className, style }: IconProps) {
   return (
     <Image
-      src="/images/items/mora.webp"
+      src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/images/items/mora.webp`}
       alt="Mora"
       width={size}
       height={size}
@@ -223,3 +223,4 @@ export function MoraIcon({ size = 16, className, style }: IconProps) {
     />
   )
 }
+

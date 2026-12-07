@@ -1,4 +1,5 @@
-﻿import type { Metadata } from 'next'
+﻿import { publicData } from '@/lib/publicData'
+import type { Metadata } from 'next'
 import { connectDB } from '@/lib/db'
 import Character from '@/lib/models/Character'
 import HomeClient from './HomeClient'
@@ -26,10 +27,11 @@ async function getRecentCharacters() {
       .limit(7)
       .select('slug name element thumbnail rarity')
       .lean()
-    return JSON.parse(JSON.stringify(chars)) as {
+    return publicData(chars) as {
       slug: string; name: string; element: string; thumbnail?: string; rarity: number
     }[]
-  } catch {
+  } catch (error) {
+    if (process.env.PAGES_EXPORT) throw error
     return []
   }
 }
@@ -38,3 +40,4 @@ export default async function HomePage() {
   const recentChars = await getRecentCharacters()
   return <HomeClient recentChars={recentChars} />
 }
+
